@@ -1,5 +1,12 @@
 # TX-arm — master transmit safety switch
 
+> **SUPERSEDED 2026-12-01 (Dale).** The arming interlock described below was
+> removed: Poseidon's transmitters are now always available (operated as
+> professional RF gear), with no SAFE/ARMED step, no status-bar badge and no
+> Settings toggle. `tx_arm_require()`/`tx_armed()`/`tx_arm_set()` remain as
+> always-allow shims for call-site compatibility. The **authorized-use-only**
+> rule (README / AGENTS.md) is unchanged. This document is kept for history.
+
 Resolves UI review finding #1: the menu fires a letter mnemonic
 immediately, so a mis-key could launch a transmitting feature. TX-arm is
 a global switch that must be deliberately armed before any offensive RF

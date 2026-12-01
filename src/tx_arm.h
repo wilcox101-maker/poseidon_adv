@@ -1,35 +1,32 @@
 /*
- * tx_arm — master transmit-arm switch.
+ * tx_arm — transmit gate (interlock removed 2026-12-01, Dale's call).
  *
- * A single global safety gate for every high-risk transmitting feature
- * (deauth, jammer, beacon spam, evil-twin, BLE spam/flood, sub-GHz TX,
- * nRF24 jam/inject, C5 TX commands). Default is SAFE. IR TX is NOT gated
- * yet — see docs/tx-arm.md "Known gaps". A
- * feature that actually puts energy on the air must call
- * tx_arm_require() at its transmit entry point and bail if it returns
- * false. Passive features (scan, sniff, detect, spectrum) never call it.
+ * Poseidon is operated as professional RF gear: the transmitting
+ * features are always available, with no SAFE/ARMED arming step in front
+ * of them. The global arm interlock that used to gate deauth, jammers,
+ * beacon spam, BLE spam/flood, sub-GHz/nRF24 TX and the C5 TX commands
+ * has been removed, along with its status-bar badge and the Settings
+ * toggle.
  *
- * Rationale (UI review finding #1): the menu fires a letter mnemonic
- * immediately, so a mis-key could launch a TX feature. With the switch
- * SAFE, the feature still opens but transmits nothing until the operator
- * deliberately arms it.
+ * These three functions are retained as always-allow shims so the
+ * existing transmit call sites keep compiling unchanged; they no longer
+ * block anything. A later pass (PSPE, against a real build) may remove
+ * the call sites outright.
  *
- * State persists across reboots (NVS namespace "ptx", key "armed"): the
- * device powers up in whatever state it was left. To make it reset to
- * SAFE on every boot instead, force false in tx_armed()'s first load.
+ * The project's hard rule is unchanged: AUTHORIZED USE ONLY — hardware
+ * and networks Dale owns or has written permission to test (see
+ * README / AGENTS.md).
  */
 #pragma once
 
 #include <Arduino.h>
 
-/* Current arm state. Loads from NVS on first call. */
+/* Always true now. Retained for call-site compatibility. */
 bool tx_armed(void);
 
-/* Set and persist the arm state. */
+/* No-op now (there is no arm state to set). Retained for compatibility. */
 void tx_arm_set(bool on);
 
-/* Transmit gate. Returns true when armed. When SAFE, shows a brief
- * notice and returns false — the caller must not transmit. Call this at
- * the point a feature is about to put a frame on the air, not merely on
- * screen entry, so passive setup and UI still work while disarmed. */
+/* Transmit gate. Always returns true now — transmitting features are
+ * always available. Retained so existing callers compile unchanged. */
 bool tx_arm_require(void);

@@ -6,6 +6,18 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **TX-arm interlock removed (Dale, 2026-12-01).** Poseidon is operated as
+  professional RF gear: the transmitting features (WiFi/BLE/Sub-GHz/nRF24/C5
+  deauth, jammers, beacon spam, spam/flood, etc.) are now always available,
+  with no SAFE/ARMED arming step. Gone: the Settings `[T]` toggle, the red
+  `ARMED` status-bar badge, and the persisted NVS arm state. `tx_arm_require()`
+  / `tx_armed()` / `tx_arm_set()` are retained as always-allow shims so the
+  transmit call sites compile unchanged (a later pass may remove them). The
+  **authorized-use-only** hard rule is unchanged. `docs/tx-arm.md` marked
+  superseded.
+
 ### Added
 
 - **GODZILLA node — bench self-test page (item J) (#155).** A read-only
