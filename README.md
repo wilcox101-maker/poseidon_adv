@@ -53,7 +53,7 @@ Detail card (tap a radar dot): [1.85B](docs/screens/godzilla/185b-card.png) · [
 
 ## Screenshots — TRIDENT C5
 
-> Rendered from code at the real 240×135 resolution — [`tools/render_c5_screens.py`](tools/render_c5_screens.py) reproduces the exact draw calls in `src/features/c5_tier2.cpp` with the Deepwater RGB565 palette. Not device photos. The red `ARMED` badge is the TX-arm cue; pixel-exact captures follow the hardware pass.
+> Rendered from code at the real 240×135 resolution — [`tools/render_c5_screens.py`](tools/render_c5_screens.py) reproduces the exact draw calls in `src/features/c5_tier2.cpp` with the Deepwater RGB565 palette. Not device photos. Pixel-exact captures follow the hardware pass.
 
 | Beacon spam | CIW SSID-injection | AP clone (dual-band) |
 | :---: | :---: | :---: |
@@ -127,7 +127,7 @@ The Hydra RF cap uses the official **PINGEQUA** pin map for the Cardputer ADV �
 
 ## Deepwater interface
 
-Keyboard-first UI for the 240×135 display: a ~900 ms skippable boot reveal, terminal and carousel layouts, letter-mnemonic menus with `;`/`.` nav and `?` help, early-dismissable notices, and confirmation on destructive actions. `System → Display` toggles motion (`M`), large text (`B`) and ambient decoration (`A`); reduced motion pauses decoration, not live measurements. **TX safety:** `System → Settings → T` (default **SAFE**) gates every offensive transmitter; the status bar shows a red `ARMED` badge while armed. No PSRAM required.
+Keyboard-first UI for the 240×135 display: a ~900 ms skippable boot reveal, terminal and carousel layouts, letter-mnemonic menus with `;`/`.` nav and `?` help, early-dismissable notices, and confirmation on destructive actions. `System → Display` toggles motion (`M`), large text (`B`) and ambient decoration (`A`); reduced motion pauses decoration, not live measurements. **Transmitters are always available** — Poseidon is operated as professional RF gear, with no arming step in front of a transmit; **authorized use only** still binds every transmission. No PSRAM required.
 
 **Eleven themes:** POSEIDON (navy/ice/cyan, default), MATRIX, E-INK, SYNTHWAVE, PHANTOM, BLOOD, AMBER CRT, NIGHT CITY, SOLARIS, NORDIC FROST, GHOST PURPLE.
 

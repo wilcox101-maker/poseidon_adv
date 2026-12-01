@@ -21,8 +21,9 @@ project detail lives in [`README.md`](README.md), [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Hard rules
 - **Authorized use only** — hardware and networks Dale owns or has written permission to test.
-- **TX-arm:** every offensive transmitter stays behind the master SAFE/ARMED gate; passive scan and
-  sniff are never gated (see README).
+- **TX always available:** Poseidon is operated as professional RF gear — no SAFE/ARMED arming step
+  gates the transmitters. The arming interlock was removed 2026-12-01 (Dale). The **Authorized use
+  only** rule above still binds every transmission.
 - **No secrets, ever.** No tokens, keys or credentials in the tree.
 - **Dale decides** anything irreversible, and the rule files (`AGENTS.md`, `CLAUDE.md`).
 - **Brevity:** result first, at most 5 lines unless the work needs more.
