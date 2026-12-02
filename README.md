@@ -73,7 +73,7 @@ Full detail in [CHANGELOG.md](CHANGELOG.md). One item owed: the on-device v5 val
 
 ## What's coming
 
-Depth and integration, roughly in order: first-class **pcap/pcapng export** to SD (opens straight in Wireshark), the **educational lab-mode** fleshed out over the shipped shell, **Thread / Matter** observation on the C5's 802.15.4 radio, **cross-radio + GPS** correlation, and the **C5 GPIO expander** ([design spec](docs/specs/2026-11-16-c5-gpio-expander-design.md)). Plus the remaining pre-1.0 items: un-clipped EAPOL and C5 diagnostics Phase B. For **GODZILLA**: the hardware pass (2.8″ board first), a passive BLE-Lab viewer, a three-board bench runbook, and optional alert tones.
+Depth and integration, roughly in order: first-class **pcap/pcapng export** to SD (opens straight in Wireshark), the **educational lab-mode** fleshed out over the shipped shell, **Thread / Matter** observation on the C5's 802.15.4 radio, **cross-radio + GPS** correlation, and the **C5 GPIO expander** ([design spec](docs/specs/2026-11-16-c5-gpio-expander-design.md)). Plus the remaining pre-1.0 items: un-clipped EAPOL and C5 diagnostics Phase B. A standing capability-gap note (RFID/NFC is the one domain Poseidon lacks vs HaleHound) is in [docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md](docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md). For **GODZILLA**: the hardware pass (2.8″ board first), a passive BLE-Lab viewer, a three-board bench runbook, and optional alert tones.
 
 ## What this fork adds that upstream lacks
 
