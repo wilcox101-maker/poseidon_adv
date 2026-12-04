@@ -41,6 +41,7 @@
 #define DM_DEAUTH_DEBOUNCE_WINDOWS   2   /* consecutive windows >threshold   */
 #define DM_BEACON_SPAM_THRESHOLD    20   /* new BSSIDs/s = beacon spam       */
 #define DM_BLE_FLOOD_THRESHOLD      15   /* new BLE addrs/s = adv flood/spam */
+#define DM_PINEAP_SSID_VARIETY       6   /* distinct SSIDs one BSSID probe-answers = PineAP */
 #define DM_ALERT_COOLDOWN_MS      4000   /* same alert class quiet period    */
 
 /* Time-slicing: ESP32-S3 has one antenna so we can't run WiFi promisc
@@ -83,7 +84,8 @@ enum {
     DM_CLS_WIFI_KARMA     = 5,   /* probe-resp BSSID that never beacons      */
     DM_CLS_BLE_SPOOF      = 6,   /* same advertised name from 2+ addrs       */
     DM_CLS_BLE_FLOOD      = 7,   /* new BLE addrs/s > threshold              */
-    DM_CLS__MAX           = 8,
+    DM_CLS_PINEAP         = 8,   /* one BSSID probe-answers many SSIDs (PineAP) */
+    DM_CLS__MAX           = 9,
 };
 struct dm_alert_t {
     uint8_t  cls;
@@ -121,6 +123,8 @@ struct dm_karma_t {
     bool     saw_beacon;
     bool     saw_proberesp;
     bool     alerted;
+    bool     pineap_alerted;   /* PineAP class fired (independent of karma)     */
+    uint32_t ssid_bits;        /* hash-bitmask of distinct SSIDs probe-answered */
     uint32_t first_seen_ms;
 };
 #define DM_KARMA_N 16
@@ -281,6 +285,7 @@ static const char *dm_class_name(uint8_t c)
     case DM_CLS_WIFI_KARMA:   return "WIFI-KARMA";
     case DM_CLS_BLE_SPOOF:    return "BLE-SPOOF";
     case DM_CLS_BLE_FLOOD:    return "BLE-FLOOD";
+    case DM_CLS_PINEAP:       return "PINEAP";
     default:                  return "UNKNOWN";
     }
 }
@@ -520,10 +525,40 @@ static void promisc_cb(void *buf, wifi_promiscuous_pkt_type_t type)
             memcpy((void *)s_karma[slot].bssid, bssid, 6);
             s_karma[slot].saw_beacon    = false;
             s_karma[slot].saw_proberesp = false;
-            s_karma[slot].alerted       = false;
-            s_karma[slot].first_seen_ms = millis();
+            s_karma[slot].alerted        = false;
+            s_karma[slot].pineap_alerted = false;
+            s_karma[slot].ssid_bits      = 0;
+            s_karma[slot].first_seen_ms  = millis();
         }
         s_karma[slot].saw_proberesp = true;
+
+        /* PineAP / WiFi-Pineapple: one BSSID that probe-responds for an
+         * abnormally large set of DISTINCT SSIDs (the Pineapple SSID-pool
+         * tell; a legit AP answers for its own 1-2). Count distinct SSIDs
+         * cheaply via a 32-bit hash bitmask — popcount approximates variety. */
+        {
+            char ps[33] = {0};
+            const uint8_t *ptags = p + 36;
+            int ptl = len - 36 - 4;
+            if (ptl > 1 && ptags[0] == 0 && ptags[1] <= 32 && ptags[1] <= (ptl - 2)) {
+                memcpy(ps, ptags + 2, ptags[1]);
+                ps[ptags[1]] = '\0';
+            }
+            if (ps[0]) {
+                uint32_t h = 2166136261u;            /* FNV-1a */
+                for (const char *s = ps; *s; ++s) { h ^= (uint8_t)*s; h *= 16777619u; }
+                s_karma[slot].ssid_bits |= (1u << (h & 31));
+            }
+            if (!s_karma[slot].pineap_alerted &&
+                __builtin_popcount(s_karma[slot].ssid_bits) >= DM_PINEAP_SSID_VARIETY) {
+                s_karma[slot].pineap_alerted = true;
+                char detail[40];
+                snprintf(detail, sizeof(detail), "%d+ SSIDs, one BSSID",
+                         DM_PINEAP_SSID_VARIETY);
+                enqueue_alert(DM_CLS_PINEAP, bssid, ps,
+                              pkt->rx_ctrl.rssi, s_current_ch, detail);
+            }
+        }
         /* If we've been tracking this BSSID for >3s and STILL no beacon
          * but we've seen ≥2 probe-resps, that's the classic Karma
          * signature: an AP that ONLY responds to probes, never advertises. */
