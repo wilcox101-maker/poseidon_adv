@@ -16,18 +16,18 @@ static void test_oui_tier1(void)
 {
     uint8_t m[6];
     bssid(m, 0x60, 0x60, 0x1f);   /* DJI */
-    TEST_ASSERT_EQUAL_INT(DRONE_OUI_T1, drone_classify_oui(m));
+    TEST_ASSERT_EQUAL_INT(DRONE_T1, drone_classify_oui(m));
     bssid(m, 0x90, 0x3a, 0xe6);   /* Parrot */
-    TEST_ASSERT_EQUAL_INT(DRONE_OUI_T1, drone_classify_oui(m));
+    TEST_ASSERT_EQUAL_INT(DRONE_T1, drone_classify_oui(m));
     bssid(m, 0x00, 0x12, 0x1c);   /* Parrot */
-    TEST_ASSERT_EQUAL_INT(DRONE_OUI_T1, drone_classify_oui(m));
+    TEST_ASSERT_EQUAL_INT(DRONE_T1, drone_classify_oui(m));
 }
 
 static void test_oui_tier2_and_unknown(void)
 {
     uint8_t m[6];
     bssid(m, 0x28, 0xf3, 0x66);   /* Shenzhen Bilian — generic module, T2 */
-    TEST_ASSERT_EQUAL_INT(DRONE_OUI_T2, drone_classify_oui(m));
+    TEST_ASSERT_EQUAL_INT(DRONE_T2, drone_classify_oui(m));
     bssid(m, 0x00, 0x11, 0x22);   /* random */
     TEST_ASSERT_EQUAL_INT(DRONE_UNKNOWN, drone_classify_oui(m));
 }
@@ -52,7 +52,7 @@ static void test_combined_verdict_and_t2_guard(void)
     bssid(rnd, 0x00, 0x11, 0x22);
 
     /* T1 OUI alone is a drone. */
-    TEST_ASSERT_EQUAL_INT(DRONE_OUI_T1, drone_classify_ap(dji, "whatever"));
+    TEST_ASSERT_EQUAL_INT(DRONE_T1, drone_classify_ap(dji, "whatever"));
     /* Cited SSID alone is a drone. */
     TEST_ASSERT_EQUAL_INT(DRONE_SSID, drone_classify_ap(rnd, "TELLO-123456"));
     /* T2 OUI with NO corroborating SSID must NOT fire (false-positive guard). */

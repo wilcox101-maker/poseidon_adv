@@ -36,8 +36,8 @@
 
 typedef enum {
     DRONE_UNKNOWN  = 0,
-    DRONE_OUI_T1   = 1,   /* definitive drone-maker OUI (DJI / Parrot)      */
-    DRONE_OUI_T2   = 2,   /* contract / generic module — corroborate first */
+    DRONE_T1       = 1,   /* definitive drone-maker OUI (DJI / Parrot)      */
+    DRONE_T2       = 2,   /* contract / generic module — corroborate first */
     DRONE_SSID     = 3,   /* SSID pattern matched (DISCO-/TELLO-/ardrone)   */
 } drone_class_t;
 
@@ -98,9 +98,9 @@ static inline drone_class_t drone_classify_oui(const uint8_t bssid[6])
 {
     uint32_t v = drone_oui24(bssid);
     for (int i = 0; i < DRONE_OUI_T1_N; i++)
-        if (v == DRONE_OUI_T1[i]) return DRONE_OUI_T1;
+        if (v == DRONE_OUI_T1[i]) return DRONE_T1;
     for (int i = 0; i < DRONE_OUI_T2_N; i++)
-        if (v == DRONE_OUI_T2[i]) return DRONE_OUI_T2;
+        if (v == DRONE_OUI_T2[i]) return DRONE_T2;
     return DRONE_UNKNOWN;
 }
 
@@ -120,8 +120,8 @@ static inline drone_class_t drone_classify_ap(const uint8_t bssid[6],
 {
     drone_class_t o = drone_classify_oui(bssid);
     drone_class_t s = drone_classify_ssid(ssid);
-    if (o == DRONE_OUI_T1) return DRONE_OUI_T1;
-    if (s == DRONE_SSID)   return DRONE_SSID;
-    if (o == DRONE_OUI_T2) return DRONE_UNKNOWN;  /* needs SSID corroboration */
+    if (o == DRONE_T1) return DRONE_T1;
+    if (s == DRONE_SSID) return DRONE_SSID;
+    if (o == DRONE_T2) return DRONE_UNKNOWN;  /* needs SSID corroboration */
     return DRONE_UNKNOWN;
 }
