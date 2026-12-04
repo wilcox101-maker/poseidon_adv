@@ -15,7 +15,7 @@ works for the 360 round and the 410 AMOLED is too wide for the narrow rect.
   `[0,GZ_LCD_WIDTH] × [0,GZ_LCD_HEIGHT]`. (The capability fallback is already correct — the no-IMU
   ES3C28P shows CHAN in place of TILT. Keep that.)
 
-## Fix B — Classic realism (Dale asked for "more realistic")
+## Fix B — Classic realism (the owner asked for "more realistic")
 The merged Classic is a clean pocket watch but below the approved mockup
 (https://claude.ai/artifact/CTaHugJu3fsYKkSqtvpbss, Classic face). Raise it toward the mockup:
 - **Printed sub-scales:** the month subdial gets a ring of month abbreviations, the day subdial a

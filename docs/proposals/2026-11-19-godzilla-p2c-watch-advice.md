@@ -1,6 +1,6 @@
 # GODZILLA — advice for the P2c pocket-watch face
 
-**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19 03:25 ET, at Dale's request ("Assist
+**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19 03:25 ET, at the owner's request ("Assist
 Godzilla"). Context: P2a is complete (#71 display, #72 RTC, #73 touch) and P2b radar is merged
 (#75, merge commit — your next branch needs no rebase). This is advice, not new orders: the
 orders are still #63 §P2c and the fast track. Items marked *verify* are not checked on the board.
@@ -40,7 +40,7 @@ Same pattern as `gz_radar.h` (stdint/math only, C and C++), with `test/test_godz
 - Keep everything inside the glass: outer bezel radius <= 176 px, numerals on about r = 138.
 
 ## 4. "Functional" needs a way to set the time (no wire change)
-- The build-time seed is only right for a firmware built on Dale's PC and flashed at once. **CI
+- The build-time seed is only right for a firmware built on the owner's PC and flashed at once. **CI
   artifacts are built in UTC**, and any image flashed later starts late. A time-sync message from
   the Cardputer is still a later wire addition (ask first).
 - Recommended now: **long-press on the watch face enters set mode.** Tap the upper half = hour
@@ -51,7 +51,7 @@ Same pattern as `gz_radar.h` (stdint/math only, C and C++), with `test/test_godz
   seed this boot, show a small "set time" hint on the face. Expose that flag from `main.cpp` via
   `gz_stats` (already the main-task -> UI channel) rather than a new global.
 
-## 5. Look (Dale's spec: old-fashioned pocket watch)
+## 5. Look (the owner's spec: old-fashioned pocket watch)
 - **Roman numerals with the fonts already built** (Montserrat 20/28: I, V, X exist) are enough
   for the first PR. A serif face is a real improvement but is a new asset: if you add one, use an
   SIL-OFL font, subset it to the glyphs used with `lv_font_conv`, commit the generated C file,
@@ -65,16 +65,16 @@ Same pattern as `gz_radar.h` (stdint/math only, C and C++), with `test/test_godz
 ## 6. Navigation with three screens
 - Make the swipe a **ring**: left = next, right = previous, order radar -> watch -> status. Keep
   the "a swipe never also counts as a tap" guard from #75.
-- Home screen stays the radar unless Dale says otherwise; put the choice behind one constant
+- Home screen stays the radar unless the owner says otherwise; put the choice behind one constant
   (`GZ_UI_HOME`) so it is a one-line change after the bench.
 - Only the visible screen refreshes (as now). When the watch becomes visible, resync from the RTC
   first so the hands are right on the first frame.
 
 ## 7. PR checklist
 Passive only; no `src/*`, C5, wire or rule-file edits; no new library; exact pins unchanged; CI
-green incl. `godzilla`; cumulative "Dale's bench" list. New bench lines to include: hands match
+green incl. `godzilla`; cumulative "the owner's bench" list. New bench lines to include: hands match
 a phone clock after setting; time survives a power cycle (with and without the backup cell — say
 which the board has, *verify*); second hand ticks once a second without tearing; long-press
 set mode works and times out; swipe ring reaches all three screens.
 
-After P2c: the short report PR, then stop — P3/P4 wait for Dale.
+After P2c: the short report PR, then stop — P3/P4 wait for the owner.

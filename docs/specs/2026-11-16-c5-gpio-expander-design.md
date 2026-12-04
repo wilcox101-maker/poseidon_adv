@@ -200,7 +200,7 @@ shippable without a version bump.
 - **Not tx-arm gated, by design.** GPIO control is not offensive RF. If a future
   reviewer wants a *separate* opt-in guard for "remote pin control" (e.g. to
   avoid surprise relay actuation in a demo), that's a deliberate product choice,
-  not a safety default — flag for Dale rather than assume.
+  not a safety default — flag for the owner rather than assume.
 - **Pin-list correctness is the whole safety story.** The allow-list in §4 is
   seeded, not verified. The one thing that must be right before flashing is that
   every listed pin is a genuinely free, broken-out GPIO on the board. A wrong
@@ -208,7 +208,7 @@ shippable without a version bump.
   GPIO28 BOOT download mode, but still a bad day).
 - **Scope.** This is a new roadmap item, outside the locked v1.0 Band 1 + 6
   Band 2 set (`release-versioning-policy.md`). Like BLE recon / wardriving it can
-  land before or after 1.0 at Dale's discretion; it doesn't gate 1.0 and isn't
+  land before or after 1.0 at the owner's discretion; it doesn't gate 1.0 and isn't
   scope creep in either direction. App release follows the `0.9.9.9x` convention.
 
 ## 9. Acceptance (Phase 1)

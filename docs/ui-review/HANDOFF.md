@@ -71,7 +71,7 @@ Treat each as a guard: a change that risks it must re-prove it.
 1. Run `pio run -e cardputer` on Windows; paste warnings/size into
    FINDINGS.md "Build status". (gate)
 2. Finding #1 (Med): gate high-risk TX leaves behind `ui_confirm()` or a
-   per-node `FLAG_CONFIRM`. Decide design with Dale first.
+   per-node `FLAG_CONFIRM`. Decide design with the owner first.
 3. Finding #3 (Low): add `ui_hold(msg,color,ms)` (toast-style, early
    dismiss) and migrate the ~6 hand-rolled `print+delay+return` holds.
 4. Finding #4 (Low): per-file `String`→`char[]`/`snprintf` pass in the

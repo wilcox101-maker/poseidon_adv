@@ -1,7 +1,7 @@
 /* Native Unity test for godzilla_node/main/gz_rtc.h — the PURE PCF85063 time
  * logic (BCD, register decode/encode, validation, weekday, build-time parse and
  * the oscillator-stopped seed policy). The Wire I2C transactions are on-target
- * (ARDUINO-only) and not exercised here. Pins the behaviour Dale's clock and the
+ * (ARDUINO-only) and not exercised here. Pins the behaviour the owner's clock and the
  * later pocket-watch face depend on, so a bit-mask or BCD slip fails CI, not the
  * bench. */
 #include <unity.h>

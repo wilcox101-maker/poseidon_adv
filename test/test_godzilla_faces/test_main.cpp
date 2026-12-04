@@ -61,7 +61,7 @@ static void test_caps_filter_primitive(void)
     TEST_ASSERT_FALSE(gz_face_available(GZ_FACE_MINIMAL, 0));
 }
 
-/* ---- 1b. no-RTC-no-clock-faces (Dale 2026-11-20) ------------------------- */
+/* ---- 1b. no-RTC-no-clock-faces (the owner 2026-11-20) ------------------------- */
 static void test_clock_faces_gated_out_without_rtc(void)
 {
     /* On the RTC-less ES3C28P the three clock faces are unavailable whole and

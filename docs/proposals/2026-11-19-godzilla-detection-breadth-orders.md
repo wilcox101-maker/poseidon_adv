@@ -1,6 +1,6 @@
 # GODZILLA — detection breadth & receive-path robustness (next phase)
 
-**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19, on Dale's "keep GODZILLA on tasks."
+**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19, on the owner's "keep GODZILLA on tasks."
 The three-board port and its whole post-port queue are landed and merged (#99–#104, #106); the
 only post-port item left open is audio (§prev-5), which stays **bench-blocked** on the ES8311
 address. This phase keeps you busy on work that needs **no hardware in hand** and is pure-logic
@@ -48,13 +48,13 @@ From the management frames already sniffed (no new sniff mode, no TX):
    (`c5_dets` in `src/`) is Claudius's lane — I'll fuzz that side; you cover the node tree and
    the shared pure header.
 
-## 4. Reserved for Dale / blocked — don't start without a yes
+## 4. Reserved for the owner / blocked — don't start without a yes
 - **Audio tones (§prev-5):** still blocked on the bench ES8311 address (runbook E7). Resume once
-  Dale confirms it from the 2.8".
+  the owner confirms it from the 2.8".
 - **CSI motion monitor** if it needs the node to transmit; **BLE connect / pair / emulate / clone**
   or any tracker **identity/owner resolution**; **wardrive** (no GPS); a **time-sync wire message**;
   **PMIC register writes**; **P4** (themes, watch faces, Badge Studio, locksport).
 - Audit **F7** (C5↔POSEIDON enum parity test) is **Claudius's** — PR #107, don't duplicate it.
 
 Suggested order: 1 → 2 → 3 (breadth first, then harden what now parses more). Keep each family a
-separate small PR with its captured-bytes test. List any Dale-bench item a PR wants confirmed.
+separate small PR with its captured-bytes test. List any the owner-bench item a PR wants confirmed.

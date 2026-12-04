@@ -8,30 +8,30 @@ Ledger only — the narrative lives in the README's "This fork" section, release
 
 ## Active state & assignments — 2026-12-04
 
-Tonight's bench + release pass (via Dale, overseen by Claudius):
+Tonight's bench + release pass (via the owner, overseen by Claudius):
 
 - **ESP-NOW v5 proven on silicon.** First 3-board bring-up (Cardputer + C5 + GODZILLA) cleared gate
   checks **A–C** — C5 `ESP-NOW version=2`, 2 peers + green dot, 5G large-frame scan round-trip.
   Logged **POS-AUDIT-127** (`docs/POS-AUDIT-LOG.md`, result block in `docs/hardware-validation.md`).
   Clears the on-device half of owed R1.
 - **Released 0.9.3** (was 0.9.2): GODZILLA node + TX-arm removal + v5-proven. `m5burner.json` stays at
-  the published 0.9.1 (no tag cut yet — needs Dale per `RELEASE_CHECKLIST.md`).
-- **D & E — drafted (PSPE), awaiting Dale's bench.** AP-clone coexistence (D) + NVS-survives-reflash (E)
+  the published 0.9.1 (no tag cut yet — needs the owner per `RELEASE_CHECKLIST.md`).
+- **D & E — drafted (PSPE), awaiting the owner's bench.** AP-clone coexistence (D) + NVS-survives-reflash (E)
   remain for the full RC bar; batched procedures are written → POS-AUDIT-128/129 (incl. arm-TX + partition-
   half reconciliations), handed over for the run sheet. Supersedes PSPE's unpushed `docs/fork-status-de`.
 - **ASSIGNED — GODZILLA UI nav redesign → PUIE.** Design: `docs/godzilla-ui-redesign-design.md`
   (persistent top chrome + radar-home hub + edge arrows; touch feedback; IMU a bonus on 1.85B/AMOLED
-  only). Claudius authored the design + reviews. (An earlier quick UX note was shared with Dale directly, never committed — the design doc is authoritative.) **P1 (nav chrome) landed #168.**
+  only). Claudius authored the design + reviews. (An earlier quick UX note was shared with the owner directly, never committed — the design doc is authoritative.) **P1 (nav chrome) landed #168.**
 - **ASSIGNED — GODZILLA home = ranked list, radar retired → PUIE.** Design:
-  `docs/godzilla-list-view-design.md` (Dale 2026-12-04). The radar dial's hashed bearing
+  `docs/godzilla-list-view-design.md` (the owner 2026-12-04). The radar dial's hashed bearing
   (`gz_radar.h`) implies a direction the single-vantage node can't derive; replace the home screen
   (`GZ_SCR_RADAR`, index 0) with a strength-sorted list over the unchanged `gz_radar_store`, severity
   accents + `Alerts` filter (`gz_radar_severity`/`gz_alert`), tap-row → existing `GZ_SCR_HUNT`. Presenter
   swap only; table/wire/hunt unchanged. Scoped to the list (timeline parked). Claudius authored the brief.
-- **IDEA — node time-server (pending Dale):** Cardputer as stratum source (NTP on wifi / GPS) pushing
+- **IDEA — node time-server (pending the owner):** Cardputer as stratum source (NTP on wifi / GPS) pushing
   a Unix-epoch field on the existing ESP-NOW HELLO so nodes discipline their clock; biggest win on the
   RTC-less ES3C28P. Owner would be PSPE (protocol) if greenlit.
-- **OPEN — upstream sync (Dale to schedule):** 2 commits behind `Evil0ctopus/poseidon_adv` (`eebeba2`). `9c5a047` touches the Hydra pin map — replay/verify our pin unit against it, and re-check the `platformio.ini` lib pin + C5 `libnet80211` patch per fork discipline.
+- **OPEN — upstream sync (the owner to schedule):** 2 commits behind `Evil0ctopus/poseidon_adv` (`eebeba2`). `9c5a047` touches the Hydra pin map — replay/verify our pin unit against it, and re-check the `platformio.ini` lib pin + C5 `libnet80211` patch per fork discipline.
 
 ## Divergence units
 

@@ -83,7 +83,7 @@
  * (docs.waveshare.com/ESP32-S3-Touch-LCD-1.85B). That page lists the codecs
  * as 0x30 / 0x80, which are 8-bit forms; the 7-bit values below are those
  * shifted right by one and match the parts' usual defaults — INFERRED, to be
- * confirmed by the scan on Dale's bench. */
+ * confirmed by the scan on the owner's bench. */
 #define GZ_I2C_ADDR_IMU     0x6B   /* QMI8658 6-axis IMU            */
 #define GZ_I2C_ADDR_GAUGE   0x55   /* BQ27220 battery gauge         */
 #define GZ_I2C_ADDR_CODEC   0x18   /* ES8311 audio codec (inferred) */

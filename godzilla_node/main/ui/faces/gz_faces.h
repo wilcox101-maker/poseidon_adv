@@ -48,7 +48,7 @@ typedef enum {
     GZ_FACE_COUNT   = 4,
 } gz_face_id_t;
 
-/* Caps a face needs just to appear. Dale's rule (2026-11-20): "no RTC, no clock
+/* Caps a face needs just to appear. The owner's rule (2026-11-20): "no RTC, no clock
  * faces." CLASSIC (antique analog dial), MODULAR (digital time + slot grid) and
  * MINIMAL (big time + status line) are clocks — each is gated out whole on a
  * board without a GZ_CAP_RTC, not shown with the time blanked and no soft clock.

@@ -23,7 +23,7 @@ The brief's P1 also listed LCD/touch/RTC bring-up; it lands here.
 - Touch a dot -> detail card (family, RSSI, address, age, hits). Swipe -> status screen.
 - Deepwater palette and Poseidon iconography (brief §4.3); no Dragon Detector art.
 
-## P2c — pocket-watch face (Dale's spec, brief §4.3)
+## P2c — pocket-watch face (the owner's spec, brief §4.3)
 - Functional old-fashioned pocket watch: Roman or classic serif numerals, ornate bezel/fob,
   moving hour/minute/second hands **driven by the PCF85063 RTC** (correct across power cycles).
 - Time source for now: set the RTC from the build timestamp if invalid; a time-sync message from
@@ -42,5 +42,5 @@ The brief's P1 also listed LCD/touch/RTC bring-up; it lands here.
 ## Rules (unchanged)
 Passive only; nothing transmits except ESP-NOW HELLO/publish. No C5/wire change without asking.
 `src/*` read-only. Tests first for pure logic. CI green incl. `godzilla`. One topic per PR;
-each PR lists what needs Dale's bench. Claudius reviews and merges. P3 (labs) and P4 (other faces,
-themes) wait for Dale.
+each PR lists what needs the owner's bench. Claudius reviews and merges. P3 (labs) and P4 (other faces,
+themes) wait for the owner.

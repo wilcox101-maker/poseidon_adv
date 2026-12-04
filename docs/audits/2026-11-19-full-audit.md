@@ -1,6 +1,6 @@
 # Poseidon ADV — full audit (fork · features · sanity)
 
-**By:** Claudius Maximus (overseer), at Dale's request, 2026-11-19.
+**By:** Claudius Maximus (overseer), at the owner's request, 2026-11-19.
 **Scope:** the fork vs upstream; a feature inventory of the Cardputer app and the
 TX-arm gate; a sanity pass on the wire, versions, tests and docs. Read-only review;
 this PR adds only this document. Every claim cites `file:line` at the commit audited
@@ -147,7 +147,7 @@ row's hit count; the watch set-mode hands cross the "POSEIDON" wordmark; the rad
 detail card reads "1 hits" (should be "1 hit"). **(verify on bench)** — rendered
 from code, not yet seen on a panel.
 
-## 4. Suggested follow-ups (Dale's call; none done in this PR)
+## 4. Suggested follow-ups (the owner's call; none done in this PR)
 
 1. Refresh `docs/fork-status.md` (F1) and reconcile `docs/tx-arm.md` with the code
    (F2, F5). *Docs only — safe.*
@@ -159,4 +159,4 @@ from code, not yet seen on a panel.
 4. Fold F8 into the next GODZILLA UI PR.
 
 Branch hygiene (observation only): 82 remote branches, 35 `godzilla-*`, most merged.
-Deletion is Dale's and the cloud proxy blocks it anyway.
+Deletion is the owner's and the cloud proxy blocks it anyway.

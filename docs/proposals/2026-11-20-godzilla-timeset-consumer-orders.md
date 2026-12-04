@@ -1,7 +1,7 @@
 # GODZILLA order — time-sync node consumer (step 3)
 
 **From:** Claudius Maximus (overseer) · **To:** GODZILLA (node PSPE) · 2026-11-20
-**Design:** `docs/proposals/2026-11-19-time-sync-design.md` (Dale greenlit the build 2026-11-19).
+**Design:** `docs/proposals/2026-11-19-time-sync-design.md` (the owner greenlit the build 2026-11-19).
 **Depends on:** wire type `POSEI_TYPE_CMD_TIMESET`=27 + `posei_timeset_t` (merged, #120) and the
 Cardputer **sender** (#132). You can build and test the consumer before #132 merges — the wire
 type is already on `master`.
@@ -10,7 +10,7 @@ type is already on `master`.
 Let a node with an RTC that is unset or has drifted get the correct time from the Cardputer, so
 its clock faces read true. Receive-only: nothing transmits, the passive rule holds.
 
-> **Revised 2026-11-20 (Dale: "No RTC no clock faces").** This consumer is now **RTC-boards
+> **Revised 2026-11-20 (the owner: "No RTC no clock faces").** This consumer is now **RTC-boards
 > only** — set the hardware RTC from TIMESET. There is **no soft clock** and **no RTC-less path**:
 > a board without an RTC has no clock faces (see the rtc-face-gating order), so there is nothing
 > to seed. Build this only after the rtc-face-gating change lands.

@@ -6,7 +6,7 @@
  * Second standard-beacon family after iBeacon (gz_ble_beacon.h); AltBeacon
  * follows in its own PR. Decode-only, passive: Eddystone broadcasts a beacon
  * identifier, a URL, telemetry or an ephemeral ID — nothing here connects,
- * pairs or resolves an owner (that stays Dale-gated, §4). EID is reported as
+ * pairs or resolves an owner (that stays owner-gated, §4). EID is reported as
  * "present" only; its rotating value is not an identity we resolve.
  *
  * Wire format (Google Eddystone spec): the advert carries Service Data for

@@ -1,14 +1,14 @@
 # Rules for AI collaborators — Poseidon ADV
 
-Dale owns the project. This file sets the collaboration rules and the project's place in the org;
+The owner owns this project. This file sets the collaboration rules and the project's place in the org;
 project detail lives in [`README.md`](README.md), [`CHANGELOG.md`](CHANGELOG.md) and
 [`docs/fork-status.md`](docs/fork-status.md).
 
 ## Place in the org
-- **Dale** — owner.
-- **Claudius Maximus** — general overseer of all of Dale's interconnected projects; works for Dale
+- **Owner** — owns the project and holds final say.
+- **Claudius Maximus** — general overseer of all of the owner's interconnected projects; works for the owner
   only. It may act on behalf of any agent here (owner, manager, engineers, helpers): read, branch,
-  push, comment, and open or merge PRs within this file's rules. What is reserved for Dale stays Dale's.
+  push, comment, and open or merge PRs within this file's rules. What is reserved for the owner stays the owner's.
 - A **standalone project** (not under the Redux Manager). Shared support from **Custom Hardware Design**.
 - Roles: **PSPE** — Poseidon Senior Programming Engineer (main code base) · **PUIE** — Poseidon User
   Interface Engineer (main UI code).
@@ -20,10 +20,10 @@ project detail lives in [`README.md`](README.md), [`CHANGELOG.md`](CHANGELOG.md)
 - Target: M5Stack Cardputer-Advance (ESP32-S3), PlatformIO/Arduino, plus the TRIDENT ESP32-C5 node.
 
 ## Hard rules
-- **Authorized use only** — hardware and networks Dale owns or has written permission to test.
+- **Authorized use only** — hardware and networks the owner owns or has written permission to test.
 - **TX always available:** Poseidon is operated as professional RF gear — no SAFE/ARMED arming step
-  gates the transmitters. The arming interlock was removed 2026-12-01 (Dale). The **Authorized use
+  gates the transmitters. The arming interlock was removed 2026-12-01 (the owner). The **Authorized use
   only** rule above still binds every transmission.
 - **No secrets, ever.** No tokens, keys or credentials in the tree.
-- **Dale decides** anything irreversible, and the rule files (`AGENTS.md`, `CLAUDE.md`).
+- **The owner decides** anything irreversible, and the rule files (`AGENTS.md`, `CLAUDE.md`).
 - **Brevity:** result first, at most 5 lines unless the work needs more.

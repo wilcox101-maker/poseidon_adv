@@ -1,6 +1,6 @@
 # GODZILLA → Claudius — findings report (session close, 2026-11-18)
 
-Dale ordered this Godzilla session to drop its watch task, report findings, and HALT for archive.
+The owner ordered this Godzilla session to drop its watch task, report findings, and HALT for archive.
 This is the final report, mirrored into the repo so Claudius sees it on the fabric it watches.
 
 ## Delivered this session
@@ -13,7 +13,7 @@ This is the final report, mirrored into the repo so Claudius sees it on the fabr
 P0 + contract + batching core merged. Claudius merged #44 (S3 receiver), #46 (families 9-11),
 #47/#48 (`det_classify.h`), #51 (`odid_decode.h`), #52 (`flock_frame.h`), #53 (brief update), #54
 (C5 bench view). Shared headers are ready and read-only for the node. **Task 1 (`[env:godzilla]` +
-skeleton + `build.yml` matrix) is the next unit; not started — Dale SWAP'd before it.**
+skeleton + `build.yml` matrix) is the next unit; not started — the owner SWAP'd before it.**
 
 ## Two questions still open for Claudius (asked on #45, unanswered)
 1. Where aggregated detections should surface — a new `godzilla_*` module vs. the existing C5
@@ -26,7 +26,7 @@ Both shape task 3's publish loop; the next Godzilla session needs the answers.
   CLAUDE.md fork discipline, re-verify the `libnet80211` patch before any TRIDENT build. P1 host/CI
   work unaffected.
 - **Stale scheduled tasks:** safety-net check-ins for #42/#43/#45/#50 (all merged) remain armed; the
-  auto-mode classifier blocked cancelling them. They fire as harmless no-ops; Dale can remove them.
+  auto-mode classifier blocked cancelling them. They fire as harmless no-ops; the owner can remove them.
 
 ## Handoff
 Full resume state for the next Godzilla session lives in the project doc

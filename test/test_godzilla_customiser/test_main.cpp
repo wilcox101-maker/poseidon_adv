@@ -132,7 +132,7 @@ static void test_face_and_scalar_cyclers(void)
     TEST_ASSERT_EQUAL_INT(GZ_FACE_COMMAND, gz_cust_cycle_face(GZ_FACE_CLASSIC, +1, CAPS_185B));
     TEST_ASSERT_EQUAL_INT(GZ_FACE_MINIMAL, gz_cust_cycle_face(GZ_FACE_CLASSIC, -1, CAPS_185B));
 
-    /* Dale 2026-11-20 "no RTC no clock faces": on the RTC-less ES3C28P the face
+    /* the owner 2026-11-20 "no RTC no clock faces": on the RTC-less ES3C28P the face
      * row offers only Command, so cycling in either direction stays on Command
      * (the only selectable face) — never a clock face. */
     int ne = gz_cust_face_options(CAPS_ES3, opt);

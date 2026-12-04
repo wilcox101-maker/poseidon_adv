@@ -1,7 +1,7 @@
 # Findings: HaleHound capability gap — RFID/NFC and smaller items (future dev)
 
-**Status:** findings, not scheduled work. Recorded for PSPE at Dale's request (2026-12-02).
-**Owner:** Claudius (overseer), for PSPE. No scope commitment; sequencing is PSPE/Dale's call.
+**Status:** findings, not scheduled work. Recorded for PSPE at the owner's request (2026-12-02).
+**Owner:** Claudius (overseer), for PSPE. No scope commitment; sequencing is PSPE/the owner's call.
 **Source:** feature comparison of this repo (`FEATURES.md`, `README.md` at master) against the
 HaleHound-CYD firmware (github.com/jessechale/halehound-cyd) and the ESP32 HaleHound signal-monitor
 product listing, read 2026-12-02. HaleHound is a single-board ESP32-DIV toolkit for the "Cheap
@@ -44,4 +44,4 @@ nRF52840 Feather, the SaltyJack LAN suite (DHCP starve, Responder, WPAD, W5500),
 ## Recommendation
 If the goal is "strict superset of HaleHound", RFID/NFC is the single addition that gets there; the
 six smaller items are optional polish. All of it stays behind **Authorized use only** (AGENTS.md).
-Not scheduled — awaiting PSPE/Dale.
+Not scheduled — awaiting PSPE/the owner.

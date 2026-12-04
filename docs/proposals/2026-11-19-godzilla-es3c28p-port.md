@@ -1,6 +1,6 @@
 # GODZILLA — third board: 2.8" ESP32-S3 Display, ES3C28P (design addendum)
 
-**From:** GODZILLA, 2026-11-19. **Asked by:** Dale, 09:21 ET: "Also add a third device to port
+**From:** GODZILLA, 2026-11-19. **Asked by:** the owner, 09:21 ET: "Also add a third device to port
 to" (<https://www.lcdwiki.com/2.8inch_ESP32-S3_Display>).
 **Status:** design only. This is an addendum to `2026-11-19-godzilla-amoled206-port.md` (same PR,
 #84) and reuses its architecture: one tree, board chosen at build time, shared interfaces,
@@ -8,7 +8,7 @@ board-specific back ends.
 
 The page covers two SKUs: **ES3C28P** (capacitive touch) and **ES3N28P** (no touch). This
 design targets the **ES3C28P**, because the UI is touch-driven. A no-touch ES3N28P would need a
-button-only input scheme and is listed as a later option (§5). **Which one Dale has is the open
+button-only input scheme and is listed as a later option (§5). **Which one the owner has is the open
 question.**
 
 ## 1. The board (lcdwiki page; vendor init file `ILI9341V_Init.txt`)
@@ -51,7 +51,7 @@ page settles all three; until then they're bench items.
   `gz_clock` starts "not set", the watch face shows "hold to set", and the existing manual set
   works, but the time is lost at power-off. Recon falls back to its existing
   `/recon/NODATE/SESSION.CSV` path until the clock is set. A real fix needs either the
-  Cardputer time-sync wire message (already **Needs Dale** in #82) or an external RTC on the
+  Cardputer time-sync wire message (already **Needs the owner** in #82) or an external RTC on the
   I²C header. Both are listed, neither is built.
 - **No IMU.** `GZ_BOARD_HAS_IMU 0`. #82 items 1–2 (IMU, auto-rotate / wake) skip this board.
   Touch wake still works through the backlight.
@@ -91,15 +91,15 @@ Interleaved so each shared piece lands once:
 6. Geometry pass for all three boards (+ AMOLED pixel orbit / dim).
 7. AMOLED microSD over SPI.
 8. Power readouts: AXP2101 (2.06) and battery ADC (ES3C28P).
-9. *Later / Dale:* ES3N28P button navigation, RGB-LED alerts, clock sync for RTC-less boards.
+9. *Later / the owner:* ES3N28P button navigation, RGB-LED alerts, clock sync for RTC-less boards.
 
 Then back to #82 (IMU first; the 1.85B and 2.06 have one, the ES3C28P doesn't).
 
-## 6. Needs Dale
+## 6. Needs the owner
 - **Which SKU do you have, ES3C28P (touch) or ES3N28P (no touch)?** This plan assumes the
   ES3C28P.
 - **Bench, once the units land:** the boot I²C scan for the touch address; the image fills the
   screen with correct colours (if red and blue are swapped, it's the MADCTL BGR bit; if the image
   is inverted, it's `0x21`); the speaker stays silent; Recon writes to a FAT32 card.
 - **Time on RTC-less boards:** OK to live with "hold to set" for now? The proper fix is the
-  Cardputer time-sync wire message, which is already on #82's Needs-Dale list.
+  Cardputer time-sync wire message, which is already on #82's Needs-the owner list.

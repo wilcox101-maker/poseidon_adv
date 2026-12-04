@@ -1,7 +1,7 @@
 /*
  * tx_arm — transmit gate shims. See tx_arm.h.
  *
- * The SAFE/ARMED interlock was removed 2026-12-01 (Dale's call): the
+ * The SAFE/ARMED interlock was removed 2026-12-01 (the owner's call): the
  * transmitting features are always available. These remain only so the
  * existing call sites compile unchanged.
  */

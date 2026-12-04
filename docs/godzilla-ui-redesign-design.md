@@ -1,7 +1,7 @@
 # GODZILLA node UI — navigation redesign (design)
 
-**For:** PUIE. **From:** Claudius (overseer), at Dale's request, 2026-12-04. This supersedes an
-earlier quick UX note that was shared with Dale directly and never committed to the repo — this
+**For:** PUIE. **From:** Claudius (overseer), at the owner's request, 2026-12-04. This supersedes an
+earlier quick UX note that was shared with the owner directly and never committed to the repo — this
 design doc is the single authoritative source.
 **Status:** design for approval, then a build plan. Grounded in `godzilla_node/main/gz_ui.cpp`
 (screen ring + event handler), `gz_ui_radar.cpp`, `gz_touch*.h`, `gz_board_*.h`, `gz_rotate.h`.
@@ -9,7 +9,7 @@ design doc is the single authoritative source.
 ## Intent / why
 GODZILLA is a tool you glance at in the field. Today it's a flat LVGL swipe-ring
 (`go_to((s_cur+step) % GZ_SCR_COUNT)`), left/right only, with no indication of where you are or how
-to get back. Dale's bench verdict: clunky, blind-swiping, "where am I in the interface?" The redesign
+to get back. The owner's bench verdict: clunky, blind-swiping, "where am I in the interface?" The redesign
 makes navigation **deliberate and self-locating** without adding hardware.
 
 ## Goals
@@ -46,7 +46,7 @@ makes navigation **deliberate and self-locating** without adding hardware.
   intuitive for orientation; biggest rework; grid must lay out on 240×320 and round.
 - **C — Command bar + drawer.** Full-bleed screens + a persistent status bar that opens a jump drawer.
   Keeps the radar immersive; middle complexity.
-- **Chosen: a blend of A's always-on chrome and B's hub** (Dale's call, 2026-12-04). The persistent
+- **Chosen: a blend of A's always-on chrome and B's hub** (the owner's call, 2026-12-04). The persistent
   chrome gives constant orientation; the hub kills blind-swiping; edge arrows keep quick stepping.
   C's drawer is folded in as "tap the top bar = open the hub," so there's one jump affordance, not two.
 

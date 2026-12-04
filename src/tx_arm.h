@@ -1,5 +1,5 @@
 /*
- * tx_arm — transmit gate (interlock removed 2026-12-01, Dale's call).
+ * tx_arm — transmit gate (interlock removed 2026-12-01, the owner's call).
  *
  * Poseidon is operated as professional RF gear: the transmitting
  * features are always available, with no SAFE/ARMED arming step in front
@@ -14,7 +14,7 @@
  * the call sites outright.
  *
  * The project's hard rule is unchanged: AUTHORIZED USE ONLY — hardware
- * and networks Dale owns or has written permission to test (see
+ * and networks the owner owns or has written permission to test (see
  * README / AGENTS.md).
  */
 #pragma once

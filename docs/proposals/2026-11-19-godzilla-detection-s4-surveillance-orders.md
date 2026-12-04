@@ -1,6 +1,6 @@
 # GODZILLA — detection §4: surveillance & privacy awareness (orders)
 
-**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19. **Dale:** "Fold all features that are
+**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19. **The owner:** "Fold all features that are
 missing into Godzilla" — the gaps found comparing against skizzophrenic/SquachWatch-CYD (GPL-3.0).
 **Order:** after the watch-face phase (units 4–6) and the render fixes; one small PR per unit.
 

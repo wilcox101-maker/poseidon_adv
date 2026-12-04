@@ -13,7 +13,7 @@ v2 negotiation parity between the two chips is *assumed, not measured*. This is
 the dominant open technical risk; everything below is the minimum to clear it.
 
 Nothing here needs a second pair of hands or external hardware beyond the two
-boards. Flashing is at the operator's discretion (devices connect to Dale's PC).
+boards. Flashing is at the operator's discretion (devices connect to the owner's PC).
 
 ## Prerequisites
 
@@ -89,7 +89,7 @@ proceed to a release with a v1 fallback on either side.
   gate for the v5 release, not a blocker on continued development.
 
 
-## Bench result — 2026-12-03 (Dale, 3-board bring-up) — POS-AUDIT-127
+## Bench result — 2026-12-03 (the owner, 3-board bring-up) — POS-AUDIT-127
 
 First v5-on-silicon run with the full set (Cardputer + C5 + GODZILLA).
 

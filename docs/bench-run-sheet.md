@@ -38,4 +38,4 @@ No arming step (SAFE/ARMED gone in 0.9.3). Use the **C5** AP Clone (`5` → AP C
 
 ## After D & E
 A–C passed + D & E logged pass → all A–E green → v5 gate fully cleared (closes the on-device half of R1),
-RC may carry v5. A fail is logged (new row) and is a signal to Dale, not an automatic block.
+RC may carry v5. A fail is logged (new row) and is a signal to the owner, not an automatic block.

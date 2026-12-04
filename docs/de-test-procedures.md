@@ -101,4 +101,4 @@ Log row:
 With A–C passed and D + E logged pass, all of A–E are green → the v5 gate is fully
 cleared (closes the on-device half of R1), and a release candidate may carry v5 per
 `release-versioning-policy.md`. A fail is still logged (append a new row, never edit
-history) and is a signal to Dale, not an automatic block.
+history) and is a signal to the owner, not an automatic block.
