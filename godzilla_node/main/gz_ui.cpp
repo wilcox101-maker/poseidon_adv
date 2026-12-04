@@ -36,7 +36,8 @@
 #include "gz_power.h"       /* battery / supply line (boards with a readout) */
 #include "gz_wake.h"        /* idle dim / wake on touch or motion (#88 §3.7) */
 #include "gz_rotate.h"      /* auto-rotate from the IMU (#98 §1.3) */
-#include "gz_ui_radar.h"
+#include "gz_ui_radar.h"   /* legacy dial, behind GZ_UI_RADAR_LEGACY */
+#include "gz_ui_list.h"    /* list-view redesign: the home screen */
 #include "gz_ui_hunt.h"
 #include "gz_ui_lab.h"       /* BLE Lab, passive (#98 §2.4) */
 #include "gz_ui_watch.h"
@@ -94,16 +95,16 @@ static gz_wake_t s_wake;
 /* Swipe ring order. GZ_UI_HOME is the screen shown at boot — one line to
  * change after the bench. */
 #if GZ_BOARD_HAS_RTC
-enum { GZ_SCR_RADAR = 0, GZ_SCR_HUNT = 1, GZ_SCR_LAB = 2, GZ_SCR_WATCH = 3,
+enum { GZ_SCR_LIST = 0, GZ_SCR_HUNT = 1, GZ_SCR_LAB = 2, GZ_SCR_WATCH = 3,
        GZ_SCR_STATUS = 4, GZ_SCR_COUNT = 5 };
 #else
 /* No RTC (ES3C28P): the watch runs only where an RTC exists (#88 §4), so the
  * ring is radar -> hunt -> BLE lab -> status and GZ_SCR_WATCH never matches
  * a screen. */
-enum { GZ_SCR_RADAR = 0, GZ_SCR_HUNT = 1, GZ_SCR_LAB = 2, GZ_SCR_STATUS = 3,
+enum { GZ_SCR_LIST = 0, GZ_SCR_HUNT = 1, GZ_SCR_LAB = 2, GZ_SCR_STATUS = 3,
        GZ_SCR_COUNT = 4, GZ_SCR_WATCH = -1 };
 #endif
-#define GZ_UI_HOME GZ_SCR_RADAR
+#define GZ_UI_HOME GZ_SCR_LIST   /* the ranked list (was the radar dial) */
 
 static lv_obj_t *s_scr[GZ_SCR_COUNT];
 static int       s_cur = GZ_UI_HOME;
@@ -557,7 +558,12 @@ void gz_ui_selftest_serial_emit(void)
 
 static void refresh_current(uint32_t now)
 {
-    if (s_cur == GZ_SCR_RADAR)      gz_ui_radar_refresh(now);
+    if (s_cur == GZ_SCR_LIST)
+#if GZ_UI_RADAR_LEGACY
+        gz_ui_radar_refresh(now);
+#else
+        gz_ui_list_refresh(now);
+#endif
     else if (s_cur == GZ_SCR_HUNT)  gz_ui_hunt_refresh(now);
     else if (s_cur == GZ_SCR_LAB)   gz_ui_lab_refresh(now);
 #if GZ_BOARD_HAS_RTC
@@ -588,7 +594,7 @@ static void go_to(int idx)
 
 /* Screen names and hub icons, in ring order. */
 static const char *const k_scr_name[GZ_SCR_COUNT] = {
-    "RADAR", "HUNT", "LAB",
+    "SIGNALS", "HUNT", "LAB",
 #if GZ_BOARD_HAS_RTC
     "WATCH",
 #endif
@@ -720,12 +726,17 @@ static void screen_event_cb(lv_event_t *e)
     } else if (code == LV_EVENT_LONG_PRESSED) {
         if (s_cur == GZ_SCR_STATUS || s_cur == GZ_SCR_LAB || s_suppress_click) return;
         s_suppress_click = true;       /* the release must not also count as a tap */
+        lv_point_t lp; lv_indev_get_point(lv_indev_active(), &lp);
 #if GZ_BOARD_HAS_RTC
         if (s_cur == GZ_SCR_WATCH)     gz_ui_watch_long_press(millis());
         else
 #endif
         if (s_cur == GZ_SCR_HUNT)      gz_ui_hunt_long_press();      /* stop hunting */
+#if GZ_UI_RADAR_LEGACY
         else if (gz_ui_radar_long_press()) go_to(GZ_SCR_HUNT);       /* card: hunt it */
+#else
+        else if (s_cur == GZ_SCR_LIST)  gz_ui_list_long_press(lp.x, lp.y, millis()); /* pin a row */
+#endif
     } else if (code == LV_EVENT_CLICKED) {
         if (s_suppress_click) return;
         s_touch_seen = true;               /* item J self-test: a tap has been seen */
@@ -734,7 +745,11 @@ static void screen_event_cb(lv_event_t *e)
         if (gz_ui_alert_tap()) return;
         lv_point_t p;
         lv_indev_get_point(lv_indev_active(), &p);
-        if (s_cur == GZ_SCR_RADAR)      gz_ui_radar_tap(p.x, p.y, millis());
+#if GZ_UI_RADAR_LEGACY
+        if (s_cur == GZ_SCR_LIST)       gz_ui_radar_tap(p.x, p.y, millis());
+#else
+        if (s_cur == GZ_SCR_LIST)       { if (gz_ui_list_tap(p.x, p.y, millis())) go_to(GZ_SCR_HUNT); }
+#endif
         else if (s_cur == GZ_SCR_LAB)   gz_ui_lab_tap(p.y, millis());
 #if GZ_BOARD_HAS_RTC
         else if (s_cur == GZ_SCR_WATCH) gz_ui_watch_tap(p.y, millis());
@@ -761,9 +776,15 @@ static void ui_task(void *arg)
         wire_screen(s_scr[i]);
     }
     gz_nav_init(&s_nav, GZ_SCR_COUNT, GZ_UI_HOME);
-    {   /* The radar reflows between the chrome strips (nav redesign P1). */
+    {   /* Home screen, laid out between the chrome strips (nav redesign P1).
+         * The ranked list replaced the radar dial (list-view redesign); the
+         * dial is behind GZ_UI_RADAR_LEGACY for one release. */
         gz_nav_chrome_t cg = gz_ui_chrome_geom();
-        gz_ui_radar_build(s_scr[GZ_SCR_RADAR], cg.inset_top, cg.inset_bottom);
+#if GZ_UI_RADAR_LEGACY
+        gz_ui_radar_build(s_scr[GZ_SCR_LIST], cg.inset_top, cg.inset_bottom);
+#else
+        gz_ui_list_build(s_scr[GZ_SCR_LIST], cg.inset_top, cg.inset_bottom);
+#endif
     }
     gz_ui_hunt_build(s_scr[GZ_SCR_HUNT]);
     gz_ui_lab_build(s_scr[GZ_SCR_LAB]);
@@ -794,7 +815,7 @@ static void ui_task(void *arg)
         static const gz_ui_chrome_cb_t cb = { chrome_step, chrome_home,
                                               chrome_hub_toggle, chrome_hub_pick,
                                               nav_gesture };
-        gz_ui_chrome_build(k_scr_name, k_scr_icon, GZ_SCR_COUNT, GZ_SCR_RADAR, &cb);
+        gz_ui_chrome_build(k_scr_name, k_scr_icon, GZ_SCR_COUNT, GZ_SCR_LIST, &cb);
     }
     refresh_current(millis());
     lv_screen_load(s_scr[s_cur]);
@@ -984,7 +1005,7 @@ bool gz_ui_start(void)
         Serial.println("!! UI: task create failed — headless");
         return false;
     }
-    Serial.printf("  UI: LVGL %d.%d.%d, 2 x %u B draw buffers, nav chrome + hub, radar + hunt + BLE lab + "
+    Serial.printf("  UI: LVGL %d.%d.%d, 2 x %u B draw buffers, nav chrome + hub, signals + hunt + BLE lab + "
 #if GZ_BOARD_HAS_RTC
                   "watch + "
 #endif
