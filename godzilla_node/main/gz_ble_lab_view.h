@@ -28,29 +28,60 @@
 
 static inline int gz_lab_dy(int h) { return (h - 360) / 2; }
 
-static inline int gz_lab_list_top(int h) { return GZ_LAB_LIST_Y + gz_lab_dy(h); }
+/* The *_in functions lay the screen out between the navigation chrome strips:
+ * `top` / `bot` are the px the strips take at each end (gz_ui_chrome_geom).
+ * The title never starts under the top strip, the hint line never under the
+ * bottom one, and the rows fill what is between. With 0, 0 they return exactly
+ * the full-panel values below (pinned by test_godzilla_ble_lab_view). */
+#define GZ_LAB_CHROME_GAP 4      /* title / hint clear of a strip by this much */
+#define GZ_LAB_HINT_H     20     /* montserrat 14 line + a little               */
 
-/* The hint line under the list. */
-static inline int gz_lab_hint_y(int h, bool round) { return round ? h - 58 : h - 24; }
-
-/* Rows that fit between the list top and the hint line, 1..GZ_LAB_VIEW_MAX. */
-static inline int gz_lab_rows_fit(int h, bool round)
+static inline int gz_lab_title_y_in(int h, int top)
 {
-    int bottom = round ? h - 60 : h - 30;
-    int r = (bottom - gz_lab_list_top(h)) / GZ_LAB_ROW_H;
+    int y = GZ_LAB_TITLE_Y + gz_lab_dy(h);
+    int lo = top + GZ_LAB_CHROME_GAP;
+    return (top > 0 && y < lo) ? lo : y;
+}
+
+static inline int gz_lab_list_top_in(int h, int top)
+{
+    return gz_lab_title_y_in(h, top) + (GZ_LAB_LIST_Y - GZ_LAB_TITLE_Y);
+}
+
+static inline int gz_lab_hint_y_in(int h, bool round, int bot)
+{
+    int y = round ? h - 58 : h - 24;
+    int hi = h - bot - GZ_LAB_HINT_H;
+    return (bot > 0 && y > hi) ? hi : y;
+}
+
+static inline int gz_lab_rows_fit_in(int h, bool round, int top, int bot)
+{
+    int bottom = gz_lab_hint_y_in(h, round, bot) - (round ? 2 : 6);
+    int r = (bottom - gz_lab_list_top_in(h, top)) / GZ_LAB_ROW_H;
     if (r < 1) r = 1;
     if (r > GZ_LAB_VIEW_MAX) r = GZ_LAB_VIEW_MAX;
     return r;
 }
 
-/* Which shown row a tap at screen y hits: 0..shown-1, or -1. */
-static inline int gz_lab_row_hit(int y, int h, int shown)
+static inline int gz_lab_row_hit_in(int y, int h, int shown, int top)
 {
-    int top = gz_lab_list_top(h);
-    if (y < top) return -1;
-    int i = (y - top) / GZ_LAB_ROW_H;
+    int lt = gz_lab_list_top_in(h, top);
+    if (y < lt) return -1;
+    int i = (y - lt) / GZ_LAB_ROW_H;
     return i < shown ? i : -1;
 }
+
+static inline int gz_lab_list_top(int h) { return gz_lab_list_top_in(h, 0); }
+
+/* The hint line under the list. */
+static inline int gz_lab_hint_y(int h, bool round) { return gz_lab_hint_y_in(h, round, 0); }
+
+/* Rows that fit between the list top and the hint line, 1..GZ_LAB_VIEW_MAX. */
+static inline int gz_lab_rows_fit(int h, bool round) { return gz_lab_rows_fit_in(h, round, 0, 0); }
+
+/* Which shown row a tap at screen y hits: 0..shown-1, or -1. */
+static inline int gz_lab_row_hit(int y, int h, int shown) { return gz_lab_row_hit_in(y, h, shown, 0); }
 
 static inline void gz_lab_fmt_addr(const uint8_t a[6], char *out, size_t n)
 {

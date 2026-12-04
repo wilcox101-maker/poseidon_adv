@@ -221,6 +221,41 @@ static void test_radar_radius_and_footer(void)
     TEST_ASSERT_EQUAL_INT(50, gz_nav_foot_off(34, 44, 6));
 }
 
+static void test_fit_dy(void)
+{
+    TEST_ASSERT_EQUAL_INT(0,  gz_nav_fit_dy(32, 294, 22, 298));    /* Hunt on the ES3C28P: fits */
+    TEST_ASSERT_EQUAL_INT(-4, gz_nav_fit_dy(52, 314, 40, 310));    /* pokes out the bottom */
+    TEST_ASSERT_EQUAL_INT(-3, gz_nav_fit_dy(52, 314, 50, 310));    /* Hunt on the 1.85B: 2 px too tall, centred */
+    TEST_ASSERT_EQUAL_INT(6,  gz_nav_fit_dy(16, 100, 22, 298));    /* pokes out the top */
+    /* Taller than the space: centred, both ends over by the same. */
+    int dy = gz_nav_fit_dy(0, 300, 20, 300);
+    TEST_ASSERT_EQUAL_INT(10, dy);
+}
+
+static void test_chrome_visibility(void)
+{
+    TEST_ASSERT_TRUE(gz_nav_chrome_visible(false, false, false, 0));   /* ordinary screen */
+    TEST_ASSERT_FALSE(gz_nav_chrome_visible(true, false, false, 0));   /* self-test / alert */
+    TEST_ASSERT_FALSE(gz_nav_chrome_visible(true, true, false, 0));    /* ...even with the hub */
+    TEST_ASSERT_FALSE(gz_nav_chrome_visible(false, false, true, 0));   /* watch face, no peek */
+    TEST_ASSERT_TRUE(gz_nav_chrome_visible(false, false, true, 1200)); /* watch face, peeking */
+    TEST_ASSERT_TRUE(gz_nav_chrome_visible(false, true, true, 0));     /* hub open on the watch */
+}
+
+static void test_peek_window(void)
+{
+    uint32_t until = 5000u + GZ_NAV_PEEK_MS;
+    TEST_ASSERT_EQUAL_UINT32(GZ_NAV_PEEK_MS, gz_nav_peek_left(5000u, until));
+    TEST_ASSERT_EQUAL_UINT32(1u, gz_nav_peek_left(until - 1u, until));
+    TEST_ASSERT_EQUAL_UINT32(0u, gz_nav_peek_left(until, until));
+    TEST_ASSERT_EQUAL_UINT32(0u, gz_nav_peek_left(until + 60000u, until));  /* long over */
+    TEST_ASSERT_EQUAL_UINT32(0u, gz_nav_peek_left(1000u, 0u));              /* never set */
+    /* Across the millis() wrap. */
+    uint32_t start = 0xFFFFFF00u;
+    TEST_ASSERT_EQUAL_UINT32(GZ_NAV_PEEK_MS - 0x200u,
+                             gz_nav_peek_left(start + 0x200u, start + GZ_NAV_PEEK_MS));
+}
+
 int main(int argc, char **argv)
 {
     (void)argc; (void)argv;
@@ -240,5 +275,8 @@ int main(int argc, char **argv)
     RUN_TEST(test_chrome_rect_boards);
     RUN_TEST(test_chrome_round_inside_glass);
     RUN_TEST(test_radar_radius_and_footer);
+    RUN_TEST(test_fit_dy);
+    RUN_TEST(test_chrome_visibility);
+    RUN_TEST(test_peek_window);
     return UNITY_END();
 }
