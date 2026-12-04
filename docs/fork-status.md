@@ -28,6 +28,8 @@ Tonight's bench + release pass (via the owner, overseen by Claudius):
   (`GZ_SCR_RADAR`, index 0) with a strength-sorted list over the unchanged `gz_radar_store`, severity
   accents + `Alerts` filter (`gz_radar_severity`/`gz_alert`), tap-row → existing `GZ_SCR_HUNT`. Presenter
   swap only; table/wire/hunt unchanged. Scoped to the list (timeline parked). Claudius authored the brief.
+- **ASSIGNED — GODZILLA “blocked text” chrome-inset fix → PUIE.** `docs/godzilla-chrome-inset-fix.md` (owner bench, 2026-12-04). P1 chrome overlaps content on non-radar screens (LAB title/list under the bars; audit STATUS/HUNT/WATCH) — route every screen’s layout through `gz_ui_chrome_geom()`. Self-test BLE value possible overdraw to confirm. Render-check all 3 boards.
+- **ASSIGNED — drone/quad RF unused-capability → PSPE.** `docs/proposals/2026-12-04-drone-rf-unused-capabilities.md` (owner, 2026-12-04). First builds: SX1262 ELRS/Crossfire 900 MHz sniffer (standout) + Wi-Fi drone-AP fingerprint (quick win). Detection/analysis only; no jamming/GPS attacks; control paths own-aircraft / authorized-use only.
 - **IDEA — node time-server (pending the owner):** Cardputer as stratum source (NTP on wifi / GPS) pushing
   a Unix-epoch field on the existing ESP-NOW HELLO so nodes discipline their clock; biggest win on the
   RTC-less ES3C28P. Owner would be PSPE (protocol) if greenlit.
