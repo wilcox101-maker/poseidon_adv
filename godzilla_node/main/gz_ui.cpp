@@ -12,10 +12,17 @@
  * SPI "color transfer done" ISR calls lv_display_flush_ready(). The backlight
  * comes on only after that first flush completes — no white flash at boot.
  *
- * Screens: a swipe ring, radar -> hunt -> BLE lab -> watch -> status (left = next,
+ * Screens: a ring, radar -> hunt -> BLE lab -> watch -> status (left = next,
  * right = previous). The home screen is GZ_UI_HOME. Swipes come from LVGL's own
  * gesture detection on the touch pointer; a swipe or a long-press never also
  * counts as a tap. Only the visible screen refreshes.
+ *
+ * Navigation (nav redesign P1, docs/godzilla-ui-redesign-design.md): a
+ * persistent chrome on the top layer (gz_ui_chrome) names the screen, shows
+ * its place in the ring and carries previous / home / next; a tap on its top
+ * bar opens the hub, a launcher with one tile per screen. Swipe-down goes
+ * home. The rules are the pure gz_nav.h; go_to() is still the one place a
+ * screen loads.
  *
  * Look: "deepwater" palette. Original layout; no third-party artwork.
  */
@@ -34,6 +41,10 @@
 #include "gz_ui_lab.h"       /* BLE Lab, passive (#98 §2.4) */
 #include "gz_ui_watch.h"
 #include "gz_ui_alert.h"     /* §4 item 6: priority ALERT overlay (top layer) */
+#include "gz_ui_chrome.h"    /* nav redesign P1: persistent chrome + hub (top layer) */
+#include "gz_nav.h"          /* nav redesign P1: pure ring / hub / swipe rules */
+#include "gz_alert.h"        /* chrome alert count: which radar rows are alert-eligible */
+#include "gz_radar_store.h"  /* chrome alert count: radar snapshot */
 #include "ui/faces/gz_face_store.h" /* persisted face settings (finish, alert mask) */
 #include "gz_ui_apply.h"     /* which live consumers a settings save touches (item I) */
 #include "gz_link.h"         /* CMD_TIMESET latch drained on this (RTC) task */
@@ -96,6 +107,9 @@ enum { GZ_SCR_RADAR = 0, GZ_SCR_HUNT = 1, GZ_SCR_LAB = 2, GZ_SCR_STATUS = 3,
 
 static lv_obj_t *s_scr[GZ_SCR_COUNT];
 static int       s_cur = GZ_UI_HOME;
+/* Ring / hub state for the chrome (gz_nav.h). go_to() keeps s_nav.cur equal to
+ * s_cur, so the per-screen code below still reads s_cur. */
+static gz_nav_t  s_nav;
 static bool      s_suppress_click = false;   /* the tap that ends a swipe / long-press */
 
 /* Persisted alert-overlay settings. Read once at boot, then kept live by
@@ -497,6 +511,7 @@ static void selftest_open(void)
     s_st_prev_ble  = gz_ble_scan_adverts();
     s_st_prev_ms   = millis();
     refresh_selftest_screen();
+    gz_ui_chrome_set_visible(false);            /* the page keeps its full safe box */
     lv_screen_load(s_scr_selftest);
 }
 
@@ -505,6 +520,7 @@ static void selftest_close(void)
     s_in_selftest = false;
     refresh_status_screen();
     lv_screen_load(s_scr[GZ_SCR_STATUS]);
+    gz_ui_chrome_set_visible(true);
 }
 
 /* Print the one-line self-test summary to serial. Called once at boot from
@@ -544,7 +560,97 @@ static void go_to(int idx)
     s_cur = idx;
     refresh_current(now);
 #endif
+    s_nav.cur = (uint8_t)s_cur;     /* a direct go_to (radar card -> hunt) moves the ring too */
     lv_screen_load(s_scr[s_cur]);   /* no slide animation: QSPI full-screen moves are slow */
+}
+
+/* ---- navigation chrome (nav redesign P1) --------------------------------- */
+
+/* Screen names and hub icons, in ring order. */
+static const char *const k_scr_name[GZ_SCR_COUNT] = {
+    "RADAR", "HUNT", "LAB",
+#if GZ_BOARD_HAS_RTC
+    "WATCH",
+#endif
+    "STATUS",
+};
+static const char *const k_scr_icon[GZ_SCR_COUNT] = {
+    LV_SYMBOL_GPS, LV_SYMBOL_EYE_OPEN, LV_SYMBOL_BLUETOOTH,
+#if GZ_BOARD_HAS_RTC
+    LV_SYMBOL_BELL,
+#endif
+    LV_SYMBOL_LIST,
+};
+
+/* Push the live state into the chrome: current screen, how many live radar
+ * rows would raise the priority alert under the persisted mask, and whether a
+ * detection batch has gone out lately (the node keeps no peer table, so this
+ * is link state, the same publish age the self-test page reads). */
+static void chrome_refresh(uint32_t now)
+{
+    static gz_radar_row_t rows[GZ_RADAR_MAX];      /* UI task only; off the stack */
+    int n = gz_radar_snapshot(rows, GZ_RADAR_MAX);
+    int alerts = 0;
+    for (int i = 0; i < n; ++i)
+        if (gz_radar_live(&rows[i], now) &&
+            gz_alert_row_eligible(rows[i].family, rows[i].hits, s_alert_mask))
+            ++alerts;
+
+    gz_status_t st;
+    gz_stats_snapshot(&st);
+    gz_chrome_link_t link = GZ_CHROME_LINK_NEVER;
+    if (st.has_published)
+        link = ((uint32_t)(now - st.last_pub_ms) < GZ_CHROME_LINK_FRESH_MS)
+               ? GZ_CHROME_LINK_FRESH : GZ_CHROME_LINK_STALE;
+
+    gz_ui_chrome_update(s_cur, alerts, link);
+}
+
+/* After any gz_nav_* action: load the screen if it changed, then bring the
+ * hub and the chrome in line with the state. */
+static void nav_apply(bool changed)
+{
+    if (changed) go_to(s_nav.cur);
+    gz_ui_chrome_hub_show(s_nav.hub_open);
+    chrome_refresh(millis());
+}
+
+/* A swipe, from a screen or from the chrome / hub. Left = next, right =
+ * previous, down = home; with the hub open a swipe only dismisses it. */
+static void nav_gesture(lv_dir_t dir)
+{
+    gz_nav_swipe_t sw;
+    if (dir == LV_DIR_LEFT)        sw = GZ_NAV_SWIPE_LEFT;
+    else if (dir == LV_DIR_RIGHT)  sw = GZ_NAV_SWIPE_RIGHT;
+    else if (dir == LV_DIR_BOTTOM) sw = GZ_NAV_SWIPE_DOWN;
+    else return;
+    nav_apply(gz_nav_swipe(&s_nav, sw));
+}
+
+/* Chrome callbacks. A tap dismisses the priority alert first, as on a screen. */
+static void chrome_step(int dir)
+{
+    if (gz_ui_alert_tap()) return;
+    nav_apply(gz_nav_step(&s_nav, dir > 0));
+}
+
+static void chrome_home(void)
+{
+    if (gz_ui_alert_tap()) return;
+    nav_apply(gz_nav_go_home(&s_nav));
+}
+
+static void chrome_hub_toggle(void)
+{
+    if (gz_ui_alert_tap()) return;
+    gz_nav_hub_toggle(&s_nav);
+    nav_apply(false);
+}
+
+static void chrome_hub_pick(int tile)
+{
+    if (gz_ui_alert_tap()) return;
+    nav_apply(gz_nav_hub_pick(&s_nav, tile));
 }
 
 static void screen_event_cb(lv_event_t *e)
@@ -569,10 +675,9 @@ static void screen_event_cb(lv_event_t *e)
         s_suppress_click = false;
     } else if (code == LV_EVENT_GESTURE) {
         lv_dir_t dir = lv_indev_get_gesture_dir(lv_indev_active());
-        if (dir == LV_DIR_LEFT || dir == LV_DIR_RIGHT) {
+        if (dir == LV_DIR_LEFT || dir == LV_DIR_RIGHT || dir == LV_DIR_BOTTOM) {
             s_suppress_click = true;
-            int step = (dir == LV_DIR_LEFT) ? 1 : GZ_SCR_COUNT - 1;
-            go_to((s_cur + step) % GZ_SCR_COUNT);
+            nav_gesture(dir);       /* left / right step the ring, down = home */
         }
     } else if (code == LV_EVENT_LONG_PRESSED) {
         if (s_cur == GZ_SCR_STATUS || s_cur == GZ_SCR_LAB || s_suppress_click) return;
@@ -617,7 +722,11 @@ static void ui_task(void *arg)
         s_scr[i] = lv_obj_create(nullptr);
         wire_screen(s_scr[i]);
     }
-    gz_ui_radar_build(s_scr[GZ_SCR_RADAR]);
+    gz_nav_init(&s_nav, GZ_SCR_COUNT, GZ_UI_HOME);
+    {   /* The radar reflows between the chrome strips (nav redesign P1). */
+        gz_nav_chrome_t cg = gz_ui_chrome_geom();
+        gz_ui_radar_build(s_scr[GZ_SCR_RADAR], cg.inset_top, cg.inset_bottom);
+    }
     gz_ui_hunt_build(s_scr[GZ_SCR_HUNT]);
     gz_ui_lab_build(s_scr[GZ_SCR_LAB]);
     {   /* Persisted face settings: the case finish (RTC boards) and the alert
@@ -641,8 +750,17 @@ static void ui_task(void *arg)
     wire_screen(s_scr_selftest);
     build_selftest_screen(s_scr_selftest);
     gz_ui_alert_build();                        /* §4 item 6: overlay on the top layer */
+    {   /* Nav chrome + hub, on the top layer above every screen. Built after
+         * the alert overlay; the overlay moves itself to the front when it
+         * raises, and the chrome hides while it (or the self-test) is up. */
+        static const gz_ui_chrome_cb_t cb = { chrome_step, chrome_home,
+                                              chrome_hub_toggle, chrome_hub_pick,
+                                              nav_gesture };
+        gz_ui_chrome_build(k_scr_name, k_scr_icon, GZ_SCR_COUNT, GZ_SCR_RADAR, &cb);
+    }
     refresh_current(millis());
     lv_screen_load(s_scr[s_cur]);
+    chrome_refresh(millis());
 
     gz_wake_init(&s_wake, millis());
     bool     backlight_on = false;
@@ -720,6 +838,16 @@ static void ui_task(void *arg)
             gz_ui_alert_tick(s_alert_mask, s_alert_always_on, now);
             if (!was_alert && gz_ui_alert_active())
                 gz_wake_activity(&s_wake, now);
+
+            /* Nav chrome: out of the way under a full-screen page (self-test,
+             * priority alert), which also closes the hub; else kept current. */
+            bool full_page = s_in_selftest || gz_ui_alert_active();
+            if (full_page && s_nav.hub_open) {
+                s_nav.hub_open = false;
+                gz_ui_chrome_hub_show(false);
+            }
+            gz_ui_chrome_set_visible(!full_page);
+            if (!full_page) chrome_refresh(now);
         }
         if (wait < 5)  wait = 5;
         if (wait > 10) wait = 10;
@@ -818,7 +946,7 @@ bool gz_ui_start(void)
         Serial.println("!! UI: task create failed — headless");
         return false;
     }
-    Serial.printf("  UI: LVGL %d.%d.%d, 2 x %u B draw buffers, radar + hunt + BLE lab + "
+    Serial.printf("  UI: LVGL %d.%d.%d, 2 x %u B draw buffers, nav chrome + hub, radar + hunt + BLE lab + "
 #if GZ_BOARD_HAS_RTC
                   "watch + "
 #endif
