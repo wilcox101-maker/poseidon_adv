@@ -21,6 +21,7 @@
 #include "gz_board.h"
 #include "gz_geom.h"   /* the one geometry source (#88 §3.2) */
 #include "gz_fmt.h"    /* gz_plural */
+#include "gz_ui_chrome.h"   /* the strips this screen lays out between */
 
 #include <stdio.h>
 #include <string.h>
@@ -36,9 +37,14 @@
 #define COL_NEUTRAL  0x7FD1DE
 
 /* Layout designed on the 360 canvas; gz_geom.h fits it to the panel: widths
- * clamp, y positions shift by GZ_UI_DY so the block sits centred. */
+ * clamp, y positions shift by s_dy so the block sits centred. s_dy is GZ_UI_DY
+ * plus whatever it takes to keep the block (first label to footer) between the
+ * navigation chrome strips (chrome-inset fix); set in gz_ui_hunt_build. */
+static int s_dy = GZ_UI_DY;
+#define BLOCK_TOP 52            /* first label, design canvas */
+
 #define PLOT_X   gz_geom_hunt_plot_x(GZ_UI_W, GZ_UI_ROUND)   /* 60 on the 1.85B  */
-#define PLOT_Y   (192 + GZ_UI_DY)
+#define PLOT_Y   (192 + s_dy)
 #define PLOT_W   gz_geom_hunt_plot_w(GZ_UI_W, GZ_UI_ROUND)   /* 240 on the 1.85B */
 #define PLOT_H   76
 #define LABEL_W  gz_geom_col_w(260, GZ_UI_W)                 /* 260 on the 1.85B */
@@ -63,7 +69,7 @@ static lv_obj_t *label(lv_obj_t *scr, const lv_font_t *font, uint32_t rgb, int y
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_width(l, LABEL_W);
     lv_label_set_text(l, "");
-    lv_obj_align(l, LV_ALIGN_TOP_MID, 0, y + GZ_UI_DY);
+    lv_obj_align(l, LV_ALIGN_TOP_MID, 0, y + s_dy);
     lv_obj_remove_flag(l, LV_OBJ_FLAG_CLICKABLE);
     return l;
 }
@@ -94,7 +100,14 @@ void gz_ui_hunt_build(lv_obj_t *scr)
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
     lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
 
-    s_fam   = label(scr, &lv_font_montserrat_20, COL_FOAM, 52);
+    {   /* Keep the block clear of both strips; a no-op where it already is. */
+        const gz_nav_chrome_t cg = gz_ui_chrome_geom();
+        s_dy = GZ_UI_DY + gz_nav_fit_dy(BLOCK_TOP + GZ_UI_DY,
+                                        gz_geom_hunt_footer_bottom(GZ_UI_H),
+                                        cg.inset_top + 2, GZ_UI_H - cg.inset_bottom - 2);
+    }
+
+    s_fam   = label(scr, &lv_font_montserrat_20, COL_FOAM, BLOCK_TOP);
     s_addr  = label(scr, &lv_font_montserrat_14, COL_FOAM, 80);
     s_radio = label(scr, &lv_font_montserrat_14, COL_DIM, 100);
     s_rssi  = label(scr, &lv_font_montserrat_28, COL_FOAM, 124);
@@ -127,7 +140,8 @@ void gz_ui_hunt_build(lv_obj_t *scr)
     lv_obj_remove_flag(s_foot, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_remove_flag(s_foot, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_size(s_foot, LABEL_W, LV_SIZE_CONTENT);
-    lv_obj_align(s_foot, LV_ALIGN_TOP_MID, 0, gz_geom_hunt_footer_y(GZ_UI_H));
+    lv_obj_align(s_foot, LV_ALIGN_TOP_MID, 0,
+                 gz_geom_hunt_footer_y(GZ_UI_H) + (s_dy - GZ_UI_DY));
     lv_obj_set_flex_flow(s_foot, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(s_foot, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_row(s_foot, GZ_GEOM_HUNT_FOOT_GAP, 0);
