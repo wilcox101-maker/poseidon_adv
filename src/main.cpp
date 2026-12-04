@@ -116,7 +116,7 @@ void setup()
      * landscape UI. Pick the board's landscape value. */
     auto board = M5.getBoard();
     M5Cardputer.Display.setRotation(
-        board == m5::board_t::board_M5CardputerADV ? 2 : 1);
+        board == m5::board_t::board_M5CardputerADV ? 0 : 1);
     Serial.begin(115200);
     hb_install_esp_query();
     heap_census();
