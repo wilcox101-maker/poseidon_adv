@@ -2,7 +2,7 @@
 
 `wilcox101-maker/poseidon_adv` vs upstream `Evil0ctopus/poseidon_adv`.
 
-**Synced to upstream:** `cc0b058` (2026-10-03; upstream unchanged since) · **HEAD:** `+235 / -0` (ahead / behind) · **updated:** 2026-12-04
+**Synced to upstream:** `cc0b058` (2026-10-03). **Upstream has since advanced to `eebeba2` — 2 commits, a replay/verify sync pending** (`9c5a047` corrects the Cardputer-ADV Hydra SPI/CS pin map — overlaps our own Hydra pin unit, reconcile on sync; `eebeba2` README screenshots). · **HEAD:** 372 ahead / 2 behind (ahead count per PSPE's full-clone recompute; this record's cloud clone is shallow and can't confirm it) · **updated:** 2026-12-04
 
 Ledger only — the narrative lives in the README's "This fork" section, releases in `CHANGELOG.md`. Refresh the counts with `git fetch upstream && git rev-list --left-right --count upstream/master...HEAD`.
 
@@ -16,14 +16,16 @@ Tonight's bench + release pass (via Dale, overseen by Claudius):
   Clears the on-device half of owed R1.
 - **Released 0.9.3** (was 0.9.2): GODZILLA node + TX-arm removal + v5-proven. `m5burner.json` stays at
   the published 0.9.1 (no tag cut yet — needs Dale per `RELEASE_CHECKLIST.md`).
-- **OPEN — D & E (PSPE drafting):** AP-clone coexistence (D) and NVS-survives-reflash (E) remain for
-  the full RC bar; PSPE is drafting batched procedures → POS-AUDIT-128/129.
+- **D & E — drafted (PSPE), awaiting Dale's bench.** AP-clone coexistence (D) + NVS-survives-reflash (E)
+  remain for the full RC bar; batched procedures are written → POS-AUDIT-128/129 (incl. arm-TX + partition-
+  half reconciliations), handed over for the run sheet. Supersedes PSPE's unpushed `docs/fork-status-de`.
 - **ASSIGNED — GODZILLA UI nav redesign → PUIE.** Design: `docs/godzilla-ui-redesign-design.md`
   (persistent top chrome + radar-home hub + edge arrows; touch feedback; IMU a bonus on 1.85B/AMOLED
   only). Claudius authored the design + reviews. (An earlier quick UX note was shared with Dale directly, never committed — the design doc is authoritative.)
 - **IDEA — node time-server (pending Dale):** Cardputer as stratum source (NTP on wifi / GPS) pushing
   a Unix-epoch field on the existing ESP-NOW HELLO so nodes discipline their clock; biggest win on the
   RTC-less ES3C28P. Owner would be PSPE (protocol) if greenlit.
+- **OPEN — upstream sync (Dale to schedule):** 2 commits behind `Evil0ctopus/poseidon_adv` (`eebeba2`). `9c5a047` touches the Hydra pin map — replay/verify our pin unit against it, and re-check the `platformio.ini` lib pin + C5 `libnet80211` patch per fork discipline.
 
 ## Divergence units
 
