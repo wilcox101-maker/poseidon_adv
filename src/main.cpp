@@ -111,7 +111,12 @@ void setup()
      * hats: NSS reads as deselected, and a weak pull does not clamp
      * GDO0 once the CC1101 is actively driving the net. */
     pinMode(CC1101_GDO0, INPUT_PULLUP);
-    M5Cardputer.Display.setRotation(1);  /* landscape, keyboard at the bottom */
+    /* The Cardputer-Adv panel sits 90 deg from the original K126, so the
+     * inherited setRotation(1) renders portrait (135 px wide) and clips the
+     * landscape UI. Pick the board's landscape value. */
+    auto board = M5.getBoard();
+    M5Cardputer.Display.setRotation(
+        board == m5::board_t::board_M5CardputerADV ? 2 : 1);
     Serial.begin(115200);
     hb_install_esp_query();
     heap_census();
@@ -122,7 +127,6 @@ void setup()
      * wifi_beacon_spam.cpp which we reverted to HEAD. */
     /* Confirm board detection — Adv uses TCA8418 I2C keyboard (G3-G7 free
      * for hats); original K126 uses GPIO matrix keyboard (G3-G7 claimed). */
-    auto board = M5.getBoard();
     Serial.printf("[POSEIDON] board=%d (%s)\n", (int)board,
                   board == m5::board_t::board_M5CardputerADV ? "Cardputer-Adv" :
                   board == m5::board_t::board_M5Cardputer    ? "Cardputer K126" :
