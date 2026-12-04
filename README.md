@@ -20,6 +20,16 @@
 
 ---
 
+## Where this fits
+
+POSEIDON is a keyboard-first RF / embedded-security lab for the M5Stack Cardputer-Advance. The other ESP32 field tools — Bruce, Evil-M5Project, GhostESP, ESP32-Marauder — are all excellent, and several are credited below. What this fork pushes forward is a **three-node architecture** that no comparable ESP32 project runs: an active attack node and a passive sensor node, both reporting to a keyboard-driven host over one wire protocol.
+
+- a **main Cardputer** (ESP32-S3) — 2.4 GHz Wi-Fi, BLE, Sub-GHz, LoRa, IR and LAN;
+- an active **TRIDENT ESP32-C5** companion — **5 GHz Wi-Fi and 802.15.4 (Zigbee / Thread)**, radios the host S3 physically cannot reach;
+- a passive **GODZILLA detection head** — sniffs and classifies Wi-Fi / BLE on its own screen and publishes every contact back over ESP-NOW.
+
+Active node + passive node + keyboard host, one protocol, is the genuinely new part. It's **passive by default wherever it can be, authorized-use-only always**, and runs on hardware with **no PSRAM**. Where the others still lead — NFC/RFID depth, on-device scripting — is tracked honestly in [the capability-gap notes](docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md); this isn't a "better than" claim, it's a different shape.
+
 ## GODZILLA — the new detection node
 
 **GODZILLA** is a second POSEIDON node: a passive, full-UI **detection head** with its own touch screen. It scans Wi-Fi and BLE on its own 2.4 GHz radio, classifies what it hears with Poseidon's shared classifiers (Flock-style surveillance cameras, Remote ID drones, AirTag / Find My / Tile / SmartTag trackers, iBeacons), shows it on its own screen, and **publishes every detection to the Cardputer over ESP-NOW v2**. The Cardputer merges detections from every GODZILLA in range — `C5 nodes (5) → x  GODZILLA dets`. It joins the fabric additively (detection types 60/61 on wire v5): no flag day, and the TRIDENT C5's on-air format is untouched.
@@ -94,7 +104,7 @@ Depth and integration, roughly in order: first-class **pcap/pcapng export** to S
 - **Raw AP/STA bring-up hardened** — every `esp_netif` site destroys a stale netif before creating its own, fixing a duplicate-key crash.
 - **TX-arm safety system**, the `cardputer-launcher` warning cleanup, CI for both firmwares + native tests, and the release-drift guards.
 
-Counted inventory: [FEATURES.md](FEATURES.md). Live divergence ledger (**+235 / −0** vs upstream): [docs/fork-status.md](docs/fork-status.md).
+Counted inventory: [FEATURES.md](FEATURES.md). Live divergence ledger (fork-exclusive commit stack, replayed whole on each upstream sync): [docs/fork-status.md](docs/fork-status.md).
 
 ### Milestone timeline (newest first)
 
