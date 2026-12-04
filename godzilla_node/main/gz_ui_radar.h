@@ -8,8 +8,11 @@
 #include <stdbool.h>
 #include <lvgl.h>
 
-/* Build the radar into `scr` (an lv_obj_create(NULL) screen). */
-void gz_ui_radar_build(lv_obj_t *scr);
+/* Build the radar into `scr` (an lv_obj_create(NULL) screen). `inset_top` /
+ * `inset_bottom` are the px the navigation chrome takes at each end
+ * (gz_ui_chrome_geom): the dial is centred and sized in what is left, and the
+ * footer lines sit above the bottom strip. 0, 0 gives the full-panel layout. */
+void gz_ui_radar_build(lv_obj_t *scr, int inset_top, int inset_bottom);
 
 /* Re-read the radar table and move the dots / sweep / card. ~4 Hz. */
 void gz_ui_radar_refresh(uint32_t now_ms);

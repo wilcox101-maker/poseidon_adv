@@ -27,6 +27,7 @@
 #include "gz_recon_task.h"
 #endif
 #include "gz_geom.h"   /* the one geometry source (#88 §3.2) */
+#include "gz_nav.h"    /* dial radius / footer offset between the chrome strips */
 #include "gz_fmt.h"    /* gz_plural */
 
 #include <stdio.h>
@@ -43,10 +44,16 @@
 #define COL_TRACKER  0xFFB020   /* amber — Find My / AirTag / Tile / SmartTag */
 #define COL_NEUTRAL  0x7FD1DE   /* pale sea — everything else          */
 
+/* Dial centre and outer radius. Set by gz_ui_radar_build from the chrome
+ * insets: with none they are the panel centre and gz_geom_radar_r_max (158 on
+ * the 1.85B); the round board gives up radius to the two strips. */
+static int s_cy   = GZ_UI_CY;
+static int s_rmax = gz_geom_radar_r_max(GZ_UI_W, GZ_UI_H);
+
 #define CX        GZ_UI_CX
-#define CY        GZ_UI_CY
+#define CY        s_cy
 #define R_MIN     GZ_GEOM_RADAR_R_MIN                     /* clear of the trident */
-#define R_MAX     gz_geom_radar_r_max(GZ_UI_W, GZ_UI_H)   /* 158 on the 1.85B      */
+#define R_MAX     s_rmax
 #define HIT_TOL   24            /* finger tolerance, px                 */
 #define SWEEP_STEP_DEG 9        /* per ~250 ms refresh: ~10 s / turn    */
 #define REC_NOTE_MS 4000u       /* how long a failed-start note stays   */
@@ -143,8 +150,14 @@ static void fmt_age(uint32_t age_ms, char *buf, size_t n)
 
 /* ---- build --------------------------------------------------------------- */
 
-void gz_ui_radar_build(lv_obj_t *scr)
+void gz_ui_radar_build(lv_obj_t *scr, int inset_top, int inset_bottom)
 {
+    if (inset_top < 0) inset_top = 0;
+    if (inset_bottom < 0) inset_bottom = 0;
+    s_cy   = inset_top + (GZ_UI_H - inset_top - inset_bottom) / 2;
+    s_rmax = gz_nav_radar_r(gz_geom_radar_r_max(GZ_UI_W, GZ_UI_H), GZ_UI_H,
+                            inset_top, inset_bottom);
+
     lv_obj_set_style_bg_color(scr, lv_color_hex(COL_ABYSS), 0);
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
     lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
@@ -153,8 +166,11 @@ void gz_ui_radar_build(lv_obj_t *scr)
     ring(scr, R_MIN + (R_MAX - R_MIN) * 2 / 3);
     ring(scr, R_MIN + (R_MAX - R_MIN) / 3);
 
-    static const lv_point_precise_t hx[] = { { CX - R_MAX, CY }, { CX + R_MAX, CY } };
-    static const lv_point_precise_t vy[] = { { CX, CY - R_MAX }, { CX, CY + R_MAX } };
+    /* Crosshair. lv_line keeps the pointer, so the points are static; filled
+     * here because the centre and radius are no longer compile-time. */
+    static lv_point_precise_t hx[2], vy[2];
+    hx[0].x = CX - R_MAX; hx[0].y = CY;         hx[1].x = CX + R_MAX; hx[1].y = CY;
+    vy[0].x = CX;         vy[0].y = CY - R_MAX; vy[1].x = CX;         vy[1].y = CY + R_MAX;
     line(scr, hx, 2, COL_RING, 1);
     line(scr, vy, 2, COL_RING, 1);
 
@@ -177,18 +193,20 @@ void gz_ui_radar_build(lv_obj_t *scr)
     lv_obj_set_style_text_font(s_footer, &lv_font_montserrat_14, 0);
     lv_obj_set_style_text_color(s_footer, lv_color_hex(COL_DIM), 0);
     lv_label_set_text(s_footer, "");
-    lv_obj_align(s_footer, LV_ALIGN_BOTTOM_MID, 0, -34);   /* inside the glass */
+    /* 34 px up (inside the glass) unless the bottom strip reaches that far. */
+    int foot = gz_nav_foot_off(34, inset_bottom, 6);
+    lv_obj_align(s_footer, LV_ALIGN_BOTTOM_MID, 0, -foot);
 
     s_rec = lv_label_create(scr);
     lv_obj_set_style_text_font(s_rec, &lv_font_montserrat_14, 0);
     lv_obj_set_style_text_color(s_rec, lv_color_hex(COL_SURVEIL), 0);
     lv_label_set_text(s_rec, "");
-    lv_obj_align(s_rec, LV_ALIGN_BOTTOM_MID, 0, -54);
+    lv_obj_align(s_rec, LV_ALIGN_BOTTOM_MID, 0, -(foot + 20));
 
     /* Detail card: hidden until a dot is tapped; any tap closes it. */
     s_card = plain_obj(scr);
     lv_obj_set_size(s_card, gz_geom_card_w(GZ_UI_W), 146);
-    lv_obj_center(s_card);
+    lv_obj_align(s_card, LV_ALIGN_TOP_MID, 0, CY - 146 / 2);   /* centred on the dial */
     lv_obj_set_style_bg_color(s_card, lv_color_hex(COL_CARD), 0);
     lv_obj_set_style_bg_opa(s_card, LV_OPA_90, 0);
     lv_obj_set_style_radius(s_card, 18, 0);
