@@ -5,7 +5,6 @@
 #include "theme.h"
 #include "input.h"
 #include "c5_cmd.h"
-#include "tx_arm.h"
 #include <stdarg.h>
 #include <math.h>
 #include <esp_system.h>
