@@ -1,0 +1,15 @@
+{
+  "name": "POSEIDON GODZILLA - 2.8\" ES3C28P detection node",
+  "version": "v0.9.3-2026-12-04",
+  "home_assistant_domain": "",
+  "funding_url": "",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "bin/godzilla-es3c28p/godzilla-es3c28p-factory.bin", "offset": 0 }
+      ]
+    }
+  ]
+}
