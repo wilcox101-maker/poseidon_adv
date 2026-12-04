@@ -20,6 +20,7 @@
 #define SD_WIFI_CAPTURE_DIR    "/poseidon/captures/wifi"
 #define SD_SUBGHZ_CAPTURE_DIR  "/poseidon/captures/subghz"
 #define SD_CREDENTIALS_DIR     "/poseidon/credentials"
+#define SD_IR_DB_DIR           "/poseidon/ir"
 
 #define SD_HASHCAT_PATH        SD_WIFI_CAPTURE_DIR "/hashcat.22000"
 #define SD_CREDS_PATH          SD_CREDENTIALS_DIR "/creds.log"
