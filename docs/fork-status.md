@@ -2,7 +2,7 @@
 
 `wilcox101-maker/poseidon_adv` vs upstream `Evil0ctopus/poseidon_adv`.
 
-**Synced to upstream:** `cc0b058` (2026-10-03). **Upstream has since advanced to `eebeba2` — 2 commits, a replay/verify sync pending** (`9c5a047` corrects the Cardputer-ADV Hydra SPI/CS pin map — overlaps our own Hydra pin unit, reconcile on sync; `eebeba2` README screenshots). · **HEAD:** 372 ahead / 2 behind (ahead count per PSPE's full-clone recompute; this record's cloud clone is shallow and can't confirm it) · **updated:** 2026-12-04
+**Synced to upstream:** reviewed through `eebeba2` (2026-12-04). `9c5a047` (Cardputer-ADV Hydra SPI/CS pin-map fix) is **already in tree** — it originated here (co-authored `wilcox101-maker`); pin defs are byte-identical to upstream and the Hydra files show a zero diff, so nothing to port. `eebeba2` (upstream emulator README screenshots) is **intentionally not adopted** — our README is bespoke. `platformio.ini` lib pin + C5 `libnet80211` patch unaffected (no code sync). · **updated:** 2026-12-04
 
 Ledger only — the narrative lives in the README's "This fork" section, releases in `CHANGELOG.md`. Refresh the counts with `git fetch upstream && git rev-list --left-right --count upstream/master...HEAD`.
 
@@ -31,7 +31,7 @@ Tonight's bench + release pass (via the owner, overseen by Claudius):
 - **IDEA — node time-server (pending the owner):** Cardputer as stratum source (NTP on wifi / GPS) pushing
   a Unix-epoch field on the existing ESP-NOW HELLO so nodes discipline their clock; biggest win on the
   RTC-less ES3C28P. Owner would be PSPE (protocol) if greenlit.
-- **OPEN — upstream sync (the owner to schedule):** 2 commits behind `Evil0ctopus/poseidon_adv` (`eebeba2`). `9c5a047` touches the Hydra pin map — replay/verify our pin unit against it, and re-check the `platformio.ini` lib pin + C5 `libnet80211` patch per fork discipline.
+- **RESOLVED — upstream sync reviewed (2026-12-04):** the 2 commits behind `Evil0ctopus/poseidon_adv` (`eebeba2`) are accounted for — `9c5a047` already in tree (originated here, pin-map parity verified byte-for-byte), `eebeba2` (upstream README screenshots) declined (bespoke README). Nothing to merge; the `-behind` count is cosmetic. Re-verify the `platformio.ini` lib pin + C5 `libnet80211` patch only on a real upstream *code* sync.
 
 ## Divergence units
 
