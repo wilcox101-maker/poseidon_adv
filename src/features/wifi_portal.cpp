@@ -24,6 +24,8 @@
 #include "wifi_pmf_warn.h"
 #include "wifi_deauth_frame.h"   /* wifi_auth_has_pmf */
 #include "../heap_budget.h"
+#include "wifi_portal.h"
+#include <strings.h>
 #include <WiFi.h>
 #include <WebServer.h>
 #include <DNSServer.h>
@@ -198,6 +200,11 @@ static DNSServer *s_dns  = nullptr;
 static volatile uint32_t s_creds = 0;
 static volatile uint32_t s_hits  = 0;
 static const char *s_current_html = HTML_GOOGLE;
+/* A1: when non-empty, handle_root() streams this SD file instead of the
+ * built-in flash template. Set via portal_set_active(); cleared at the
+ * start of every run and by passing nullptr. Streamed at serve time, so
+ * it never occupies RAM regardless of file size. */
+static char s_sd_html_path[80] = {0};
 static char s_portal_ssid[33] = "Free WiFi";
 /* Bug 11: AP Clone quietly hardcoded ch1, so a victim AP on ch6/11
  * showed a "weak" clone signal (clients on the victim's actual channel
@@ -252,6 +259,17 @@ static void handle_login(void)
 static void handle_root(void)
 {
     s_hits = s_hits + 1;
+    if (s_sd_html_path[0]) {
+        /* A1: stream the operator's SD template. streamFile() sends it in
+         * bounded chunks (no resident copy). If the file vanished mid-run,
+         * fall through to the built-in so the portal still serves. */
+        File f = SD.open(s_sd_html_path, FILE_READ);
+        if (f) {
+            s_http->streamFile(f, "text/html");
+            f.close();
+            return;
+        }
+    }
     s_http->send_P(200, "text/html", s_current_html);
 }
 
@@ -262,6 +280,60 @@ static void handle_probe(void)
     s_hits = s_hits + 1;
     s_http->sendHeader("Location", "/", true);
     s_http->send(302, "text/plain", "");
+}
+
+/* ---- A1: custom-HTML-from-SD hooks (see wifi_portal.h) ---------------- */
+
+bool portal_set_active(const char *sd_path)
+{
+    if (!sd_path || !sd_path[0]) {        /* clear -> built-in templates */
+        s_sd_html_path[0] = '\0';
+        return true;
+    }
+    if (!sd_mount()) return false;
+    File f = SD.open(sd_path, FILE_READ);
+    if (!f) return false;
+    bool is_file = !f.isDirectory();
+    f.close();
+    if (!is_file) return false;
+    strncpy(s_sd_html_path, sd_path, sizeof(s_sd_html_path) - 1);
+    s_sd_html_path[sizeof(s_sd_html_path) - 1] = '\0';
+    return true;
+}
+
+int portal_list_templates(portal_sd_entry_t *out, int max, int offset)
+{
+    if (!out || max <= 0) return 0;
+    if (!sd_mount()) return 0;
+    SD.mkdir(SD_PORTALS_DIR);             /* idempotent - ensure it exists */
+    File dir = SD.open(SD_PORTALS_DIR);
+    if (!dir || !dir.isDirectory()) { if (dir) dir.close(); return 0; }
+
+    int seen = 0, n = 0;
+    for (File e = dir.openNextFile(); e; e = dir.openNextFile()) {
+        if (!e.isDirectory()) {
+            const char *nm   = e.name();            /* full path on some cores */
+            const char *base = strrchr(nm, '/');
+            base = base ? base + 1 : nm;
+            size_t len = strlen(base);
+            bool is_html = (len >= 5 && strcasecmp(base + len - 5, ".html") == 0) ||
+                           (len >= 4 && strcasecmp(base + len - 4, ".htm")  == 0);
+            if (is_html) {
+                if (seen >= offset && n < max) {
+                    strncpy(out[n].name, base, sizeof(out[n].name) - 1);
+                    out[n].name[sizeof(out[n].name) - 1] = '\0';
+                    snprintf(out[n].path, sizeof(out[n].path), "%s/%s",
+                             SD_PORTALS_DIR, base);
+                    n++;
+                }
+                seen++;
+            }
+        }
+        e.close();
+        if (n >= max) break;
+    }
+    dir.close();
+    return n;
 }
 
 /* Scrollable picker — the 16-entry library outgrew the old 1-9
@@ -688,6 +760,10 @@ static void run_portal(void)
 void feat_wifi_portal(void)
 {
     radio_switch(RADIO_WIFI);
+
+    /* A1: every run starts on the built-in templates; PUIE's picker calls
+     * portal_set_active(path) to override with an SD file for this run. */
+    s_sd_html_path[0] = '\0';
 
     /* Step 1 — pick the portal HTML template. */
     int t = pick_template();
