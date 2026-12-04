@@ -46,6 +46,14 @@ static gz_rect_t s_hub_box;
 
 static int  s_last_cur = -1, s_last_alerts = -1, s_last_link = -1;
 static bool s_visible = true, s_hub_open = false;
+
+/* P2: a shared pressed style for the nav controls, and the swipe-confirm
+ * chevron (a label on the top layer, shown for GZ_CHROME_FLASH_MS). */
+static lv_style_t s_press;
+static bool       s_press_init = false;
+static lv_obj_t  *s_flash;
+static uint32_t   s_flash_until = 0;
+#define GZ_CHROME_FLASH_MS 260u
 static bool s_swiped = false;      /* the release that ends a swipe is not a tap */
 
 /* ---- geometry ------------------------------------------------------------ */
@@ -125,6 +133,19 @@ static void chrome_event_cb(lv_event_t *e)
 static void wire(lv_obj_t *o, int id)
 {
     lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    /* P2 touch feedback: a visible press on every discrete control. The hub
+     * overlay (ID_HUB) is excluded — it is the full-screen catcher, not a
+     * button, so it must not flash on a tap-to-dismiss. */
+    if (id != ID_HUB) {
+        if (!s_press_init) {
+            lv_style_init(&s_press);
+            lv_style_set_bg_color(&s_press, lv_color_hex(COL_TEAL));
+            lv_style_set_bg_opa(&s_press, LV_OPA_40);
+            lv_style_set_radius(&s_press, 6);
+            s_press_init = true;
+        }
+        lv_obj_add_style(o, &s_press, LV_STATE_PRESSED);
+    }
     void *ud = (void *)(intptr_t)id;
     lv_obj_add_event_cb(o, chrome_event_cb, LV_EVENT_PRESSED, ud);
     lv_obj_add_event_cb(o, chrome_event_cb, LV_EVENT_GESTURE, ud);
@@ -264,6 +285,27 @@ void gz_ui_chrome_build(const char *const *names, const char *const *icons,
     build_hub(top, &g, icons);      /* first: the strips stay above it */
     build_top(top, &g);
     build_bottom(top, &g);
+
+    s_flash = mk_label(top, FONT_ICON, COL_TEAL, "");
+    lv_obj_add_flag(s_flash, LV_OBJ_FLAG_HIDDEN);
+}
+
+void gz_ui_chrome_flash(lv_dir_t dir)
+{
+    if (!s_flash) return;
+    const char *sym;
+    lv_align_t al;
+    switch (dir) {
+    case LV_DIR_LEFT:   sym = LV_SYMBOL_LEFT;  al = LV_ALIGN_LEFT_MID;   break;  /* -> next */
+    case LV_DIR_RIGHT:  sym = LV_SYMBOL_RIGHT; al = LV_ALIGN_RIGHT_MID;  break;  /* -> prev */
+    case LV_DIR_BOTTOM: sym = LV_SYMBOL_HOME;  al = LV_ALIGN_BOTTOM_MID; break;  /* -> home */
+    default: return;
+    }
+    lv_label_set_text(s_flash, sym);
+    lv_obj_align(s_flash, al, 0, 0);
+    lv_obj_remove_flag(s_flash, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_foreground(s_flash);
+    s_flash_until = lv_tick_get() + GZ_CHROME_FLASH_MS;
 }
 
 /* ---- live state ---------------------------------------------------------- */
@@ -271,6 +313,10 @@ void gz_ui_chrome_build(const char *const *names, const char *const *icons,
 void gz_ui_chrome_update(int cur, int alerts, gz_chrome_link_t link)
 {
     if (!s_top) return;
+
+    if (s_flash && !lv_obj_has_flag(s_flash, LV_OBJ_FLAG_HIDDEN) &&
+        (uint32_t)(lv_tick_get() - s_flash_until) < 0x80000000u)
+        lv_obj_add_flag(s_flash, LV_OBJ_FLAG_HIDDEN);     /* window elapsed */
 
     if (cur != s_last_cur && cur >= 0 && cur < s_count) {
         lv_label_set_text(s_name, s_names[cur]);

@@ -658,6 +658,8 @@ static void nav_apply(bool changed)
 static void nav_gesture(lv_dir_t dir)
 {
     gz_nav_swipe_t sw;
+    if (dir == LV_DIR_LEFT || dir == LV_DIR_RIGHT || dir == LV_DIR_BOTTOM)
+        gz_ui_chrome_flash(dir);     /* P2: confirm the swipe before the swap */
     if (dir == LV_DIR_LEFT)        sw = GZ_NAV_SWIPE_LEFT;
     else if (dir == LV_DIR_RIGHT)  sw = GZ_NAV_SWIPE_RIGHT;
     else if (dir == LV_DIR_BOTTOM) sw = GZ_NAV_SWIPE_DOWN;
