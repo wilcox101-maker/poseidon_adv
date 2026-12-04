@@ -88,6 +88,25 @@ proceed to a release with a v1 fallback on either side.
 - Per `release-versioning-policy.md` (relaxed 2026-11-15) this is a confidence
   gate for the v5 release, not a blocker on continued development.
 
+
+## Bench result — 2026-12-03 (Dale, 3-board bring-up) — POS-AUDIT-127
+
+First v5-on-silicon run with the full set (Cardputer + C5 + GODZILLA).
+
+- **A — version gate: PASS.** C5 boot log: `ESP-NOW version=2 (need 2 for v5 large frames)`,
+  `espnow [version: 2.0] init`. App `v0.9.1-64-gb71a369`, IDF v5.5.5, 5 GHz enabled (band AUTO, US).
+- **B — link: PASS.** Cardputer (0.9.2, board 24) -> C5 nodes -> Status shows 2 peers online,
+  `C5-5980` + a GODZILLA node, green dot.
+- **C — large frames: PASS.** Scan 5G+2G returned a 5G-badged AP (an iPhone hotspot) — the variable-
+  length v5 frame path survives the round trip on real silicon. This was the dominant open risk.
+- **D — AP-clone coexistence: not yet run.**
+- **E — 2 MB partition: partial.** C5 boot log shows the factory app at `0x10000` size `0x200000`
+  with no partition-table errors; NVS-survives-reflash not yet exercised.
+
+A-C (the core v5 gate) are cleared. D and E remain for a follow-up bench. Per the policy above this
+was already a confidence gate, not a blocker; A-C passing is the evidence a release candidate may
+carry v5.
+
 ## Coverage limits (known, not fixable here)
 
 - **Single unit of each board.** Multi-node behavior — capability-based peer
