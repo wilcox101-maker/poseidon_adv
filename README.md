@@ -49,7 +49,7 @@ One source tree builds for **three boards**, chosen at build time; parts a board
 - **Recon** — long-press the radar to log a session to microSD as CSV (first sight, then at most every 30 s per device).
 - Swipe between screens; idle dim with wake on touch or motion; auto-rotate on the IMU boards.
 
-**Passive only** — the node transmits nothing but its ESP-NOW HELLO and detection frames. **Status:** code complete; all three boards build in CI and every pure-logic unit has a native test. Nothing has run on hardware yet — the 2.8″ bench pass is next. Node docs: [godzilla_node/README.md](godzilla_node/README.md) · wire contract: [docs/godzilla-detection-publish-contract.md](docs/godzilla-detection-publish-contract.md).
+**Passive only** — the node transmits nothing but its ESP-NOW HELLO and detection frames. **Status:** all three boards build in CI with every pure-logic unit native-tested, and the **2.8″ ES3C28P is bench-verified** — BLE/Wi-Fi detection live and publishing to the Cardputer over ESP-NOW. It carries the **P1 navigation chrome** (persistent top bar with screen name, page dots, alert count and link state; a hub launcher; edge arrows; swipe-to-home). The 1.85B and AMOLED-2.06 build and are pending their own bench pass. Build/flash: [godzilla_node/README.md](godzilla_node/README.md) · wire contract: [docs/godzilla-detection-publish-contract.md](docs/godzilla-detection-publish-contract.md).
 
 > Rendered from the node's own LVGL 9.2.2 UI code on a PC, at each board's real resolution, with sample data — not device photos.
 
@@ -91,7 +91,7 @@ Full detail in [CHANGELOG.md](CHANGELOG.md). One item owed: the on-device v5 val
 
 ## What's coming
 
-Depth and integration, roughly in order: first-class **pcap/pcapng export** to SD (opens straight in Wireshark), the **educational lab-mode** fleshed out over the shipped shell, **Thread / Matter** observation on the C5's 802.15.4 radio, **cross-radio + GPS** correlation, and the **C5 GPIO expander** ([design spec](docs/specs/2026-11-16-c5-gpio-expander-design.md)). Plus the remaining pre-1.0 items: un-clipped EAPOL and C5 diagnostics Phase B. A standing capability-gap note (RFID/NFC is the one domain Poseidon lacks vs HaleHound) is in [docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md](docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md). For **GODZILLA**: the hardware pass (2.8″ board first), a passive BLE-Lab viewer, a three-board bench runbook, and optional alert tones.
+Depth and integration, roughly in order: first-class **pcap/pcapng export** to SD (opens straight in Wireshark), the **educational lab-mode** fleshed out over the shipped shell, **Thread / Matter** observation on the C5's 802.15.4 radio, **cross-radio + GPS** correlation, and the **C5 GPIO expander** ([design spec](docs/specs/2026-11-16-c5-gpio-expander-design.md)). Plus the remaining pre-1.0 items: un-clipped EAPOL and C5 diagnostics Phase B. A standing capability-gap note (RFID/NFC is the one domain Poseidon lacks vs HaleHound) is in [docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md](docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md). For **GODZILLA** (ES3C28P now bench-verified): the ranked **list-view home** (retiring the hashed-bearing radar), the chrome-inset UI fix, the **1.85B / AMOLED-2.06 bench passes**, a one-click **web flasher** for the verified board, and optional alert tones.
 
 ## What this fork adds that upstream lacks
 

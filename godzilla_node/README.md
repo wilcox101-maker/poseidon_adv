@@ -45,7 +45,38 @@ Wire contract: [`docs/godzilla-detection-publish-contract.md`](../docs/godzilla-
 | Waveshare ESP32-S3-Touch-AMOLED-2.06 | `gz_board_amoled206.h` · `godzilla-amoled206` | [Waveshare wiki](https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-2.06) |
 | 2.8″ ESP32-S3 Display, touch variant ES3C28P | `gz_board_es3c28p.h` · `godzilla-es3c28p` | [lcdwiki](https://www.lcdwiki.com/2.8inch_ESP32-S3_Display) — touch variant confirmed by the owner |
 
-Nothing here has run on hardware yet. The ES3C28P is in hand, so it gets the first bench pass.
+The **ES3C28P is bench-verified** — BLE/Wi-Fi detection live and publishing to the Cardputer, UI
+rendering on device. The 1.85B and AMOLED-2.06 build in CI and are pending their own bench pass.
+
+## Build & flash
+
+One tree, pick your board's env (parts a board lacks are compiled out, never faked):
+
+```
+pio run -e godzilla            # Waveshare 1.85B (round)
+pio run -e godzilla-amoled206  # Waveshare AMOLED-2.06
+pio run -e godzilla-es3c28p    # 2.8" ES3C28P  (bench-verified)
+```
+
+The output is `.pio/build/<env>/firmware.bin` (the app image). To flash:
+
+- **M5Launcher / app installer** — install `firmware.bin` as an app (quickest on a board already
+  running a launcher).
+- **Fresh / factory** — merge the env's `bootloader.bin` + `partitions.bin` + `firmware.bin` into a
+  single image per that env's partition layout and write it at `0x0` with `esptool`.
+
+Then run a Cardputer on the **same wire version (v5)**: the node publishes detections the Cardputer
+merges under `C5 nodes → GODZILLA dets`. A one-click web flasher for the bench-verified ES3C28P is
+planned (alongside the existing Cardputer / TRIDENT flasher at [`docs/flash/`](../docs/flash/)).
+
+## Navigation (P1)
+
+Persistent chrome on the LVGL top layer survives screen changes: a top bar (screen name, one dot per
+screen, alert count, link state), a hub launcher (tap the bar), edge arrows and swipe-to-home. The
+**radar home is moving to a ranked signal list** — the dial's angle was a hash of the device address,
+not a bearing the single-vantage node can derive, so it is being retired. Design:
+[`docs/godzilla-list-view-design.md`](../docs/godzilla-list-view-design.md),
+[`docs/godzilla-ui-redesign-design.md`](../docs/godzilla-ui-redesign-design.md).
 
 ## Rules
 
