@@ -21,7 +21,13 @@ Tonight's bench + release pass (via Dale, overseen by Claudius):
   half reconciliations), handed over for the run sheet. Supersedes PSPE's unpushed `docs/fork-status-de`.
 - **ASSIGNED — GODZILLA UI nav redesign → PUIE.** Design: `docs/godzilla-ui-redesign-design.md`
   (persistent top chrome + radar-home hub + edge arrows; touch feedback; IMU a bonus on 1.85B/AMOLED
-  only). Claudius authored the design + reviews. (An earlier quick UX note was shared with Dale directly, never committed — the design doc is authoritative.)
+  only). Claudius authored the design + reviews. (An earlier quick UX note was shared with Dale directly, never committed — the design doc is authoritative.) **P1 (nav chrome) landed #168.**
+- **ASSIGNED — GODZILLA home = ranked list, radar retired → PUIE.** Design:
+  `docs/godzilla-list-view-design.md` (Dale 2026-12-04). The radar dial's hashed bearing
+  (`gz_radar.h`) implies a direction the single-vantage node can't derive; replace the home screen
+  (`GZ_SCR_RADAR`, index 0) with a strength-sorted list over the unchanged `gz_radar_store`, severity
+  accents + `Alerts` filter (`gz_radar_severity`/`gz_alert`), tap-row → existing `GZ_SCR_HUNT`. Presenter
+  swap only; table/wire/hunt unchanged. Scoped to the list (timeline parked). Claudius authored the brief.
 - **IDEA — node time-server (pending Dale):** Cardputer as stratum source (NTP on wifi / GPS) pushing
   a Unix-epoch field on the existing ESP-NOW HELLO so nodes discipline their clock; biggest win on the
   RTC-less ES3C28P. Owner would be PSPE (protocol) if greenlit.
