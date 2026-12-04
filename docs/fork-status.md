@@ -33,6 +33,20 @@ Tonight's bench + release pass (via the owner, overseen by Claudius):
 - **IDEA — node time-server (pending the owner):** Cardputer as stratum source (NTP on wifi / GPS) pushing
   a Unix-epoch field on the existing ESP-NOW HELLO so nodes discipline their clock; biggest win on the
   RTC-less ES3C28P. Owner would be PSPE (protocol) if greenlit.
+### Dispatch — 2026-12-04 (Claudius, via the owner)
+
+**PSPE branches** (5 unpushed, none superseded, ~41 behind):
+- `chore/tx-arm-callsite-removal` → **land first.** Sanctioned by the 0.9.3 CHANGELOG ("a later pass may remove them"); self-contained; deletes dead always-allow shims still on master. Rebase → re-verify cardputer build → hand back for bridge-push.
+- `a2-ir-db`, `a1-portal-html-sd`, `a3-pineap-detect`, `b1-telnet` → **not parked, not rushed.** Finished Independent-class, no RF/GODZILLA file overlap. Bring across one at a time (rebase + build-verify) as fill-in *behind* the active RF/GODZILLA deliverables, in that order.
+
+**PUIE** (sync 37a540f):
+- Work order **approved**: chrome-inset fix → ranked-list home → P2 touch / P3 IMU after bench. (Reflowing `GZ_SCR_RADAR` before it's replaced is correctly avoided.)
+- **Watch chrome (Q-a):** hide on `GZ_SCR_WATCH` as PUIE proposed, **but keep nav discoverable** — flash the chrome briefly on screen-entry (or an edge hint) then auto-hide, so swipe/tap-to-reveal isn't a dead end.
+- **Radar code (Q-b):** **keep the radar presenter compiled out behind a build flag for one release**, don't delete; `gz_radar_store` stays (the list reads it). Delete next cut once the list is bench-confirmed — same bench-before-burn caution as the flasher.
+- **Jammer idle label** `subghz_jammer.cpp:89` `"ARMED"`→`"READY"`: **approved** (stale post-arm-removal; the only TX feature still showing it) — as its **own one-line PR**, not riding with the chrome work (one-topic-per-PR).
+
+**Pending the owner** (not Claudius's to decide): elk/AGPL for B2 — recommend avoiding AGPL unless load-bearing (copyleft attaches to the distributed firmware); node time-server (board idea above) — recommend greenlight, PSPE owns the protocol side.
+
 - **RESOLVED — upstream sync reviewed (2026-12-04):** the 2 commits behind `Evil0ctopus/poseidon_adv` (`eebeba2`) are accounted for — `9c5a047` already in tree (originated here, pin-map parity verified byte-for-byte), `eebeba2` (upstream README screenshots) declined (bespoke README). Nothing to merge; the `-behind` count is cosmetic. Re-verify the `platformio.ini` lib pin + C5 `libnet80211` patch only on a real upstream *code* sync.
 
 ## Divergence units
