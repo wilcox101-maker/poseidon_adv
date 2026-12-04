@@ -30,6 +30,8 @@
 #include "gz_nav.h"    /* dial radius / footer offset between the chrome strips */
 #include "gz_fmt.h"    /* gz_plural */
 
+#if GZ_UI_RADAR_LEGACY   /* dial retired as home; see gz_ui_radar.h */
+
 #include <stdio.h>
 #include <string.h>
 
@@ -363,3 +365,5 @@ void gz_ui_radar_tap(int32_t x, int32_t y, uint32_t now)
     lv_obj_remove_flag(s_card, LV_OBJ_FLAG_HIDDEN);
     lv_obj_move_foreground(s_card);
 }
+
+#endif /* GZ_UI_RADAR_LEGACY */
