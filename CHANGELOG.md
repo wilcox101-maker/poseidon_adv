@@ -6,6 +6,17 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **GODZILLA P1 navigation chrome** — persistent top bar (screen name, page dots, alert count, link state), a hub launcher, edge arrows and swipe-to-home, across all three boards.
+- **`sigdb_drone`** — passive Wi-Fi drone-AP fingerprint matcher (DJI/Parrot OUIs, cited SSID patterns), native-tested. Scan-display wiring pending.
+- **ELRS/Crossfire sniffer — first increment** — a pure, native-tested control-link cadence classifier (`elrs_activity.h`) plus the design doc; SX1262 radio glue is a later on-hardware step.
+
+### Verified
+- **GODZILLA bench pass on the 2.8″ ES3C28P** — BLE/Wi-Fi detection live, publishing to the Cardputer, UI rendering on device.
+
+### Fixed
+- **Cardputer-Adv display rotation** — board-aware `setRotation` (the Adv panel sits 90° from the original K126); fixes a rotated, width-clipped UI. ABOUT screen rewritten to fit and reflect the 3-node framing.
+
 ## [0.9.3] - 2026-12-04
 
 The **GODZILLA detection node** (passive Wi-Fi/BLE head on three ESP32-S3 touch
