@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>POSEIDON Flasher — Cardputer + TRIDENT C5</title>
+<title>POSEIDON Flasher — Cardputer + TRIDENT C5 + GODZILLA</title>
 <meta name="description" content="Browser web-serial flasher for POSEIDON (M5Stack Cardputer-Adv / ESP32-S3) and TRIDENT (ESP32-C5). Built on esptool-js 0.6.x so the C5 flashes too.">
 <!--
   Direct esptool-js flasher.
@@ -88,6 +88,7 @@
     <select id="target">
       <option value="s3" selected>POSEIDON — M5Stack Cardputer-Adv (ESP32-S3)</option>
       <option value="c5">TRIDENT — C5 Satellite (ESP32-C5)</option>
+      <option value="gz28">GODZILLA — 2.8" ES3C28P detection node (ESP32-S3)</option>
     </select>
     <label for="baud">Baud</label>
     <select id="baud">
@@ -181,6 +182,16 @@ const TARGETS = {
     // are correct in the factory image header, so keep those.
     flashSize: "8MB", flashMode: "keep", flashFreq: "keep",
     parts: [{ url: "bin/cardputer/poseidon-factory.bin", offset: 0x0 }],
+  },
+  gz28: {
+    chip: "ESP32-S3",
+    label: "GODZILLA \u00b7 ES3C28P node",
+    // ES3C28P node env is a 16MB layout (default_16MB.csv); pin the size so
+    // "keep" can't mis-resolve it the way it did on the Cardputer. Factory
+    // image header carries mode/freq. App-install via M5Launcher is the proven
+    // path; this full 0x0 factory flash is new (bench pass pending).
+    flashSize: "16MB", flashMode: "keep", flashFreq: "keep",
+    parts: [{ url: "bin/godzilla-es3c28p/godzilla-es3c28p-factory.bin", offset: 0x0 }],
   },
   c5: {
     chip: "ESP32-C5",
