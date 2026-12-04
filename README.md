@@ -11,7 +11,7 @@
   [![framework](https://img.shields.io/badge/framework-Arduino%2FPlatformIO-green)](https://platformio.org/)
   [![license](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
   [![modules](https://img.shields.io/badge/research%20modules-170%2B-orange)](FEATURES.md)
-  [![release](https://img.shields.io/badge/release-v0.9.2-blueviolet)](https://github.com/wilcox101-maker/poseidon_adv)
+  [![release](https://img.shields.io/badge/release-v0.9.3-blueviolet)](https://github.com/wilcox101-maker/poseidon_adv)
   [![version](https://img.shields.io/badge/version-Deepwater-success)](CHANGELOG.md)
   [![use](https://img.shields.io/badge/use-authorized%20%2F%20owned%20hardware-important)](#safety--authorized-use)
   [![nodes](https://img.shields.io/badge/nodes-TRIDENT%20C5%20%C2%B7%20GODZILLA-teal)](#godzilla--the-new-detection-node)
@@ -61,6 +61,14 @@ Detail card (tap a radar dot): [1.85B](docs/screens/godzilla/185b-card.png) · [
 
 Deepwater UI mockups: [node list](assets/screens/c5-nodes.svg) · [dual-band scan](assets/screens/c5-dualband-scan.svg) · [diagnostics](assets/screens/c5-diagnostics.svg) · [TRIDENT PC bridge](assets/screens/trident-bridge.svg)
 
+## What's new — 0.9.3
+
+- **GODZILLA detection node.** A passive Wi-Fi/BLE detection head on three ESP32-S3 touch boards (Waveshare 1.85B, AMOLED-2.06, 2.8″ ES3C28P) — radar, Hunt, pocket watch, status, microSD Recon and a bench self-test — publishing detections to the Cardputer over ESP-NOW v2 (types 60/61, wire v5 unchanged). Shared Flock / Raven / Remote-ID / tracker / skimmer / covert-camera / smart-glasses classifiers, a priority **ALERT overlay** with a persisted per-family mask, and **live settings-apply** (no reboot).
+- **TX-arm interlock removed (Dale, 2026-12-01).** Transmitters are always available — no SAFE/ARMED step; the `tx_arm_*` calls remain as always-allow shims. The **authorized-use-only** hard rule is unchanged.
+- **ESP-NOW v5 proven on silicon.** The first three-board bring-up cleared the v5 version / link / large-frame gate (checks A–C; POS-AUDIT-127). D (AP-clone coexist) and E (NVS-survives-reflash) remain for the full RC bar.
+
+Full detail in [CHANGELOG.md](CHANGELOG.md).
+
 ## What's new — 0.9.2
 
 - **TRIDENT ESP32-C5 command surface is complete.** Every remote action — scan, deauth, PMKID, Zigbee/802.15.4 sniff, probe/deauth/client/spectrum recon, beacon spam, CIW, AP clone, Karma — has a node handler **and** a Cardputer screen.
@@ -92,7 +100,7 @@ Counted inventory: [FEATURES.md](FEATURES.md). Live divergence ledger (**+235 / 
 
 | When | Milestone |
 | --- | --- |
-| Unreleased (Nov 2026) | **GODZILLA detection node** — passive Wi-Fi/BLE detection head with radar, Hunt, pocket watch, status and microSD Recon, publishing to the Cardputer over ESP-NOW v2 (detection types 60/61, wire v5 unchanged); one tree for three boards (Waveshare 1.85B, Waveshare AMOLED-2.06, 2.8″ ES3C28P); Cardputer `GODZILLA dets` view; shared BLE / Flock classifiers; Remote ID from Wi-Fi beacons. |
+| 0.9.3 (Dec 2026) | **GODZILLA detection node** — passive Wi-Fi/BLE detection head with radar, Hunt, pocket watch, status and microSD Recon, publishing to the Cardputer over ESP-NOW v2 (detection types 60/61, wire v5 unchanged); one tree for three boards (Waveshare 1.85B, Waveshare AMOLED-2.06, 2.8″ ES3C28P); Cardputer `GODZILLA dets` view; shared BLE / Flock classifiers; Remote ID from Wi-Fi beacons. |
 | 0.9.2 (Nov 2026) | C5 **Tier 2** TX/SoftAP suite completes the command surface; **ESP-NOW v2 wire v5** flag day (variable-length, 1024-byte payload); **master TX-arm** switch + residual-hotkey gating; **PUIE UI** (ARMED indicator, C5 dashboard widget, lab-mode shell); C5 in CI + native tests; 2 MB C5 partition; release/partition CI guards; flash-tooling + BOOT-pin (GPIO28) fixes. |
 | 0.9.1 (Nov 2026) | C5 **Tier 1** passive suite (probe sniff, deauth detect, client hunt, activity sweep) + read-only diagnostics screen; Zigbee-vs-Thread labelling. |
 | 0.9.0 (Nov 2026) | **TRIDENT ESP32-C5 companion node** — the only ESP chip here with 5 GHz Wi-Fi + 802.15.4, driven from the Cardputer over ESP-NOW (5 GHz scan / deauth / PMKID, Zigbee sniff). |

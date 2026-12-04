@@ -6,6 +6,13 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-04
+
+The **GODZILLA detection node** (passive Wi-Fi/BLE head on three ESP32-S3 touch
+boards, publishing to the Cardputer over ESP-NOW v2), the **TX-arm interlock
+removal**, and the first **ESP-NOW v5-on-silicon** bench pass (A-C, POS-AUDIT-127).
+
+
 ### Changed
 
 - **TX-arm interlock removed (Dale, 2026-12-01).** Poseidon is operated as
