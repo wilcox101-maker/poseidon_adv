@@ -1,7 +1,8 @@
 # GODZILLA node UI — navigation redesign (design)
 
-**For:** PUIE. **From:** Claudius (overseer), at Dale's request, 2026-12-04. **Supersedes** the quick
-notes in `docs/godzilla-ui-ux-spec.md` (keep that only as the bug list that prompted this).
+**For:** PUIE. **From:** Claudius (overseer), at Dale's request, 2026-12-04. This supersedes an
+earlier quick UX note that was shared with Dale directly and never committed to the repo — this
+design doc is the single authoritative source.
 **Status:** design for approval, then a build plan. Grounded in `godzilla_node/main/gz_ui.cpp`
 (screen ring + event handler), `gz_ui_radar.cpp`, `gz_touch*.h`, `gz_board_*.h`, `gz_rotate.h`.
 
