@@ -20,7 +20,7 @@ Tonight's bench + release pass (via Dale, overseen by Claudius):
   the full RC bar; PSPE is drafting batched procedures → POS-AUDIT-128/129.
 - **ASSIGNED — GODZILLA UI nav redesign → PUIE.** Design: `docs/godzilla-ui-redesign-design.md`
   (persistent top chrome + radar-home hub + edge arrows; touch feedback; IMU a bonus on 1.85B/AMOLED
-  only). Supersedes the quick `docs/godzilla-ui-ux-spec.md`. Claudius authored the design + reviews.
+  only). Claudius authored the design + reviews. (An earlier quick UX note was shared with Dale directly, never committed — the design doc is authoritative.)
 - **IDEA — node time-server (pending Dale):** Cardputer as stratum source (NTP on wifi / GPS) pushing
   a Unix-epoch field on the existing ESP-NOW HELLO so nodes discipline their clock; biggest win on the
   RTC-less ES3C28P. Owner would be PSPE (protocol) if greenlit.
