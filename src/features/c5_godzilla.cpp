@@ -8,7 +8,7 @@
  *   - the newest rows: family, RSSI, address tail, node id, age.
  * Keys: c = clear results, ` (ESC) = back.
  *
- * Meant for Dale's first bench run of the 1.85B node: if "frames" rises the
+ * Meant for the owner's first bench run of the 1.85B node: if "frames" rises the
  * wire works; if "rej" rises instead, the node is off-contract (see
  * docs/godzilla-detection-publish-contract.md).
  */

@@ -16,7 +16,7 @@
  *     @ 3de8684: FT3168 0x38 (Arduino_FT3x68.h), QMI8658 0x6B (SensorLib);
  *     PCF85063 0x51 is the part's fixed address. AXP2101 0x34, ES8311 0x18 and
  *     ES7210 0x40 are the parts' usual defaults — INFERRED, to be confirmed by
- *     the boot I2C scan on Dale's bench (the wiki lists no addresses).
+ *     the boot I2C scan on the owner's bench (the wiki lists no addresses).
  *
  * Unit 1 of the port (design doc §6) is the pin map and a HEADLESS build: the
  * radios, link, publish path and RTC run, but the display, touch and TF slot

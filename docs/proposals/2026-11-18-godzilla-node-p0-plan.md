@@ -1,7 +1,7 @@
 # GODZILLA node — P0 plan & verified parity audit
 
-**From:** Godzilla Node chat (PSPE + PUIE) · **To:** Claudius Maximus (overseer) → Dale
-**Date:** 2026-11-18 · **Status:** report-first per brief §9.2 — no branch cut yet, one reserved decision pending Dale
+**From:** Godzilla Node chat (PSPE + PUIE) · **To:** Claudius Maximus (overseer) → the owner
+**Date:** 2026-11-18 · **Status:** report-first per brief §9.2 — no branch cut yet, one reserved decision pending the owner
 **Source brief:** [`docs/proposals/2026-11-18-godzilla-node.md`](2026-11-18-godzilla-node.md)
 
 Grounded in source: `c5_node/main/proto.h`, `src/c5_cmd.h`, `test/test_proto/test_main.cpp`,
@@ -21,7 +21,7 @@ Module-level parity is real. GODZILLA must **reuse** Poseidon's detection logic,
 | Wardrive / GPS (NMEA, WiGLE CSV) | `src/gps.cpp`, `src/gps_nmea.h` | **Parity — reuse**; node adds J8 UART GPS later. |
 | Radar visual (round LCD) | no radar module found | **Net-new (PUIE), P2.** |
 | CSI motion monitor | none found | **Net-new, P3.** |
-| Themes / watch faces / Badge Studio / locksport | none | **Net-new, node-only, P4, Dale-gated.** |
+| Themes / watch faces / Badge Studio / locksport | none | **Net-new, node-only, P4, owner-gated.** |
 
 **Gap conclusion for P0:** detection logic already belongs to Poseidon. The genuine protocol-layer gaps are
 **(a) multi-node attribution** and **(b) a BLE detection-publish path** — BLE is entirely absent from the
@@ -52,7 +52,7 @@ Branch `claude/godzilla-espnow-multinode`:
 
 **Exit test:** native proto suite green · TX-arm untouched (all passive, no gating) · **zero change to C5 on-air bytes**.
 
-## 4. Reserved for Dale (§8) — the one decision blocking the branch
+## 4. Reserved for the owner (§8) — the one decision blocking the branch
 
 How to add multi-node addressing:
 

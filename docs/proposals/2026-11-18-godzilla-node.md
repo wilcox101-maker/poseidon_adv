@@ -1,7 +1,7 @@
 # Proposal: GODZILLA node — Dragon Detector feature port
 
 **Status:** kickoff brief · **Owner chat:** *Godzilla Node for Poseidon* (PSPE + PUIE) ·
-**Overseer:** Claudius Maximus (authored this brief, 2026-11-18) · **Dale decides** direction and
+**Overseer:** Claudius Maximus (authored this brief, 2026-11-18) · **The owner decides** direction and
 the reserved items below.
 
 ## 1. One-paragraph summary
@@ -15,7 +15,7 @@ Cardputer-Advance over **ESP-NOW v2** as another node on the existing fabric. It
 `godzilla_node/`. It is **Poseidon-dependent**: no standalone release, it rides Poseidon's CI,
 versioning and ESP-NOW protocol.
 
-## 2. Decisions locked by Dale (2026-11-18)
+## 2. Decisions locked by the owner (2026-11-18)
 
 | # | Decision | Value |
 |---|----------|-------|
@@ -24,7 +24,7 @@ versioning and ESP-NOW protocol.
 | D3 | Provenance | **Reimplement natively** in Poseidon's style, Dragon Detector credited. Not vendored, not a DD fork. |
 | D4 | Home | **In-tree, Poseidon-dependent** — `godzilla_node/`, no independent release. |
 
-Still Dale's to confirm: hardware-in-hand for bench tests (brief assumes **desk-only** until he says
+Still the owner's to confirm: hardware-in-hand for bench tests (brief assumes **desk-only** until he says
 otherwise); whether cosmetic layers (Badge Studio, watch faces, locksport timers) ship in v1 or defer.
 
 ## 3. Hardware (Waveshare ESP32-S3-Touch-LCD-1.85B)
@@ -69,7 +69,7 @@ not UI:
 - Keep passive scan/sniff **never gated**; any transmitter on the node stays behind Poseidon's master
   **TX-arm** SAFE/ARMED gate ([docs/tx-arm.md](../tx-arm.md)).
 
-### 4.3 UI direction (PUIE, Dale 2026-11-18)
+### 4.3 UI direction (PUIE, the owner 2026-11-18)
 
 The node UI is **Poseidon-themed**, not a Dragon Detector reskin — Deepwater palette, Poseidon
 iconography, and the master **TX-arm ARMED** status cue carried through on the node's own screen.
@@ -104,9 +104,9 @@ task is to turn this first-pass map into a verified audit.
 | Classifiers: Remote ID, AirTag/Find My, iBeacon, Flock | `drone_remoteid`, `ble_findmy`, `ibeacon` | **Parity — evaluate.** |
 | **CSI** motion monitor | None found | **Port** — net-new. |
 | **Wardrive / GPS** (NMEA, WiGLE CSV) | `gps.cpp`, `gps_nmea.h` | **Parity — evaluate**; node adds J8 UART GPS. |
-| **Themes / logo watch faces** (45 themes) | None | **Port (PUIE), node-only**, Poseidon-themed. Lead face: functional old-fashioned **pocket-watch** clock (§4.3). Other faces defer-able (Dale). |
-| **Badge Studio** | None | **Port, node-only** — cosmetic, defer-able (Dale). |
-| **Locksport timers** | None | **Port, node-only** — cosmetic, defer-able (Dale). |
+| **Themes / logo watch faces** (45 themes) | None | **Port (PUIE), node-only**, Poseidon-themed. Lead face: functional old-fashioned **pocket-watch** clock (§4.3). Other faces defer-able (the owner). |
+| **Badge Studio** | None | **Port, node-only** — cosmetic, defer-able (the owner). |
+| **Locksport timers** | None | **Port, node-only** — cosmetic, defer-able (the owner). |
 | Clock / stopwatch, RTC (PCF85063), ES8311 audio tones | Audio exists; no clock UI | **Port, node-only.** |
 
 Net-new engineering is concentrated in: the **round-LCD radar/watch UI**, **CSI**, the **multi-node
@@ -123,7 +123,7 @@ replay it cleanly. No stock/vendor blobs; no artwork copied without its own lice
 `CREDITS.md` lists third-party art — some watch faces/logos may be character art that must **not** be
 reproduced; the engineer screens these before porting any theme).
 
-## 7. Suggested phasing (desk-only until Dale confirms hardware)
+## 7. Suggested phasing (desk-only until the owner confirms hardware)
 
 1. **P0 — Protocol.** Multi-node ESP-NOW v2 fields + detection-publish types; native protocol tests
    green in CI. No board needed.
@@ -132,12 +132,12 @@ reproduced; the engineer screens these before porting any theme).
 3. **P2 — Detection + radar.** Wi-Fi/BLE scan on the node, radar UI, publish to Cardputer; Cardputer
    shows GODZILLA as a node and aggregates its detections.
 4. **P3 — Labs.** BLE Lab, Recon/captures, CSI, wardrive — reusing Poseidon logic where parity exists.
-5. **P4 — Cosmetic (optional, Dale-gated).** Themes, watch faces, Badge Studio, locksport timers.
+5. **P4 — Cosmetic (optional, owner-gated).** Themes, watch faces, Badge Studio, locksport timers.
 
-Each phase ends at an exit test + Dale's sign-off. Everything "desk only" is labelled as not
+Each phase ends at an exit test + the owner's sign-off. Everything "desk only" is labelled as not
 hardware-verified per Poseidon rules.
 
-## 8. Reserved for Dale
+## 8. Reserved for the owner
 
 - Hardware in hand for bench testing (sets whether P1+ can be validated or stay desk-only).
 - Cosmetic scope in v1 vs deferred (§5, §7 P4).
@@ -151,4 +151,4 @@ hardware-verified per Poseidon rules.
    this brief, `README.md`, `docs/fork-status.md`, `c5_node/README.md`, `docs/tx-arm.md`.
 2. Turn §5 into a **verified parity audit** (report back; don't duplicate Poseidon code).
 3. Open P0 as the first branch: `claude/godzilla-espnow-multinode`, native protocol tests first.
-4. Report to Dale at the P0 exit test.
+4. Report to the owner at the P0 exit test.

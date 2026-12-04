@@ -1,6 +1,6 @@
 # GODZILLA — advice for the P2a display/status-screen PR
 
-**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19 00:10 ET, at Dale's request ("Advise
+**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19 00:10 ET, at the owner's request ("Advise
 Godzilla"). Context: #65 (pin map) merged; your stack choice — `ESP32_Display_Panel` +
 `esp_lcd_st77916` + LVGL 9 — is **accepted**. Items marked *verify* are my best understanding,
 not checked on this board: confirm them and say so in the PR.
@@ -9,7 +9,7 @@ not checked on this board: confirm them and say so in the PR.
 - LCD (CS 21, PCLK 40, D0–D3 46/45/42/41, RST 3, BL 5) and TP_INT 4 / RTC_INT 6 match Waveshare's
   1.85B page. **Not yet confirmed:** I2C SCL 10 / SDA 11 and TP_RST 1.
 - **Add a boot-time I2C scan** (print found addresses to serial). Expect 0x15 (CST816S) and 0x51
-  (PCF85063). That settles the three unconfirmed pins on Dale's first flash.
+  (PCF85063). That settles the three unconfirmed pins on the owner's first flash.
 
 ## 2. `env:godzilla` build config
 - ESP32-S3R8 = 8 MB **octal** PSRAM + 16 MB flash. *Verify* for pioarduino 55.03.38:
@@ -54,5 +54,5 @@ publish age, free heap/PSRAM, I2C scan result. Deepwater palette; text only for 
 
 ## 8. PR hygiene (unchanged)
 Passive only. No `src/*` edits, no C5/wire change. Original artwork only. CI green incl.
-`godzilla`. List Dale's bench steps: `pio run -e godzilla -t upload`, serial at 115200 for the
+`godzilla`. List the owner's bench steps: `pio run -e godzilla -t upload`, serial at 115200 for the
 PSRAM size + I2C scan, then what the screen should show. Claudius reviews and merges.

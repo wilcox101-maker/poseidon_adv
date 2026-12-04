@@ -1,6 +1,6 @@
 # GODZILLA — port to the Waveshare ESP32-S3-Touch-AMOLED-2.06 (design)
 
-**From:** GODZILLA, 2026-11-19. **Asked by:** Dale, 09:11 ET: "Port Godzilla to this device also"
+**From:** GODZILLA, 2026-11-19. **Asked by:** the owner, 09:11 ET: "Port Godzilla to this device also"
 (<https://www.waveshare.com/product/esp32-s3-touch-amoled-2.06.htm>).
 **Status:** design only. No code in this PR. Implementation follows as the units in §6.
 
@@ -125,7 +125,7 @@ it has now, so **nothing moves on the reference board**.
 After that, back to #82's order, starting with **IMU (QMI8658)**, written once with both boards'
 INT pins.
 
-## 7. Needs Dale's bench (2.06), once the units land
+## 7. Needs the owner's bench (2.06), once the units land
 - Boot I²C scan: `0x38` touch, `0x51` RTC, `0x6B` IMU, and confirm the **AXP2101 address**.
 - The image is centred with no 22 px stripe on either edge. If there is one, the gap is the
   one-constant fix.
@@ -136,7 +136,7 @@ INT pins.
 - Battery % / charging shows on the status screen with the battery connected and with USB-only.
 
 ## Needs Claudius
-- This goes **ahead of #82 item 1** because Dale asked for it directly. The IMU unit follows
+- This goes **ahead of #82 item 1** because the owner asked for it directly. The IMU unit follows
   it and covers both boards.
 - A second GODZILLA on the bus means two nodes publishing on the same ESP-NOW broadcast. Per the
   P1 multinode work the Cardputer already keys per-node, so no wire change is expected. Please

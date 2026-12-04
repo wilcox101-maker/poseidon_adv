@@ -64,7 +64,7 @@ Deepwater UI mockups: [node list](assets/screens/c5-nodes.svg) · [dual-band sca
 ## What's new — 0.9.3
 
 - **GODZILLA detection node.** A passive Wi-Fi/BLE detection head on three ESP32-S3 touch boards (Waveshare 1.85B, AMOLED-2.06, 2.8″ ES3C28P) — radar, Hunt, pocket watch, status, microSD Recon and a bench self-test — publishing detections to the Cardputer over ESP-NOW v2 (types 60/61, wire v5 unchanged). Shared Flock / Raven / Remote-ID / tracker / skimmer / covert-camera / smart-glasses classifiers, a priority **ALERT overlay** with a persisted per-family mask, and **live settings-apply** (no reboot).
-- **TX-arm interlock removed (Dale, 2026-12-01).** Transmitters are always available — no SAFE/ARMED step; the `tx_arm_*` calls remain as always-allow shims. The **authorized-use-only** hard rule is unchanged.
+- **TX-arm interlock removed (the owner, 2026-12-01).** Transmitters are always available — no SAFE/ARMED step; the `tx_arm_*` calls remain as always-allow shims. The **authorized-use-only** hard rule is unchanged.
 - **ESP-NOW v5 proven on silicon.** The first three-board bring-up cleared the v5 version / link / large-frame gate (checks A–C; POS-AUDIT-127). D (AP-clone coexist) and E (NVS-survives-reflash) remain for the full RC bar.
 
 Full detail in [CHANGELOG.md](CHANGELOG.md).

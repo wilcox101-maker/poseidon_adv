@@ -1,6 +1,6 @@
 # GODZILLA list view — design note (home screen)
 
-Status: brief for PUIE · Author: Claudius (overseer, for Dale) · 2026-12-04
+Status: brief for PUIE · Author: Claudius (overseer, for the owner) · 2026-12-04
 Scope: the node home screen only. Hunt, lab, watch and status screens are unchanged
 except for the tap-in wiring in §6.
 
@@ -11,7 +11,7 @@ signal-strength **list**. The list is the honest, dense-field-safe presenter for
 detections the node already holds. The warmer/colder **hunt** screen (`GZ_SCR_HUNT`,
 already built) stays as the per-device drill-down.
 
-This note is scoped to the list, per Dale (2026-12-04). The timeline/strip-chart idea
+This note is scoped to the list, per the owner (2026-12-04). The timeline/strip-chart idea
 explored in chat is parked, not adopted.
 
 ## 2. What's wrong with the dial
@@ -114,7 +114,7 @@ single most useful thing the node can tell the operator.
    `godzilla-es3c28p`); the round boards give up width to the P1 strips, so the list
    must lay out from the chrome insets, not the full panel.
 
-## 8. Open choices (Claudius' calls unless Dale/PUIE overrides)
+## 8. Open choices (Claudius' calls unless the owner/PUIE overrides)
 
 - **Unknown identity** → show OUI vendor or MAC last-4, never a bare "unknown". Far more
   useful mid-hunt. (Recommended.)
@@ -126,7 +126,7 @@ single most useful thing the node can tell the operator.
 
 - Native: the `gz_radar.h` table tests stay green (model unchanged). Add a native test
   for the list's sort + filter predicate (pure, no LVGL), mirroring the `gz_nav` test.
-- On-device (Dale's bench): home shows a sorted list; strong device sits top; an AirTag
+- On-device (the owner's bench): home shows a sorted list; strong device sits top; an AirTag
   shows an amber accent and appears under `Alerts` even when weak; tapping a row opens
   hunt locked to it; 20+ devices scroll without the old dial clutter.
 

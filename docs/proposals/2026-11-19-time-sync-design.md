@@ -1,10 +1,10 @@
 # Cardputer → node time-sync (design)
 
-**Decisions (Dale, 2026-11-19):** build the Cardputer→node time-sync (adds one additive ESP-NOW
+**Decisions (the owner, 2026-11-19):** build the Cardputer→node time-sync (adds one additive ESP-NOW
 message type). Watch-face backgrounds stay **black + carbon-texture only** — no custom images.
 ES3C28P bench: **not yet**.
 
-> **Revised (Dale, 2026-11-20): "No RTC no clock faces."** A board without an RTC offers no clock
+> **Revised (the owner, 2026-11-20): "No RTC no clock faces."** A board without an RTC offers no clock
 > faces at all (see `2026-11-20-godzilla-rtc-face-gating-orders.md`), so the RTC-less soft-clock
 > path below is dropped. Time-sync is now **RTC-boards only**: the Cardputer sets a node's hardware
 > RTC so its clock faces read true. The wire type and sender are unchanged and already shipped.

@@ -2,7 +2,7 @@
  * gz_i2c_scan.h — boot-time I2C bus probe for the GODZILLA node (P2a).
  *
  * A boot-time scan of the shared I2C bus prints every address that ACKs, so
- * Dale's first flash confirms the pin map on real hardware: we expect the
+ * the owner's first flash confirms the pin map on real hardware: we expect the
  * CST816S touch (0x15) and the PCF85063 RTC (0x51) to answer. SCL 10 / SDA 11
  * and TOUCH_RST 1 match Waveshare's 1.85B page; the scan is the hardware
  * proof. If the bus is wired to other pins, nothing ACKs — and that silence

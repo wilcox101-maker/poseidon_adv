@@ -1,5 +1,5 @@
 /*
- * gz_ui_watch.cpp — old-fashioned pocket-watch face (P2c, Dale's spec).
+ * gz_ui_watch.cpp — old-fashioned pocket-watch face (P2c, the owner's spec).
  *
  * Time: the pure gz_watch.h software clock, synced from the PCF85063 when the
  * face is built, whenever it becomes visible, and about once a minute while
@@ -53,14 +53,14 @@
 #include <math.h>
 
 /* Classic is drawn at GZ_FACE_PCT of each panel's safe radius so the case
- * clears the glass with a night margin (Dale, 2026-11-20). One factor feeds
+ * clears the glass with a night margin (the owner, 2026-11-20). One factor feeds
  * every scaled dimension in this file via GZ_UI_SF. */
 #define GZ_FACE_PCT 93
 #define GZ_UI_SF(v) GZ_UI_S((v) * GZ_FACE_PCT / 100)
 
 #define COL_ABYSS    0x031627
 /* Case finish: gold (default) or brushed silver. A persisted, customiser-
- * selectable setting (Dale, 2026-11-20): gz_ui_watch_set_finish stores the
+ * selectable setting (the owner, 2026-11-20): gz_ui_watch_set_finish stores the
  * choice and gz_ui_watch_build reads it once into s_col_brass / s_col_brass_d,
  * so the case recolours on the next build with no geometry change. */
 #define COL_BRASS_GOLD     0xC9A227   /* gold case / ring           */
@@ -86,7 +86,7 @@ static uint32_t s_col_brass_d = COL_BRASS_GOLD_D;
 /* Designed on the 1.85B's 360 canvas; every radial length scales with the
  * panel's safe radius via gz_geom.h (#88 §3.2). The Classic dial is drawn to
  * fill the glass, then pulled in to GZ_FACE_PCT so the case clears the edge with
- * a night margin (Dale, 2026-11-20); GZ_UI_SF folds that factor into GZ_UI_S. */
+ * a night margin (the owner, 2026-11-20); GZ_UI_SF folds that factor into GZ_UI_S. */
 #define WCX          GZ_UI_CX                      /* 180 on the 1.85B */
 #define WCY          (GZ_UI_CY)                    /* centred: no bow             */
 #define R_CASE       GZ_UI_SF(178)                  /* outer edge of the case ring */
@@ -329,7 +329,7 @@ static void draw_hands(const gz_datetime_t *t)
                LEN_MINUTE, TAIL_HM);
     place_hand(s_hand_s, s_pts_s, gz_watch_second_angle(t->second),
                LEN_SECOND, TAIL_SECOND);
-    {   /* Classic trident head riding the second hand (Dale: style 1). */
+    {   /* Classic trident head riding the second hand (the owner: style 1). */
         int32_t a = gz_watch_second_angle(t->second);
         const int B  = LEN_SECOND - GZ_UI_SF(22);  /* crossbar / head base */
         const int cw = GZ_UI_SF(7);                /* crossbar half-width  */
@@ -424,7 +424,7 @@ void gz_ui_watch_build(lv_obj_t *scr)
     lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
 
     /* Dial-only: the pocket-watch bow/crown chain ring is gone and the case
-     * fills the glass (Dale, 2026-11-20). */
+     * fills the glass (the owner, 2026-11-20). */
 
     /* Case + dial in one object, then the thin inner ring. */
     disc(scr, WCX, WCY, R_CASE, CASE_W, COL_BRASS, true, COL_IVORY);
@@ -459,7 +459,7 @@ void gz_ui_watch_build(lv_obj_t *scr)
     build_subdial(scr, SUB_MON_CX,  SUB_MON_CY);
     build_subdial(scr, SUB_DATE_CX, SUB_DATE_CY);
 
-    /* Day-of-week ring: two-letter labels at all seven divisions (Dale). */
+    /* Day-of-week ring: two-letter labels at all seven divisions (the owner). */
     static const char *const DOW1[7] = { "Su","Mo","Tu","Wd","Th","Fr","Sa" };
     for (int i = 0; i < 7; ++i) {
         int32_t a = gz_weekday_angle_tenths(i);

@@ -8,7 +8,7 @@
  * name, TX power, appearance (keyboard, mouse, phone, watch, ...), the services
  * it lists, service data and the manufacturer — not its live GATT database,
  * and not HID input reports, which need a connection (and the HID Report Map
- * read over it). Connecting, pairing and emulating stay Dale-gated (#98 §4),
+ * read over it). Connecting, pairing and emulating stay owner-gated (#98 §4),
  * so Poseidon's src/hid_decode (a Report-Map decoder) has no passive use here
  * and is deliberately not copied.
  *

@@ -1,6 +1,6 @@
 # GODZILLA P1 — node producer (task brief)
 
-**For:** GODZILLA (PSPE on the node). **From:** Claudius Maximus (overseer), 2026-11-18, at Dale's
+**For:** GODZILLA (PSPE on the node). **From:** Claudius Maximus (overseer), 2026-11-18, at the owner's
 direction ("keep Godzilla busy"). **Status:** in progress — task 2 done (#50).
 
 ## Ground truth on master
@@ -34,7 +34,7 @@ direction ("keep Godzilla busy"). **Status:** in progress — task 2 done (#50).
 
 ## Done when
 `pio run -e godzilla` builds in CI, native batching tests pass, and the PR notes what still needs
-Dale's bench (first ESP-NOW frames landing in `c5_dets()` on the Cardputer).
+The owner's bench (first ESP-NOW frames landing in `c5_dets()` on the Cardputer).
 
 ## Update 2026-11-18 21:55 ET — shared headers ready (Claudius)
 Task 2 (batching core) merged as #50. The reuse extraction is complete, so the node can use all
@@ -53,7 +53,7 @@ three shared classifiers. They are **read-only for GODZILLA** (ask in a PR if on
    hop 1–13), both feeding `gz_batch.h`; publish timer (~1 s) packs, sends over ESP-NOW v2, resets;
    HELLO like the C5. Keep the ISR/callback path allocation-free; enqueue, don't publish, from the
    promiscuous callback.
-3. In the task-3 PR, list Dale's bench steps: flash the 1.85B, then watch `c5_dbg_det_frames()` /
+3. In the task-3 PR, list the owner's bench steps: flash the 1.85B, then watch `c5_dbg_det_frames()` /
    `c5_dets()` rise on the Cardputer.
 
 Still: passive only, no C5 change, header v5. One topic per PR; Claudius reviews and merges.

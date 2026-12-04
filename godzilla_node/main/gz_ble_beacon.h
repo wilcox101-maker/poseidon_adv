@@ -5,7 +5,7 @@
  *
  * This file adds iBeacon decoding only; Eddystone and AltBeacon follow in
  * their own PRs (finest-grain first). It labels what an advert *announces* —
- * nothing here connects, pairs or resolves an identity (that stays Dale-gated,
+ * nothing here connects, pairs or resolves an identity (that stays owner-gated,
  * §4). An iBeacon proximity UUID/major/minor is a broadcast constant printed
  * on the beacon itself, not a device identity.
  *

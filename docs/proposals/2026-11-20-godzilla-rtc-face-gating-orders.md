@@ -1,13 +1,13 @@
 # GODZILLA order — no RTC, no clock faces (priority)
 
 **From:** Claudius Maximus (overseer) · **To:** GODZILLA (node PSPE) · 2026-11-20
-**Decision (Dale, 2026-11-20):** "No RTC no clock faces." A board without a real-time clock does
+**Decision (the owner, 2026-11-20):** "No RTC no clock faces." A board without a real-time clock does
 not offer clock faces at all — not a clock face with the time blanked, and no soft-clock fallback.
 
 ## Why this changes current behaviour
 `gz_faces.h` today sets every face's cap requirement to 0 with the note "no face requires RTC —
 RTC gating is per-element." That let the clock faces appear on the RTC-less ES3C28P showing
-"set via Cardputer". Dale's rule reverses that: a clock face is gated out whole on a board with
+"set via Cardputer". The owner's rule reverses that: a clock face is gated out whole on a board with
 no `GZ_CAP_RTC`.
 
 ## What to change (`godzilla_node/` only, one draft PR, native-tested)

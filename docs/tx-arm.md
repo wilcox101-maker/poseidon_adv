@@ -1,6 +1,6 @@
 # TX-arm — master transmit safety switch
 
-> **SUPERSEDED 2026-12-01 (Dale).** The arming interlock described below was
+> **SUPERSEDED 2026-12-01 (the owner).** The arming interlock described below was
 > removed: Poseidon's transmitters are now always available (operated as
 > professional RF gear), with no SAFE/ARMED step, no status-bar badge and no
 > Settings toggle. `tx_arm_require()`/`tx_armed()`/`tx_arm_set()` remain as

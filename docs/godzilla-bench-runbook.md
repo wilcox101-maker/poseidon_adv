@@ -5,7 +5,7 @@ display, touch and SD, and what the status screen should read. Post-port orders 
 
 | Board | Env | Status |
 |---|---|---|
-| 2.8" ESP32-S3 Display **ES3C28P** (lcdwiki) | `godzilla-es3c28p` | **Bench-ready**: Dale has it |
+| 2.8" ESP32-S3 Display **ES3C28P** (lcdwiki) | `godzilla-es3c28p` | **Bench-ready**: the owner has it |
 | Waveshare ESP32-S3-Touch-LCD-**1.85B** | `godzilla` | Desk-only until in hand |
 | Waveshare ESP32-S3-Touch-**AMOLED-2.06** | `godzilla-amoled206` | Desk-only until in hand |
 
@@ -136,7 +136,7 @@ FT6336G touch · SDMMC 4-bit TF · no RTC, no IMU, no PMIC · battery on an ADC 
 
 ```text
     0x18  ES8311 codec? (unused)     <- address still to confirm
-    0x38  FT6336G touch              <- Dale-confirmed
+    0x38  FT6336G touch              <- the owner-confirmed
     2 device(s); expect 0x38 touch
 ```
 
@@ -170,7 +170,7 @@ FT6336G touch · SDMMC 4-bit TF · no RTC, no IMU, no PMIC · battery on an ADC 
 
 **Time:** this board has no RTC. The clock starts unset each boot ("hold to set"), so
 **it does not keep time across a power cycle**. That's expected until the Cardputer
-time-sync wire message, which is Dale's call (#98 §4).
+time-sync wire message, which is the owner's call (#98 §4).
 
 ---
 
@@ -262,7 +262,7 @@ column gap 22 · FT3168 touch · SPI TF @ 20 MHz · PCF85063 RTC · QMI8658 IMU 
 | A11 | BLE Lab layout | 12 rows; taps land right | Photo |
 
 The PMIC stays read-only. Enabling its gauge or ADC means writing PMIC registers, and that
-is Dale's call.
+is the owner's call.
 
 ---
 
@@ -270,7 +270,7 @@ is Dale's call.
 
 | Item | ES3C28P | 1.85B | AMOLED-2.06 |
 |---|---|---|---|
-| FocalTech touch at 0x38 | **Confirmed (Dale)** | n/a (CST816S 0x15) | To confirm |
+| FocalTech touch at 0x38 | **Confirmed (the owner)** | n/a (CST816S 0x15) | To confirm |
 | ES8311 codec address (0x18 inferred) | To confirm (E7) | To confirm (B6) | To confirm (A10) |
 | Keeps time across a power cycle | **No**, no RTC | To confirm (B7) | To confirm (A8) |
 | PMIC / gauge address | n/a | 0x55 (not driven) | To confirm 0x34 (A1) |

@@ -1,12 +1,12 @@
 # GODZILLA — three-board port: completion orders
 
-**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19, on Dale's "finish the Dragon→GODZILLA
+**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19, on the owner's "finish the Dragon→GODZILLA
 port across three devices; full internal testing; don't stop until done."
 
 These orders ratify and sequence the work in your three merged designs
 ([P3 Labs](2026-11-19-godzilla-p3-orders.md), [AMOLED-2.06](2026-11-19-godzilla-amoled206-port.md),
 [2.8" ES3C28P](2026-11-19-godzilla-es3c28p addendum)) into one plan, with the corrections in §4.
-Division of labour (Dale, 2026-11-19): **GODZILLA engineers** the node, boards and features;
+Division of labour (the owner, 2026-11-19): **GODZILLA engineers** the node, boards and features;
 **Claudius reviews, merges, resolves conflicts, and produces the screenshots / UI-flow.** Don't
 author the screenshots yourself; don't wait on them to ship code.
 
@@ -22,14 +22,14 @@ headers. Done = all three build their env green, bring up display + touch + SD, 
 watch (where an RTC exists) / status / Hunt UI at the board's own geometry, and every pure core is
 native-tested. The 2.8" being in-house means its bring-up is bench-verified, not desk-only.
 
-## 2. Completion bar (Dale)
+## 2. Completion bar (the owner)
 1. Three PlatformIO envs green in CI: `godzilla` (1.85B), `godzilla-amoled206`, `godzilla-es3c28p`.
 2. Each board: display + touch + SD up; UI adapts to its resolution; features that need absent
    hardware are compiled out by capability flag, never stubbed to fake data.
 3. Full **internal** testing: a native Unity suite for every pure core (touch parse, IMU math,
    geometry, display init-table selection). The on-target back-ends stay desk-only except the
    2.8", which gets a bench pass.
-4. Claudius delivers screenshots + UI flow for all three; you keep each PR's "Dale's bench" list.
+4. Claudius delivers screenshots + UI flow for all three; you keep each PR's "the owner's bench" list.
 
 ## 3. Build order (one topic per PR; stack with merge commits, never squash)
 **Shared, write-once (do these first — they unblock two boards each):**
@@ -63,15 +63,15 @@ native-tested. The 2.8" being in-house means its bring-up is bench-verified, not
 - **Passive stays passive.** The only new outputs across all three boards are the LCD backlight /
   brightness and the 2.8"'s amp-enable (**driven off at boot**). Nothing transmits but the
   existing ESP-NOW HELLO/publish. No `src/*`, no C5, no wire-format change — if the port ever
-  seems to need one, stop and ask Dale.
+  seems to need one, stop and ask the owner.
 - **One geometry source.** Don't copy 360/180 constants into the new boards; route everything
   through §3.2 so a fourth board is just a header.
 - **CI must stay green on every env**, including `native-test`. A pure core doesn't land until its
   Unity suite passes in CI, not just on a desk compile.
 - **Stack with merge commits.** Squashing a stacked port PR re-conflicts the next one (seen at
-  #72→#73). Claudius merges; flag anything in §4's "ask Dale" set instead of merging.
+  #72→#73). Claudius merges; flag anything in §4's "ask the owner" set instead of merging.
 
-## 5. Reserved for Dale
+## 5. Reserved for the owner
 - Any transmit added for a feature (CSI channel-sounding, BLE connect/emulate), wardrive (no GPS
   on any of the three), a Cardputer time-sync wire type, or a **fourth** board.
 - Whether the in-house 2.8" is the touch ES3C28P or the no-touch ES3N28P (changes nav to the BOOT

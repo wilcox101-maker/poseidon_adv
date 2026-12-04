@@ -15,7 +15,7 @@ removal**, and the first **ESP-NOW v5-on-silicon** bench pass (A-C, POS-AUDIT-12
 
 ### Changed
 
-- **TX-arm interlock removed (Dale, 2026-12-01).** Poseidon is operated as
+- **TX-arm interlock removed (the owner, 2026-12-01).** Poseidon is operated as
   professional RF gear: the transmitting features (WiFi/BLE/Sub-GHz/nRF24/C5
   deauth, jammers, beacon spam, spam/flood, etc.) are now always available,
   with no SAFE/ARMED arming step. Gone: the Settings `[T]` toggle, the red
@@ -102,7 +102,7 @@ removal**, and the first **ESP-NOW v5-on-silicon** bench pass (A-C, POS-AUDIT-12
   the expected boot I2C scan and boot lines, display, touch and SD bring-up
   checks, and what the status screen should read. The ES3C28P is marked
   bench-ready; the 1.85B and AMOLED-2.06 are desk-only until in hand. Also a
-  table of standing confirmations: FocalTech 0x38 (Dale-confirmed on the
+  table of standing confirmations: FocalTech 0x38 (the owner-confirmed on the
   ES3C28P), the ES8311 address, the PMIC address, and RTC backup per board.
 - **GODZILLA node — BLE Lab screen (#98 §2.4, part b).** A new screen in the
   swipe ring after Hunt (`godzilla_node/main/gz_ui_lab.cpp`): recently heard BLE
@@ -121,7 +121,7 @@ removal**, and the first **ESP-NOW v5-on-silicon** bench pass (A-C, POS-AUDIT-12
   payloads kept truncated and flagged), fed from the existing passive scan
   callback through a spinlocked store. Native-tested (`test/test_godzilla_ble_adv`,
   also clean under ASan/UBSan). Passive only: HID reports and GATT need a
-  connection, which stays Dale-gated, so `src/hid_decode` is not copied. The
+  connection, which stays owner-gated, so `src/hid_decode` is not copied. The
   screen follows in part b.
 - **GODZILLA node — PCF85063 RTC driver (P2a).** Real-time clock on the node's
   shared touch+RTC I2C bus (`godzilla_node/main/gz_rtc.h`): pure, native-tested

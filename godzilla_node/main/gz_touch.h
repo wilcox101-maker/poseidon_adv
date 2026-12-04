@@ -27,7 +27,7 @@
  *
  * Orientation: the 1.85B demo maps touch 1:1 onto the 360x360 panel (no swap,
  * no mirror). GZ_TOUCH_SWAP_XY / _MIRROR_X / _MIRROR_Y default to 0 and are
- * the one-line fix if Dale's bench shows the axes flipped.
+ * the one-line fix if the owner's bench shows the axes flipped.
  *
  * Passive w.r.t. the project's RF rules: on-board I2C to a soldered-on
  * peripheral; no radio frames.

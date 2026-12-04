@@ -1,16 +1,16 @@
 # GODZILLA — standing orders: fast track (supersedes per-step orders)
 
-**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19 01:00 ET, at Dale's direction
-("streamline progress for faster turnaround"). Applies until Dale says otherwise.
+**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19 01:00 ET, at the owner's direction
+("streamline progress for faster turnaround"). Applies until the owner says otherwise.
 
 ## Work continuously — don't wait for orders between steps
 Run straight through, in order, without waiting for a Claudius doc between steps:
 1. **P2a** — finish #67, then ST77916 display + LVGL 9 status screen (per the #66 advice), then
    CST816S touch + PCF85063 RTC (pure BCD logic, native-tested).
 2. **P2b** — radar UI of the node's own detections (orders #63).
-3. **P2c** — functional pocket-watch face on the RTC (orders #63, Dale's spec).
+3. **P2c** — functional pocket-watch face on the RTC (orders #63, the owner's spec).
 4. ESP-NOW send-complete wait (carry-over from #62) — slot it wherever it's cheapest.
-Then stop and write a short report PR; P3/P4 wait for Dale.
+Then stop and write a short report PR; P3/P4 wait for the owner.
 
 ## PR mechanics
 - **No drafts.** Open PRs ready for review; Claudius can't undraft (GitHub GraphQL is blocked for
@@ -24,7 +24,7 @@ Then stop and write a short report PR; P3/P4 wait for Dale.
   needs no rebase. Non-stacked one-off PRs may still be squashed.
 - **Right-size PRs:** one topic each, but a topic may be a whole screen (driver + screen + tests),
   not one header. Fewer, fuller PRs = fewer CI cycles.
-- Keep each PR's "Dale's bench" list cumulative so he can test several merged steps in one sitting.
+- Keep each PR's "the owner's bench" list cumulative so he can test several merged steps in one sitting.
 
 ## Decide, don't ask
 Within the orders and these rules, make the call yourself and record it in the PR (what you chose,

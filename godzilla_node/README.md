@@ -43,7 +43,7 @@ Wire contract: [`docs/godzilla-detection-publish-contract.md`](../docs/godzilla-
 |---|---|---|
 | Waveshare ESP32-S3-Touch-LCD-1.85B | `gz_board_185b.h` · `godzilla` | [Waveshare wiki](https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.85B) — the **B** revision (LCD reset on GPIO3, not an I/O expander); don't mix with the plain 1.85 map |
 | Waveshare ESP32-S3-Touch-AMOLED-2.06 | `gz_board_amoled206.h` · `godzilla-amoled206` | [Waveshare wiki](https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-2.06) |
-| 2.8″ ESP32-S3 Display, touch variant ES3C28P | `gz_board_es3c28p.h` · `godzilla-es3c28p` | [lcdwiki](https://www.lcdwiki.com/2.8inch_ESP32-S3_Display) — touch variant confirmed by Dale |
+| 2.8″ ESP32-S3 Display, touch variant ES3C28P | `gz_board_es3c28p.h` · `godzilla-es3c28p` | [lcdwiki](https://www.lcdwiki.com/2.8inch_ESP32-S3_Display) — touch variant confirmed by the owner |
 
 Nothing here has run on hardware yet. The ES3C28P is in hand, so it gets the first bench pass.
 

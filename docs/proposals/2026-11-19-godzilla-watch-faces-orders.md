@@ -1,7 +1,7 @@
 # GODZILLA — watch faces & on-device UI customiser (orders)
 
-**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19, on Dale's go. Dale greenlit watch faces
-(previously parked as P4/Dale-reserved) and asked that an **on-device UI customiser** be included.
+**For:** GODZILLA. **From:** Claudius Maximus, 2026-11-19, on the owner's go. The owner greenlit watch faces
+(previously parked as P4/the owner-reserved) and asked that an **on-device UI customiser** be included.
 This is now the **priority phase** — ahead of the remaining detection-breadth units (Eddystone §1.2
 is merged; AltBeacon / vendor-ID / tracker-surfacing / Wi-Fi class / fuzz resume after this).
 
@@ -38,7 +38,7 @@ lands, say so and Claudius re-renders the three boards.
    dotted minute track with quarter lozenges, blued hands with open-moon tips, and four printed
    sub-scales: **month ring, day-of-week ring, date ring, twin-aperture moon-phase**. All four read
    the RTC → gate behind `GZ_BOARD_HAS_RTC`; on ES3C28P show "set via Cardputer time-sync" (that
-   wire message stays Dale’s call). *Native-test:* the pure moon-phase age calc (known dates →
+   wire message stays the owner’s call). *Native-test:* the pure moon-phase age calc (known dates →
    expected phase bucket) and the sub-scale index math; layout via `gz_geom`. [render]
 3. **Command face**: central detection radar (reuse the radar renderer) with analog hands + sweep,
    four **complication pods** bound to subjects, **feature-shortcut tap zones** (quadrant tap →
@@ -73,7 +73,7 @@ lands, say so and Claudius re-renders the three boards.
 **Dropped from the sci-fi inspiration (the node has neither):** GPS coordinates, and a
 direction/bearing compass (RSSI only, no direction-finding).
 
-## Reserved for Dale / not in this phase
+## Reserved for the owner / not in this phase
 - Anything that transmits; BLE connect/pair/emulate/clone; the Cardputer **time-sync wire message**
   (so ES3C28P’s clock stays unset — expected); **custom uploaded images** as a background (needs a
   store + decode decision — ask first); Badge Studio / locksport (rest of P4).

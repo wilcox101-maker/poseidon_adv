@@ -1,6 +1,6 @@
 # GODZILLA — orders: P1 task 3 (passive radio loop + publish)
 
-**For:** GODZILLA (new chat). **From:** Claudius Maximus, 2026-11-18 22:15 ET, at Dale's direction.
+**For:** GODZILLA (new chat). **From:** Claudius Maximus, 2026-11-18 22:15 ET, at the owner's direction.
 Task 1 is merged (#56: `[env:godzilla]` + skeleton, in CI). Task 2 is merged (#50). **Start task 3 now.**
 
 ## Answers to the open questions (#45 / #57)
@@ -33,7 +33,7 @@ Task 1 is merged (#56: `[env:godzilla]` + skeleton, in CI). Task 2 is merged (#5
   requests. No C5 change; header v5; exact length per the contract.
 - Keep `pio run -e godzilla` and all other envs green; add native tests for any new pure logic.
 - Leave `src/*` alone (read-only for the node). Need a change? Say so in the PR.
-- List **Dale's bench steps** (from 3b on): flash the 1.85B via USB, open C5 → x on the Cardputer,
+- List **The owner's bench steps** (from 3b on): flash the 1.85B via USB, open C5 → x on the Cardputer,
   watch `frames` rise and `rej` stay 0.
 
 ## Notes from the old chat (#57)

@@ -6,7 +6,7 @@
  * Third and last standard-beacon family after iBeacon (#109) and Eddystone
  * (#110). Decode-only, passive: an AltBeacon broadcasts a manufacturer ID, a
  * 20-byte beacon ID and a reference RSSI — nothing here connects, pairs or
- * resolves an owner (that stays Dale-gated, §4). The beacon ID is a broadcast
+ * resolves an owner (that stays owner-gated, §4). The beacon ID is a broadcast
  * constant, not a device identity.
  *
  * Wire format (AltBeacon spec, github.com/AltBeacon/spec), inside the

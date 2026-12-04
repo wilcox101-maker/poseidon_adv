@@ -12,7 +12,7 @@
  *   - no pairing, no connection, no GATT read;
  *   - no identity, owner or account resolution;
  *   - no attempt to derive or track the rotating key/MAC.
- * All of that is Dale-gated (§4). This only matches a signature already
+ * All of that is owner-gated (§4). This only matches a signature already
  * present in a packet the node passively hears, exactly like the beacon
  * decoders alongside it.
  *
