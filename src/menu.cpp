@@ -15,7 +15,6 @@
 #include "menu_carousel.h"
 #include "heap_budget.h"
 #include "screensaver.h"
-#include "tx_arm.h"
 #include <ui_layout.h>
 #include <Preferences.h>
 

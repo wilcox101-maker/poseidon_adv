@@ -79,14 +79,14 @@ void feat_subghz_jammer(void)
 
         ui_draw_status(radio_name(), "jammer");
 
-        /* Title + rule + footer repaint only when the armed/active state
+        /* Title + rule + footer repaint only when the ready/active state
          * flips — their color depends on it, and a flip also has to wipe
          * the cap toast / stale TX rows, so the full clear is correct
          * here (it runs on transitions only, not per tick). */
         if (need_chrome || active != last_active) {
             ui_clear_body();
             ui_text_w(4, BODY_Y + 2, 130, active ? T_BAD : T_ACCENT2,
-                      "JAMMER %s", active ? "ACTIVE" : "ARMED");
+                      "JAMMER %s", active ? "ACTIVE" : "READY");
             d.drawFastHLine(4, BODY_Y + 12, SCR_W - 8, active ? T_BAD : T_ACCENT2);
             ui_draw_footer(active ? "ESC=STOP" : "ENTER=start  M=mode  +-=freq  ESC=quit");
             /* Force the static fields to repaint after the body clear. */

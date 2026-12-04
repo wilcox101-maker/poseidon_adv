@@ -186,7 +186,11 @@ static inline const char *gz_radar_family_name(uint8_t family)
     }
 }
 
-/* ---- geometry ------------------------------------------------------------ */
+/* ---- geometry (retired from the UI by the list-view redesign) -------------
+ * The dial is gone; gz_ui_list is the home screen. These remain only for the
+ * native tests (test_godzilla_radar / _geom) and the legacy dial behind
+ * GZ_UI_RADAR_LEGACY. No UI path calls them. Rip in a follow-up once the list
+ * is bench-confirmed. */
 
 /* Radius in px: strong RSSI near r_min, weak near r_max, linear between. */
 static inline int gz_radar_radius(int8_t rssi, int r_min, int r_max)

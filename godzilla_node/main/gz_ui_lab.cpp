@@ -17,6 +17,7 @@
 #include "gz_ble_lab_view.h"
 #include "gz_board.h"
 #include "gz_geom.h"   /* the one geometry source (#88 §3.2) */
+#include "gz_ui_chrome.h"   /* the strips this screen lays out between */
 
 #include <stdio.h>
 #include <string.h>
@@ -33,6 +34,7 @@
 static lv_obj_t *s_title, *s_hint, *s_empty, *s_detail;
 static lv_obj_t *s_row[GZ_LAB_VIEW_MAX];
 static int       s_shown_max;                  /* rows this panel fits */
+static int       s_inset_top;                  /* chrome strip, for the tap hit-test */
 
 static gz_lab_row_t s_rows[GZ_LAB_MAX];         /* last snapshot, sorted */
 static int          s_n;
@@ -69,11 +71,17 @@ void gz_ui_lab_build(lv_obj_t *scr)
     lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
     lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
 
-    s_title = label(scr, &lv_font_montserrat_16, COL_TEAL, GZ_LAB_TITLE_Y + GZ_UI_DY);
+    /* Title, rows and hint sit between the chrome strips (chrome-inset fix):
+     * nothing is laid out under the top bar or the bottom nav. */
+    const gz_nav_chrome_t cg = gz_ui_chrome_geom();
+    s_inset_top = cg.inset_top;
+
+    s_title = label(scr, &lv_font_montserrat_16, COL_TEAL,
+                    gz_lab_title_y_in(GZ_UI_H, cg.inset_top));
     lv_label_set_text(s_title, "BLE LAB");
 
-    s_shown_max = gz_lab_rows_fit(GZ_UI_H, GZ_UI_ROUND);
-    const int top = gz_lab_list_top(GZ_UI_H);
+    s_shown_max = gz_lab_rows_fit_in(GZ_UI_H, GZ_UI_ROUND, cg.inset_top, cg.inset_bottom);
+    const int top = gz_lab_list_top_in(GZ_UI_H, cg.inset_top);
     for (int i = 0; i < GZ_LAB_VIEW_MAX; ++i) {
         s_row[i] = label(scr, &lv_font_montserrat_14, COL_FOAM, top + i * GZ_LAB_ROW_H);
         lv_obj_set_style_text_align(s_row[i], LV_TEXT_ALIGN_LEFT, 0);
@@ -82,11 +90,16 @@ void gz_ui_lab_build(lv_obj_t *scr)
         set_hidden(s_row[i], true);
     }
 
+    const int hint_y = gz_lab_hint_y_in(GZ_UI_H, GZ_UI_ROUND, cg.inset_bottom);
+
+    /* The detail text wraps; cap it at the hint line so a long advert is cut
+     * there instead of running on under the hint and the bottom nav. */
     s_detail = label(scr, &lv_font_montserrat_14, COL_FOAM, top);
     lv_label_set_long_mode(s_detail, LV_LABEL_LONG_WRAP);
+    lv_obj_set_height(s_detail, hint_y - 2 - top);
     set_hidden(s_detail, true);
 
-    s_hint = label(scr, &lv_font_montserrat_14, COL_DIM, gz_lab_hint_y(GZ_UI_H, GZ_UI_ROUND));
+    s_hint = label(scr, &lv_font_montserrat_14, COL_DIM, hint_y);
 
     s_empty = label(scr, &lv_font_montserrat_16, COL_DIM, 0);
     lv_label_set_text(s_empty, "BLE LAB\n\nlistening...\n\nno adverts heard yet");
@@ -164,7 +177,7 @@ void gz_ui_lab_tap(int y, uint32_t now)
         return;
     }
     const int shown = s_n < s_shown_max ? s_n : s_shown_max;
-    int i = gz_lab_row_hit(y, GZ_UI_H, shown);
+    int i = gz_lab_row_hit_in(y, GZ_UI_H, shown, s_inset_top);
     if (i < 0) return;
     memcpy(s_sel, s_rows[i].addr, 6);
     s_detail_on = true;

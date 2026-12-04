@@ -238,6 +238,40 @@ static inline int gz_nav_radar_r(int base_r, int h, int inset_top, int inset_bot
     return base_r < fit ? base_r : fit;
 }
 
+/* y shift that brings a block [top, bottom) inside [lo, hi): 0 if it already
+ * fits where it is, the smallest move if it pokes out one end, centred if it
+ * is taller than the space (so both ends lose the same). */
+static inline int gz_nav_fit_dy(int top, int bottom, int lo, int hi)
+{
+    if (bottom - top > hi - lo) return lo + ((hi - lo) - (bottom - top)) / 2 - top;
+    if (top < lo) return lo - top;
+    if (bottom > hi) return hi - bottom;
+    return 0;
+}
+
+/* Is the chrome showing? Never under a full-screen page (self-test, priority
+ * alert). Always with the hub open. On an auto-hide screen (the watch face)
+ * only during a peek: `peek_left_ms` > 0, set on entry and by a swipe-up, so
+ * the navigation is discoverable there without sitting on the dial. */
+static inline bool gz_nav_chrome_visible(bool full_page, bool hub_open,
+                                         bool autohide_screen, uint32_t peek_left_ms)
+{
+    if (full_page) return false;
+    if (hub_open) return true;
+    if (autohide_screen) return peek_left_ms > 0u;
+    return true;
+}
+
+#define GZ_NAV_PEEK_MS 2500u
+
+/* Time left in a peek that ends at `until_ms` (0 when over). Wrap-safe for
+ * peeks far shorter than the millis() period. */
+static inline uint32_t gz_nav_peek_left(uint32_t now_ms, uint32_t until_ms)
+{
+    uint32_t left = until_ms - now_ms;
+    return (left == 0u || left > GZ_NAV_PEEK_MS) ? 0u : left;
+}
+
 /* Bottom offset (px up from the panel edge) of a text line that used to sit
  * `design_off` px up: unchanged unless the bottom strip now reaches it. */
 static inline int gz_nav_foot_off(int design_off, int inset_bottom, int gap)

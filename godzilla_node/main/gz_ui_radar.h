@@ -8,6 +8,14 @@
 #include <stdbool.h>
 #include <lvgl.h>
 
+/* The dial is retired from the UI (list-view redesign): the home screen is now
+ * gz_ui_list. The presenter below is kept compiled out for one release behind
+ * this flag (bench-before-burn); -DGZ_UI_RADAR_LEGACY=1 restores the dial as
+ * home. gz_radar.h's geometry stays either way (native tests reference it). */
+#ifndef GZ_UI_RADAR_LEGACY
+#define GZ_UI_RADAR_LEGACY 0
+#endif
+
 /* Build the radar into `scr` (an lv_obj_create(NULL) screen). `inset_top` /
  * `inset_bottom` are the px the navigation chrome takes at each end
  * (gz_ui_chrome_geom): the dial is centred and sized in what is left, and the

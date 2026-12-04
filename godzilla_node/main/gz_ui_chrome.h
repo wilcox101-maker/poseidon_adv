@@ -58,6 +58,11 @@ void gz_ui_chrome_update(int cur, int alerts, gz_chrome_link_t link);
 /* Open / close the hub overlay. */
 void gz_ui_chrome_hub_show(bool open);
 
+/* P2 touch feedback: briefly flash an edge chevron confirming a recognised
+ * swipe (the screen swap is un-animated, so this is the only motion cue).
+ * dir is LV_DIR_LEFT / _RIGHT / _BOTTOM; anything else is ignored. */
+void gz_ui_chrome_flash(lv_dir_t dir);
+
 /* Hide the whole chrome (and the hub) under a full-screen page — the bench
  * self-test, the priority alert — and bring it back after. */
 void gz_ui_chrome_set_visible(bool on);

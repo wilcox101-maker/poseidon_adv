@@ -120,11 +120,48 @@ static void test_detail_other_fields(void)
     TEST_ASSERT_NOT_NULL(strstr(t, "3 B | malformed"));
 }
 
+static void test_inset_api_is_old_at_zero(void)
+{
+    /* The chrome-inset fix routes the old API through the *_in variants with
+     * zero insets; the full-panel geometry must be byte-for-byte unchanged. */
+    const int hs[] = { 360, 320, 502 };
+    for (int h : hs) {
+        TEST_ASSERT_EQUAL_INT(GZ_LAB_TITLE_Y + gz_lab_dy(h), gz_lab_title_y_in(h, 0));
+        TEST_ASSERT_EQUAL_INT(gz_lab_list_top(h),  gz_lab_list_top_in(h, 0));
+        TEST_ASSERT_EQUAL_INT(gz_lab_hint_y(h, false), gz_lab_hint_y_in(h, false, 0));
+        TEST_ASSERT_EQUAL_INT(gz_lab_rows_fit(h, false), gz_lab_rows_fit_in(h, false, 0, 0));
+        TEST_ASSERT_EQUAL_INT(gz_lab_row_hit(80, h, 5), gz_lab_row_hit_in(80, h, 5, 0));
+    }
+}
+
+static void test_inset_clears_the_chrome(void)
+{
+    /* With chrome strips, title clears the top bar, hint clears the bottom nav,
+     * and every fitted row sits strictly between them. Checked on all three
+     * boards at their real P1 insets (top/bottom): 21 rect, ~48 round. */
+    struct { int h; bool round; int top; int bot; } b[] = {
+        { 320, false, 21, 21 }, { 502, false, 25, 25 }, { 360, true, 48, 48 },
+    };
+    for (auto &c : b) {
+        int ty = gz_lab_title_y_in(c.h, c.top);
+        int hy = gz_lab_hint_y_in(c.h, c.round, c.bot);
+        TEST_ASSERT_TRUE(ty >= c.top);                       /* title below the top bar */
+        TEST_ASSERT_TRUE(hy + GZ_LAB_HINT_H <= c.h - c.bot); /* hint above the bottom nav */
+        int rows = gz_lab_rows_fit_in(c.h, c.round, c.top, c.bot);
+        TEST_ASSERT_GREATER_OR_EQUAL_INT(1, rows);
+        int last = gz_lab_list_top_in(c.h, c.top) + rows * GZ_LAB_ROW_H;
+        TEST_ASSERT_TRUE(last <= hy);                        /* last row above the hint */
+        TEST_ASSERT_TRUE(gz_lab_list_top_in(c.h, c.top) >= ty); /* list below the title */
+    }
+}
+
 int main(int argc, char **argv)
 {
     (void)argc; (void)argv;
     UNITY_BEGIN();
     RUN_TEST(test_rows_fit_each_panel);
+    RUN_TEST(test_inset_api_is_old_at_zero);
+    RUN_TEST(test_inset_clears_the_chrome);
     RUN_TEST(test_round_rows_stay_on_glass);
     RUN_TEST(test_row_hit);
     RUN_TEST(test_row_text);

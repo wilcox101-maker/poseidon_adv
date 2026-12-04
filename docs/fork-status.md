@@ -30,9 +30,24 @@ Tonight's bench + release pass (via the owner, overseen by Claudius):
   swap only; table/wire/hunt unchanged. Scoped to the list (timeline parked). Claudius authored the brief.
 - **ASSIGNED — GODZILLA “blocked text” chrome-inset fix → PUIE.** `docs/godzilla-chrome-inset-fix.md` (owner bench, 2026-12-04). P1 chrome overlaps content on non-radar screens (LAB title/list under the bars; audit STATUS/HUNT/WATCH) — route every screen’s layout through `gz_ui_chrome_geom()`. Self-test BLE value possible overdraw to confirm. Render-check all 3 boards.
 - **ASSIGNED — drone/quad RF unused-capability → PSPE.** `docs/proposals/2026-12-04-drone-rf-unused-capabilities.md` (owner, 2026-12-04). First builds: SX1262 ELRS/Crossfire 900 MHz sniffer (standout) + Wi-Fi drone-AP fingerprint (quick win). Detection/analysis only; no jamming/GPS attacks; control paths own-aircraft / authorized-use only.
+- **ASSIGNED — ESP-NOW generic remote-tools platform → PSPE (primitives/transport) + PUIE (HMI kit).** Brief `docs/proposals/2026-12-04-espnow-platform.md` (owner-approved, merged #180). Generic primitives on additive wire types 30–39 (roster, telemetry, batched remote I/O, byte stream, command, optional time-dist) + a config-driven HMI kit + an optional ESP-NOW↔MQTT gateway; the named tools (serial, RC, Pong, walkie-talkie, weather, KPI, machine-IO monitor) are reference compositions, not features. **Phased behind** the active RF/GODZILLA deliverables and PSPE's branch backlog — accepted, not drop-everything. Owner-reserved: the time-distribution build greenlight, and the closed-loop-isolation (read-only) rule on any machine deployment. Walkie-talkie gated on a mic-capture bring-up. Claudius authored the brief.
 - **IDEA — node time-server (pending the owner):** Cardputer as stratum source (NTP on wifi / GPS) pushing
   a Unix-epoch field on the existing ESP-NOW HELLO so nodes discipline their clock; biggest win on the
   RTC-less ES3C28P. Owner would be PSPE (protocol) if greenlit.
+### Dispatch — 2026-12-04 (Claudius, via the owner)
+
+**PSPE branches** (5 unpushed, none superseded, ~41 behind):
+- `chore/tx-arm-callsite-removal` → **land first.** Sanctioned by the 0.9.3 CHANGELOG ("a later pass may remove them"); self-contained; deletes dead always-allow shims still on master. Rebase → re-verify cardputer build → hand back for bridge-push.
+- `a2-ir-db`, `a1-portal-html-sd`, `a3-pineap-detect`, `b1-telnet` → **not parked, not rushed.** Finished Independent-class, no RF/GODZILLA file overlap. Bring across one at a time (rebase + build-verify) as fill-in *behind* the active RF/GODZILLA deliverables, in that order.
+
+**PUIE** (sync 37a540f):
+- Work order **approved**: chrome-inset fix → ranked-list home → P2 touch / P3 IMU after bench. (Reflowing `GZ_SCR_RADAR` before it's replaced is correctly avoided.)
+- **Watch chrome (Q-a):** hide on `GZ_SCR_WATCH` as PUIE proposed, **but keep nav discoverable** — flash the chrome briefly on screen-entry (or an edge hint) then auto-hide, so swipe/tap-to-reveal isn't a dead end.
+- **Radar code (Q-b):** **keep the radar presenter compiled out behind a build flag for one release**, don't delete; `gz_radar_store` stays (the list reads it). Delete next cut once the list is bench-confirmed — same bench-before-burn caution as the flasher.
+- **Jammer idle label** `subghz_jammer.cpp:89` `"ARMED"`→`"READY"`: **approved** (stale post-arm-removal; the only TX feature still showing it) — as its **own one-line PR**, not riding with the chrome work (one-topic-per-PR).
+
+**Pending the owner** (not Claudius's to decide): elk/AGPL for B2 — recommend avoiding AGPL unless load-bearing (copyleft attaches to the distributed firmware); node time-server (board idea above) — recommend greenlight, PSPE owns the protocol side.
+
 - **RESOLVED — upstream sync reviewed (2026-12-04):** the 2 commits behind `Evil0ctopus/poseidon_adv` (`eebeba2`) are accounted for — `9c5a047` already in tree (originated here, pin-map parity verified byte-for-byte), `eebeba2` (upstream README screenshots) declined (bespoke README). Nothing to merge; the `-behind` count is cosmetic. Re-verify the `platformio.ini` lib pin + C5 `libnet80211` patch only on a real upstream *code* sync.
 
 ## Divergence units
