@@ -147,3 +147,19 @@ jobs:
           python-version: "3.12"
       - name: Check version + flasher-manifest consistency
         run: python3 tools/check_release_consistency.py
+
+  banner:
+    name: README banner up to date
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # Read-only: fails if docs/assets/banner.svg was not regenerated after a
+    # change to docs/progress.json or tools/banner.py. Fix locally with
+    # `python3 tools/banner.py` and commit the SVG.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check banner.svg matches progress.json
+        run: python3 tools/banner.py --check

@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="docs/assets/logo.png" alt="POSEIDON ADV" width="680">
+  <img src="docs/assets/banner.svg" alt="Poseidon ADV" width="100%">
 
   <h1>POSEIDON: ADVANCED</h1>
   <p><b>Sharks swim but Poseidon rules the (RF)waves!</b></p>

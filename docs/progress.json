@@ -1,0 +1,92 @@
+{
+  "_note": "Data for the README banner (tools/banner.py -> docs/assets/banner.svg). Graded from master b0f59d3 (2026-12-05). Every item names its source. Only the owner's bench results move an item to bench; 'bench' here means a bench result recorded in poseidon_adv (POS-AUDIT-LOG, hardware-validation.md or CHANGELOG 'Verified'). Everything else is 'host' (built / CI / native-tested, not bench-recorded) or 'planned'. PSPE owns this file; art from Brand-Studio (BRAND).",
+  "version": "0.9.3",
+  "_version_source": "src/version.h POSEIDON_VERSION; GitHub release v0.9.3 (2026-12-04)",
+  "ticker_left": "AUTHORIZED USE ONLY",
+  "ticker_centre": "MIT • UPSTREAM: EVIL0CTOPUS",
+  "_ticker_source": "LICENSE (MIT, fork + Evil0ctopus original); README 'authorized use on owned hardware only'",
+  "wordmark": "POSEIDON ADV",
+  "strapline": "MULTI-NODE ESP32 RF TEST & DEVELOPMENT LAB",
+  "tagline": "SHARKS SWIM BUT POSEIDON RULES THE (RF)WAVES!",
+  "_tagline_source": "README.md line 6",
+  "bars": [
+    {
+      "id": "S3",
+      "label": "S3 CARDPUTER",
+      "color": "green",
+      "chip": true,
+      "items": [
+        {"name": "ESP-NOW v2 negotiated", "state": "bench", "source": "POS-AUDIT-127 check A (2026-12-03)"},
+        {"name": "C5 nodes status: peers online", "state": "bench", "source": "POS-AUDIT-127 check B"},
+        {"name": "Scan 5G+2G via TRIDENT", "state": "bench", "source": "POS-AUDIT-125 (2026-11-05); POS-AUDIT-127 check C"},
+        {"name": "GODZILLA detections view", "state": "host", "source": "POS-AUDIT-127 notes: not in the benched 0.9.2 build"},
+        {"name": "Cardputer-Adv display rotation fix", "state": "host", "source": "CHANGELOG Unreleased, Fixed"},
+        {"name": "WiFi / Bluetooth menus", "state": "host", "source": "FEATURES.md; no per-feature bench row"},
+        {"name": "Hydra cap: Sub-GHz + nRF24", "state": "host", "source": "FEATURES.md; pin map confirmed, RF functions not bench-logged"},
+        {"name": "LoRa SX1262 cap", "state": "host", "source": "FEATURES.md"},
+        {"name": "W5500 Ethernet (SaltyJack)", "state": "host", "source": "FEATURES.md: driver present, bench-unverified"},
+        {"name": "KERBEROS security key", "state": "host", "source": "FEATURES.md"}
+      ]
+    },
+    {
+      "id": "C5",
+      "label": "C5 TRIDENT",
+      "color": "orange",
+      "chip": true,
+      "items": [
+        {"name": "ESP-NOW v2 on C5", "state": "bench", "source": "POS-AUDIT-127 check A: 'ESP-NOW version=2'"},
+        {"name": "v5 link to Cardputer", "state": "bench", "source": "POS-AUDIT-127 check B"},
+        {"name": "5 GHz scan, large v5 frames", "state": "bench", "source": "POS-AUDIT-127 check C"},
+        {"name": "2 MB factory partition boots", "state": "bench", "source": "POS-AUDIT-127 check E (boot half)"},
+        {"name": "NVS survives reflash", "state": "host", "source": "POS-AUDIT-127 check E: not yet run"},
+        {"name": "AP clone with link alive", "state": "host", "source": "POS-AUDIT-127 check D: not yet run"},
+        {"name": "5 GHz deauth / PMKID / handshake", "state": "host", "source": "FEATURES.md C5 menu; no bench row"},
+        {"name": "802.15.4 / Zigbee sniff", "state": "host", "source": "FEATURES.md C5 menu; no bench row"},
+        {"name": "Time set from Cardputer", "state": "host", "source": "PR #192"}
+      ]
+    },
+    {
+      "id": "GZ",
+      "label": "S3 GODZILLA",
+      "color": "blue",
+      "chip": true,
+      "items": [
+        {"name": "ESP-NOW peer of the Cardputer", "state": "bench", "source": "POS-AUDIT-127 check B"},
+        {"name": "ES3C28P passive BLE/Wi-Fi detection, publishing", "state": "bench", "source": "CHANGELOG Unreleased, Verified (owner bench 2026-12-04)"},
+        {"name": "ES3C28P UI on device", "state": "bench", "source": "CHANGELOG Unreleased, Verified"},
+        {"name": "1.85B board", "state": "host", "source": "fork-status: builds in CI"},
+        {"name": "AMOLED-2.06 board", "state": "host", "source": "fork-status: builds in CI"},
+        {"name": "P1 navigation chrome", "state": "host", "source": "CHANGELOG Unreleased; chrome-inset fix assigned"},
+        {"name": "Touch press states", "state": "host", "source": "PR #191"},
+        {"name": "Drone-AP fingerprints", "state": "host", "source": "CHANGELOG Unreleased: sigdb_drone, native-tested"},
+        {"name": "Ranked-list home", "state": "planned", "source": "fork-status work order"},
+        {"name": "P3 IMU", "state": "planned", "source": "fork-status work order"}
+      ]
+    },
+    {
+      "id": "LNK",
+      "label": "ESP-NOW PLATFORM",
+      "color": "magenta",
+      "items": [
+        {"name": "v5 wire protocol, 1024-byte frames", "state": "bench", "source": "POS-AUDIT-127 check C"},
+        {"name": "Roster / capability discovery", "state": "planned", "source": "docs/proposals/2026-12-04-espnow-platform.md"},
+        {"name": "Telemetry publish", "state": "planned", "source": "same proposal"},
+        {"name": "Remote I/O", "state": "planned", "source": "same proposal"},
+        {"name": "Byte stream", "state": "planned", "source": "same proposal"},
+        {"name": "Command + ack", "state": "planned", "source": "same proposal"},
+        {"name": "HMI kit", "state": "planned", "source": "same proposal"},
+        {"name": "Gateway profile", "state": "planned", "source": "same proposal"}
+      ]
+    }
+  ],
+  "capabilities": [
+    {"text": "ESP-NOW V2", "state": "bench", "source": "POS-AUDIT-127 check A"},
+    {"text": "5 GHZ", "state": "bench", "source": "POS-AUDIT-127 check C (5G-badged AP returned)"},
+    {"text": "2.4 GHZ", "state": "bench", "source": "POS-AUDIT-125 Scan 5G+2G; GODZILLA Wi-Fi detection verified"},
+    {"text": "BLE", "state": "bench", "source": "GODZILLA BLE detection verified, CHANGELOG Unreleased"},
+    {"text": "802.15.4", "state": "host", "source": "C5 Zigbee sniff, no bench row"},
+    {"text": "SUB-GHZ", "state": "host", "source": "Hydra CC1101, no bench row"},
+    {"text": "LoRa", "state": "host", "source": "SX1262 cap, no bench row"}
+  ],
+  "licence_short": "MIT • UPSTREAM: EVIL0CTOPUS"
+}
