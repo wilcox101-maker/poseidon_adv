@@ -96,7 +96,10 @@ void node_host_eth_status_str(char *out, size_t cap)
 #define NH_ETH_PIN_CS       10
 #define NH_ETH_PIN_INT      9
 #define NH_ETH_PIN_RST      (-1)     /* leave open; module pull-up */
-#define NH_ETH_SPI_MHZ      20        /* conservative; W5500 spec'd to 80 */
+#define NH_ETH_SPI_MHZ      8         /* bench value over dupont jumpers — the
+                                       * W5500 is spec'd to 80, but loose leads
+                                       * corrupt reads at 20 (invalid frame len /
+                                       * cmd timeouts). Raise once on a PCB. */
 #define NH_ETH_PHY_ADDR     1
 
 #if C5_ETH_STATIC_FALLBACK
