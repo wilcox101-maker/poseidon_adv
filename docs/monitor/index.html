@@ -132,8 +132,8 @@ footer input[type=text]{flex:1;min-width:200px;font-family:var(--mono)}
       <p>Opens several USB serial ports at once (Web Serial API, Chrome or Edge on desktop), labels each board from its boot banner, and merges every line into one timeline stamped with the PC's clock. Lines the firmware prints about the ESP-NOW link are decoded against the protocol table built from <code>c5_node/main/proto.h</code> and <code>src/c5_cmd.h</code>, and problems are flagged in <b>Issues</b>.</p>
       <h3>What it understands today</h3>
       <ul>
-        <li><b>Trident C5</b>: <code>c5_node: hello #N ch=C</code> (logged every second HELLO, so every 10 s), <code>cmd type=T seq=S from aa:bb:...</code>, <code>unknown CMD</code>, scan busy and duplicate drops, <code>node_host_eth</code> link, IP and TIMESET lines.</li>
-        <li><b>Godzilla</b> (diag build): <code>[link] ... hello ok|FAIL | sends ok= fail= | ch= | heap_int=</code>, <code>[link] send FAIL ESP_ERR_...</code>, <code>[alert] raise/hide</code>, boot banner and heap lines.</li>
+        <li><b>Trident C5</b>: <code>c5_node: hello #N ch=C</code> (logged every second HELLO, so every 10 s), <code>cmd type=T seq=S from aa:bb:...</code> (the C5 logs every v5 frame it hears, including Godzilla's HELLOs and 60/61 batches), <code>unknown CMD</code>, scan busy and duplicate drops, <code>node_host_eth</code> link, IP and TIMESET lines.</li>
+        <li><b>Godzilla</b>: boot banner, heap line and <code>[link] send FAIL ESP_ERR_...</code> always; built with <code>-DGZ_LINK_DIAG=1</code>, also one <code>[link] ... hello ok|FAIL | sends ok= fail= | ch= | heap_int=</code> line per HELLO and <code>[alert] raise/hide</code>.</li>
         <li><b>Hub</b>: boot banner, <code>[c5] RESP_STATUS</code>, <code>[c5] HS captured</code>, ESP-NOW version; with <code>-DPOSEIDON_DEBUG_C5</code> also <code>[c5-tx] type= seq=</code> and per-peer <code>rc=</code>, which lets the monitor match each command to the node that logged receiving it.</li>
         <li>Any board: resets and their reason, Guru Meditation, abort, backtraces, brownout, <code>ESP_ERR_*</code>, <code>NO_MEM</code>, ESP-IDF <code>E</code>/<code>W</code> lines.</li>
       </ul>
@@ -666,6 +666,7 @@ class Engine {
     this.events = [];
     this.issues = [];
     this.pending = new Map();   // "type:seq" -> tx event
+    this.prefixOwner = new Map(); // "aa:bb" MAC prefix -> source id
     this.nextId = 1;
     this.maxEvents = 100000;
     this.t0 = null;
@@ -758,6 +759,13 @@ class Engine {
       return;
     }
     if (ev.fromPrefix) {
+      // Only GODZILLA publishes 60/61, so a C5 hearing one learns that sender's MAC prefix.
+      if ((ev.type === 60 || ev.type === 61) && !this.prefixOwner.has(ev.fromPrefix)) {
+        const gz = [...this.sources.values()].filter(o => o.role === 'godzilla');
+        if (gz.length === 1) this.prefixOwner.set(ev.fromPrefix, gz[0].id);
+      }
+      const owner = this.sources.get(this.prefixOwner.get(ev.fromPrefix));
+      if (owner && owner.id !== s.id) { ev.notes.push('from ' + owner.label); return; }
       for (const o of this.sources.values()) {
         if (o.id === s.id) continue;
         for (const mac of o.macs) if (mac.startsWith(ev.fromPrefix)) { ev.notes.push('from ' + o.label); return; }

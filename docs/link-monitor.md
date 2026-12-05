@@ -38,8 +38,8 @@ Nothing found does a merged, decoded, cross-device view, so this is small and pu
 
 | Board | Lines | Notes |
 |---|---|---|
-| Trident C5 | `c5_node: hello #N ch=C`, `cmd type= seq= from aa:bb:...`, `unknown CMD`, scan busy / dup drops, `timeset`, ESP-NOW version, `node_host_eth` link / IP / TIMESET broadcast, `wifi:mode : sta (MAC)` | HELLO is logged every second send, so every 10 s. |
-| Godzilla (diag build, ae0aa95 onward) | `[link] ... hello ok/FAIL | sends ok= fail= | ch= | heap_int= min= blk=`, `[link] send FAIL ESP_ERR_...`, `[alert] raise/hide`, boot banner, `heap:` line | Send-failure deltas between HELLOs are flagged. |
+| Trident C5 | `c5_node: hello #N ch=C`, `cmd type= seq= from aa:bb:...` (every v5 frame it hears, Godzilla's HELLOs and 60/61 batches included; a 60/61 sender is learned as the Godzilla), `unknown CMD`, scan busy / dup drops, `timeset`, ESP-NOW version, `node_host_eth` link / IP / TIMESET broadcast, `wifi:mode : sta (MAC)` | HELLO is logged every second send, so every 10 s. |
+| Godzilla | Always: boot banner, `heap:` line, `[link] send FAIL ESP_ERR_...`. With `-DGZ_LINK_DIAG=1`: `[link] ... hello ok/FAIL \| sends ok= fail= \| ch= \| heap_int= min= blk=` per HELLO and `[alert] raise/hide` | Send-failure deltas between HELLOs are flagged. Without the flag there is no per-HELLO line, so Godzilla's HELLO cadence is checked only through what the C5 logs. |
 | Hub (Cardputer) | boot banner, `[c5] RESP_STATUS`, `[c5] HS captured`, ESP-NOW version | Build with `-DPOSEIDON_DEBUG_C5` to add `[c5-tx] type= seq=` and per-peer `rc=`, which the TX→RX matching needs. |
 | Any | reset reason, Guru Meditation, abort, backtrace, brownout, watchdog, `ESP_ERR_*`, `NO_MEM`, ESP-IDF `E`/`W` lines | |
 

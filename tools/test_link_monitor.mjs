@@ -125,6 +125,17 @@ t('engine: offline gap, reboot and send-fail deltas', () => {
   assert.ok(rb.notes.some(x => /rebooted/.test(x)));
 });
 
+t('engine: C5 learns the Godzilla MAC prefix from a 60/61 batch', () => {
+  const g = new Engine();
+  g.addSource(1, {}); g.addSource(2, {});
+  g.ingest(1, 'POSEIDON GODZILLA node — P3', 0);
+  g.ingest(1, "  HELLO 'GODZILLA28' role=2 every 5000 ms", 1);
+  g.ingest(2, 'I (100) c5_node: cmd type=61 seq=3 from 7c:df:...', 2);
+  const h = g.ingest(2, 'I (200) c5_node: cmd type=1 seq=4 from 7c:df:...', 3);
+  assert.ok(h.notes.includes('from GODZILLA28'));
+  assert.equal(h.cat, 'hello'); assert.equal(h.dir, 'rx');
+});
+
 t('masking', () => {
   const m = new Masker();
   const a = m.mask('BSSID: 24:6F:28:AA:BB:CC ch 6 SSID: HomeNet-5G');
