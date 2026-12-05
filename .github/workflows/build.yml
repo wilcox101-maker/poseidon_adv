@@ -154,6 +154,39 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # Single-file image for people who don't want three BINs — the C5
+      # counterpart of the single-<env> images the PlatformIO matrix builds.
+      # Flashed at 0x0 it replaces the whole flash (wipes NVS; the node
+      # re-announces over ESP-NOW on boot, so nothing needs re-pairing).
+      - name: Build single-file C5 BIN
+        if: success()
+        run: |
+          set -euo pipefail
+          short="${GITHUB_SHA::7}"
+          b=c5_node/build
+          mkdir -p single-c5
+          pip install -q esptool
+          # C5 flash layout (c5_node/partitions.csv): bootloader 0x2000,
+          # partition table 0x8000, factory app 0x10000; 4 MB flash. The
+          # DIO/80m/4MB header matches what ESP-IDF builds into bootloader.bin.
+          esptool --chip esp32c5 merge-bin \
+            -o "single-c5/poseidon-trident-c5-$short-merged-0x0.bin" \
+            --flash-mode dio --flash-freq 80m --flash-size 4MB \
+            0x2000 "$b/bootloader/bootloader.bin" \
+            0x8000 "$b/partition_table/partition-table.bin" \
+            0x10000 "$b/poseidon_c5_node.bin"
+          ls -l single-c5
+          (cd single-c5 && sha256sum *.bin | tee SHA256SUMS.txt)
+
+      - name: Upload single-file C5 BIN
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: single-c5-node
+          path: single-c5/
+          if-no-files-found: warn
+          retention-days: 14
+
   native-tests:
     name: pio test (native-test)
     runs-on: ubuntu-latest
