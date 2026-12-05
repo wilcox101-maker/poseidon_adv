@@ -301,7 +301,7 @@ static esp_err_t cmd_post(httpd_req_t *req)
         return issue(req, (uint8_t)type, &r, sizeof(r));
     }
     case POSEI_TYPE_CMD_SCAN_ZB: {
-        uint8_t c = (uint8_t)(q ? q_u32(q, "ch", 0xFF) : 0xFF);
+        uint8_t c = (uint8_t)q_u32(q, "ch", 0xFF);   /* 0xFF = hop all channels */
         return issue(req, (uint8_t)type, &c, 1);
     }
     case POSEI_TYPE_CMD_SPECTRUM: {
