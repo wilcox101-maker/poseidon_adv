@@ -85,6 +85,11 @@ def tw(s, p):
     return len(s) * 6 * p - p
 
 
+def halo(inner):
+    """Soft glow behind crisp lettering: a blurred copy underneath, the sharp text on top."""
+    return '<g filter="url(#gh)" opacity=".7">%s</g>%s' % (inner, inner)
+
+
 def f(n):
     return ("%.2f" % n).rstrip("0").rstrip(".")
 
@@ -221,6 +226,7 @@ def render(data, bold=True, sonar=False):
       '<rect x="1" y="1" width="2" height="2" fill="%s"/></pattern>' % T["ticker_dot"])
     a('<filter id="gl" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2.2" '
       'result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>')
+    a('<filter id="gh" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter>')
     if sonar:
         a('<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07283b"/>'
           '<stop offset=".6" stop-color="#04141e"/><stop offset="1" stop-color="#02090e"/></linearGradient>'
@@ -251,11 +257,10 @@ def render(data, bold=True, sonar=False):
     a('<rect x="34" y="30" width="1492" height="50" rx="4" fill="%s" stroke="%s"/>' % (T["ticker_bg"], T["ticker_line"]))
     a('<rect x="35" y="31" width="1490" height="48" fill="url(#pd)"/>')
     ty = 45
-    tk = '<g filter="url(#gl)">'
-    tk += text(data.get("ticker_left", "RF LAB"), 54, ty, 3, T["ticker_text"])
+    tk = text(data.get("ticker_left", "RF LAB"), 54, ty, 3, T["ticker_text"])
     tk += text(data.get("ticker_centre", "FREE & OPEN SOURCE • MIT"), 780, ty, 3, T["ticker_text"], "middle")
     tk += text("V" + data["version"] if data.get("version") else "", 1506, ty, 3, T["ticker_text"], "end")
-    a(tk + "</g>")
+    a(halo(tk))
 
     if sonar:
         sonar_scope(a, data)
@@ -308,20 +313,20 @@ def render(data, bold=True, sonar=False):
         a('<rect x="%s" y="%s" width="%s" height="%d" fill="url(#pl)"/>' % (f(wx), wy, f(tw(word, 1) * pw + 6), 7 * ph + 6))
 
     a(text(data.get("strapline", "MULTI-NODE ESP32 RF TEST & DEVELOPMENT LAB"), 777, 262, 3, T["strap"], "middle"))
-    a('<g filter="url(#gl)">' + text(data.get("tagline", ""), 777, 298, 3, T["amber"], "middle") + "</g>")
+    a(halo(text(data.get("tagline", ""), 777, 298, 3, T["amber"], "middle")))
 
     # node chips
     chips = [b for b in data["bars"] if b.get("chip")]
-    cp = 2
-    widths = [tw(b["label"], cp) + 44 for b in chips]
+    cp = 3
+    widths = [tw(b["label"], cp) + 50 for b in chips]
     gap = 18
     cx = 777 - (sum(widths) + gap * (len(chips) - 1)) / 2
     for b, wdt in zip(chips, widths):
         col = T.get(b["color"], b["color"])
-        a('<rect x="%s" y="342" width="%s" height="32" rx="3" fill="%s" fill-opacity=".08" stroke="%s" stroke-opacity=".8"/>'
+        a('<rect x="%s" y="340" width="%s" height="38" rx="3" fill="%s" fill-opacity=".08" stroke="%s" stroke-opacity=".8"/>'
           % (f(cx), f(wdt), col, col))
-        a('<rect x="%s" y="354" width="8" height="8" fill="%s"/>' % (f(cx + 12), col))
-        a(text(b["label"], cx + 30, 351, cp, col))
+        a('<rect x="%s" y="355" width="8" height="8" fill="%s"/>' % (f(cx + 13), col))
+        a(text(b["label"], cx + 34, 349, cp, col))
         cx += wdt + gap
 
     # levels panel
@@ -339,7 +344,7 @@ def render(data, bold=True, sonar=False):
         tot_b += bench
         x = 1290 + step * k + (step - bw) / 2
         mid = x + bw / 2
-        a(text(b["id"], mid, 108, 2, col, "middle"))
+        a(text(b["id"], mid, 107, 3, col, "middle"))
         lit_b = round(nseg * bench / n) if n else 0
         lit_h = (round(nseg * (bench + host) / n) - lit_b) if n else 0
         lit, dim, off = [], [], []
@@ -353,22 +358,23 @@ def render(data, bold=True, sonar=False):
             a('<path d="%s" fill="%s" fill-opacity=".38"/>' % ("".join(dim), col))
         if lit:
             a('<path class="lit" d="%s" fill="%s" filter="url(#gl)"/>' % ("".join(lit), col))
-        a(text(str(pct(n, bench)) if n else "--", mid, 372, 2, T["strap"], "middle"))
-    a(text("BENCH %", 1408, 394, 1.5, T["dim_text"], "middle"))
+        a(text(str(pct(n, bench)) if n else "--", mid, 367, 3, T["strap"], "middle"))
+    a(text("BENCH %", 1408, 392, 2.5, T["dim_text"], "middle"))
 
     # footer
     a('<rect x="34" y="426" width="1492" height="46" rx="4" fill="%s" stroke="%s"/>' % (T["panel_in"], T["line"]))
     a('<rect x="52" y="444" width="10" height="10" fill="%s" filter="url(#gl)"/>' % T["green"])
     caps = [c["text"] for c in data.get("capabilities", []) if c.get("state") == "bench"]
     left = " • ".join(["%d NODE TYPES" % len(chips)] + caps)
-    while tw(left, 2) > 960 and caps:
+    lim = 760 if data.get("sample") else 1030
+    while tw(left, 3) > lim and caps:
         caps.pop()
         left = " • ".join(["%d NODE TYPES" % len(chips)] + caps)
-    a(text(left, 74, 442, 2, T["dim_text"]))
+    a(text(left, 74, 439, 3, T["dim_text"]))
     if data.get("sample"):
-        a(text("SAMPLE DATA", 1100, 442, 2, T["amber"], "end"))
+        a(text("SAMPLE DATA", 1110, 439, 3, T["amber"], "end"))
     allp = pct(tot_n, tot_b) if tot_n else 0
-    a(text("%d%%" % allp, 1186, 442, 2, T["strap"], "end"))
+    a(text("%d%%" % allp, 1186, 439, 3, T["strap"], "end"))
     ns, sw, sgp = 24, 9, 4
     lit_all = round(ns * allp / 100)
     for s in range(ns):
@@ -414,7 +420,7 @@ def sonar_scope(a, data):
         a('<rect x="%s" y="%s" width="8" height="8" fill="%s" filter="url(#gl)"/>' % (f(bx - 4), f(by - 4), col))
         a("</g>")
     a("</g>")
-    a(text("NODE CONTACTS", cx, 384, 1.5, T["dim_text"], "middle"))
+    a(text("NODE CONTACTS", cx, 382, 2.5, T["dim_text"], "middle"))
 
 
 def sea_panel(a, data):
