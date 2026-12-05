@@ -200,12 +200,14 @@ jobs:
 
       - name: Build c5_node bench firmware
         uses: espressif/esp-idf-ci-action@v1
-        env:
-          C5_BENCH: "1"
         with:
           esp_idf_version: release-v5.5
           target: esp32c5
           path: c5_node
+          # The action's docker run only forwards -e IDF_TARGET, so a step-level
+          # env: C5_BENCH never reaches the container. Set it in the build
+          # command itself, which the action runs inside the IDF image.
+          command: C5_BENCH=1 idf.py build
 
       - name: Verify bench features linked in
         if: success()
