@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poseidon Link Monitor</title>
+<meta name="description" content="Multi-device Web Serial monitor for the Poseidon ADV hub and its ESP-NOW nodes: one merged, decoded timeline.">
+<style>
+:root{
+  --bg:#071318;--panel:#0c1e25;--panel2:#10272f;--line:#1c3a44;--text:#d6e7ea;--dim:#7f9ca3;
+  --accent:#3fd0c9;--ok:#5ad17a;--warn:#f0b54a;--err:#ff6b6b;--info:#7fb6ff;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:#0f4a4a;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=text],input[type=search]{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+label{user-select:none}
+#app{display:grid;grid-template-rows:auto auto 1fr auto;height:100%}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:16px;margin:0 12px 0 0;letter-spacing:.04em}
+header h1 span{color:var(--accent)}
+.sp{flex:1}
+#warnbar{padding:8px 12px;background:#3a2a0a;color:#ffd58a;border-bottom:1px solid #6b4d12}
+#warnbar:empty{padding:0;border:0}
+#main{display:grid;grid-template-columns:300px 1fr;min-height:0}
+#side{border-right:1px solid var(--line);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+.card{border:1px solid var(--line);border-left:4px solid var(--c,#888);border-radius:8px;padding:8px;background:var(--panel2)}
+.card .top{display:flex;gap:6px;align-items:center}
+.card .name{flex:1;min-width:0;background:transparent;border:1px solid transparent;font-weight:600;padding:2px 4px;border-radius:4px}
+.card .name:hover,.card .name:focus{border-color:var(--line)}
+.card .meta{color:var(--dim);font-size:12px;margin:4px 0}
+.card .stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;font-family:var(--mono)}
+.card .stats b{font-weight:600}
+.card .row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.card .row button,.card .row select{padding:2px 8px;font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex:none}
+.dot.live{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.dot.file{background:var(--info)}
+.dot.dead{background:var(--err)}
+.hint{color:var(--dim);font-size:12px}
+#center{display:grid;grid-template-rows:auto 1fr;min-height:0}
+#tabs{display:flex;gap:4px;padding:6px 10px 0;border-bottom:1px solid var(--line)}
+#tabs button{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:none}
+#tabs button.on{background:var(--bg);border-color:var(--accent)}
+#filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line)}
+.chip{border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;cursor:pointer;background:var(--panel2)}
+.chip.off{opacity:.35}
+.view{display:none;min-height:0;overflow:auto}
+.view.on{display:block}
+#tlwrap{display:none;grid-template-rows:auto 1fr;min-height:0}
+#tlwrap.on{display:grid}
+#timeline{overflow:auto;font-family:var(--mono);font-size:12.5px}
+.ev{display:grid;grid-template-columns:92px 74px 150px 64px 1fr;gap:8px;padding:1px 10px;border-bottom:1px solid #0e252c;white-space:pre-wrap;word-break:break-word}
+.ev:hover{background:#0e252c}
+.ev .t{color:var(--dim)}
+.ev .d{color:var(--dim);text-align:right}
+.ev .src{font-weight:600;color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev .cat{font-size:11px;text-transform:uppercase;color:var(--dim)}
+.ev .sum{color:var(--accent);font-weight:600}
+.ev .note{display:block;color:var(--dim)}
+.ev.warn{background:rgba(240,181,74,.08)}
+.ev.warn .note{color:var(--warn)}
+.ev.err{background:rgba(255,107,107,.10)}
+.ev.err .note,.ev.err .cat{color:var(--err)}
+.ev.ok .note{color:var(--ok)}
+.ev.flash{outline:2px solid var(--accent)}
+#issues table,#proto table{border-collapse:collapse;width:100%;font-size:13px}
+#issues td,#issues th,#proto td,#proto th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+#issues tr{cursor:pointer}
+#issues tr:hover{background:var(--panel2)}
+.sev-err{color:var(--err);font-weight:600}
+.sev-warn{color:var(--warn);font-weight:600}
+#proto,#help,#issues{padding:10px 14px}
+#proto h3,#help h3{margin:16px 0 6px;color:var(--accent)}
+#help p,#help li{max-width:900px}
+code{font-family:var(--mono);background:var(--panel2);padding:0 4px;border-radius:4px}
+footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--line);background:var(--panel)}
+footer input[type=text]{flex:1;min-width:200px;font-family:var(--mono)}
+#status{color:var(--dim);font-size:12px}
+.badge{display:inline-block;min-width:18px;padding:0 6px;border-radius:999px;background:var(--err);color:#200;font-size:11px;font-weight:700;text-align:center}
+@media (max-width:900px){#main{grid-template-columns:1fr}#side{max-height:40vh}.ev{grid-template-columns:80px 100px 1fr}.ev .d,.ev .cat{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>POSEIDON <span>LINK MONITOR</span></h1>
+  <button class="primary" id="btnAdd" title="Pick a USB serial port to add">+ Add device</button>
+  <label>Baud <select id="baud">
+    <option>9600</option><option>57600</option><option selected>115200</option><option>230400</option><option>460800</option><option>921600</option>
+  </select></label>
+  <button id="btnReconnect" title="Re-open ports this browser was already allowed to use">Reconnect known</button>
+  <button id="btnFile" title="Load saved logs (one file per device) to analyse offline">Open log files</button>
+  <input type="file" id="file" multiple accept=".txt,.log,text/plain" hidden>
+  <span class="sp"></span>
+  <label title="Replace MACs, SSIDs, IPs and node names with stable aliases in exports"><input type="checkbox" id="mask" checked> Mask exports</label>
+  <button id="btnExportLog">Export .log</button>
+  <button id="btnExportJson">Export .json</button>
+  <button id="btnPause">Pause scroll</button>
+  <button id="btnClear">Clear</button>
+</header>
+<div id="warnbar"></div>
+<div id="main">
+  <aside id="side">
+    <div class="hint" id="emptyHint">Add each board (Cardputer hub, Godzilla, Trident C5) with <b>+ Add device</b>. Each one gets its own port; the timeline merges them. Boards label themselves from their boot banner; press <b>Reset</b> on a card to see it.</div>
+  </aside>
+  <section id="center">
+    <div id="tabs">
+      <button data-tab="tlwrap" class="on">Timeline</button>
+      <button data-tab="issues">Issues <span class="badge" id="issueCount">0</span></button>
+      <button data-tab="proto">Protocol v?</button>
+      <button data-tab="help">Help</button>
+    </div>
+    <div id="tlwrap" class="on">
+      <div id="filters">
+        <span class="hint">Devices:</span><span id="fDev"></span>
+        <span class="hint">Types:</span><span id="fCat"></span>
+        <label><input type="checkbox" id="fIssues"> Issues only</label>
+        <input type="search" id="fText" placeholder="Filter text or /regex/" size="22">
+      </div>
+      <div id="timeline"></div>
+    </div>
+    <div id="issues" class="view"></div>
+    <div id="proto" class="view"></div>
+    <div id="help" class="view">
+      <h3>What this does</h3>
+      <p>Opens several USB serial ports at once (Web Serial API, Chrome or Edge on desktop), labels each board from its boot banner, and merges every line into one timeline stamped with the PC's clock. Lines the firmware prints about the ESP-NOW link are decoded against the protocol table built from <code>c5_node/main/proto.h</code> and <code>src/c5_cmd.h</code>, and problems are flagged in <b>Issues</b>.</p>
+      <h3>What it understands today</h3>
+      <ul>
+        <li><b>Trident C5</b>: <code>c5_node: hello #N ch=C</code> (logged every second HELLO, so every 10 s), <code>cmd type=T seq=S from aa:bb:...</code>, <code>unknown CMD</code>, scan busy and duplicate drops, <code>node_host_eth</code> link, IP and TIMESET lines.</li>
+        <li><b>Godzilla</b> (diag build): <code>[link] ... hello ok|FAIL | sends ok= fail= | ch= | heap_int=</code>, <code>[link] send FAIL ESP_ERR_...</code>, <code>[alert] raise/hide</code>, boot banner and heap lines.</li>
+        <li><b>Hub</b>: boot banner, <code>[c5] RESP_STATUS</code>, <code>[c5] HS captured</code>, ESP-NOW version; with <code>-DPOSEIDON_DEBUG_C5</code> also <code>[c5-tx] type= seq=</code> and per-peer <code>rc=</code>, which lets the monitor match each command to the node that logged receiving it.</li>
+        <li>Any board: resets and their reason, Guru Meditation, abort, backtraces, brownout, <code>ESP_ERR_*</code>, <code>NO_MEM</code>, ESP-IDF <code>E</code>/<code>W</code> lines.</li>
+      </ul>
+      <h3>What it flags</h3>
+      <ul>
+        <li>A HELLO that comes late: Trident over 25 s between logged HELLOs, Godzilla over 12 s. The hub drops a node after 30 s.</li>
+        <li>HELLO or command traffic on a channel other than 1, a HELLO counter that went backwards (reboot), Godzilla sends that failed between two HELLOs.</li>
+        <li>A command the hub sent (<code>[c5-tx]</code>) that no connected node logged within 3 s; an unknown command type; a non-zero send <code>rc</code>.</li>
+        <li>Crashes, resets other than power-on, low internal heap (under 16 KB free or an 8 KB largest block).</li>
+      </ul>
+      <h3>Limits</h3>
+      <ul>
+        <li>The monitor only sees what the firmware prints. The hub prints nothing on receive today, so hub-side receipt of HELLOs and detections is invisible; a hub feed line is scoped in <code>docs/link-monitor.md</code>.</li>
+        <li>Time stamps are the PC's arrival time. USB buffering adds a few milliseconds, so cross-device latency is approximate.</li>
+        <li>Saved logs without time stamps load in file order and are not checked for HELLO gaps unless their lines carry ESP-IDF or <code>t=</code> times.</li>
+      </ul>
+      <h3>Privacy</h3>
+      <p>Everything stays in this browser tab; nothing is uploaded. Exports mask MAC addresses, SSIDs, IP addresses and node names (C5-XXXX) by default, with stable aliases (MAC-1, SSID-2) so correlations survive. Untick <b>Mask exports</b> to keep the originals.</p>
+      <h3>Tips</h3>
+      <ul>
+        <li>Opening a port on some boards resets them; on others use <b>Reset</b> (toggles RTS/DTR like esptool) to see the boot banner that labels the board.</li>
+        <li>Rename a board by clicking its name. The role menu overrides auto-detection.</li>
+        <li>Only one program can hold a port. Close the Arduino or PlatformIO monitor first.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+<footer>
+  <select id="sendPort"><option value="">Send to…</option></select>
+  <input type="text" id="sendText" placeholder="Text to send to the selected board (e.g. ? for the serial-test banner)">
+  <select id="sendEol"><option value="\n">LF</option><option value="\r\n">CRLF</option><option value="">none</option></select>
+  <button id="btnSend">Send</button>
+  <span id="status"></span>
+</footer>
+</div>
+
+<script>
+/* BEGIN GENERATED PROTOCOL (tools/gen_monitor_protocol.py) */
+const PROTO = {
+ "magic": 1347375941,
+ "version": 5,
+ "header_bytes": 10,
+ "payload_max": 1024,
+ "sources": [
+  "c5_node/main/proto.h",
+  "src/c5_cmd.h"
+ ],
+ "types": {
+  "1": {
+   "name": "HELLO",
+   "dir": "broadcast",
+   "kind": "hello"
+  },
+  "10": {
+   "name": "CMD_PING",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "11": {
+   "name": "CMD_SCAN_5G",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "12": {
+   "name": "CMD_SCAN_ZB",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "13": {
+   "name": "CMD_SCAN_2G",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "14": {
+   "name": "CMD_DEAUTH",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "15": {
+   "name": "CMD_STOP",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "16": {
+   "name": "CMD_PMKID",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "17": {
+   "name": "CMD_HS_CAPTURE",
+   "hub_name": "CMD_HS",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "18": {
+   "name": "CMD_CLIENTS_HUNT",
+   "note": "all-channel STA hunt",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "19": {
+   "name": "CMD_CLIENTS_AP",
+   "note": "per-AP STA list (channel-lock)",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "20": {
+   "name": "CMD_BEACON_SPAM",
+   "note": "5G beacon spam",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "21": {
+   "name": "CMD_PROBE_SNIFF",
+   "note": "probe-req logger",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "22": {
+   "name": "CMD_DEAUTH_DETECT",
+   "note": "passive deauth-frame detector",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "23": {
+   "name": "CMD_KARMA",
+   "note": "sniff probe → SoftAP that SSID",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "24": {
+   "name": "CMD_APCLONE",
+   "note": "manual SoftAP with given SSID",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "25": {
+   "name": "CMD_SPECTRUM",
+   "note": "per-channel peak RSSI sweep",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "26": {
+   "name": "CMD_CIW",
+   "note": "SSID-injection beacon spam",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "27": {
+   "name": "CMD_TIMESET",
+   "note": "S3→node: set wall-clock (epoch+tz)",
+   "dir": "hub→node",
+   "kind": "cmd"
+  },
+  "40": {
+   "name": "RESP_PONG",
+   "dir": "node→hub",
+   "kind": "resp"
+  },
+  "41": {
+   "name": "RESP_AP",
+   "dir": "node→hub",
+   "kind": "resp"
+  },
+  "42": {
+   "name": "RESP_ZB",
+   "dir": "node→hub",
+   "kind": "resp"
+  },
+  "43": {
+   "name": "RESP_STATUS",
+   "dir": "node→hub",
+   "kind": "resp"
+  },
+  "44": {
+   "name": "RESP_PMKID",
+   "dir": "node→hub",
+   "kind": "resp"
+  },
+  "45": {
+   "name": "RESP_HS",
+   "dir": "node→hub",
+   "kind": "resp"
+  },
+  "46": {
+   "name": "RESP_STA",
+   "note": "one STA-BSSID pair",
+   "dir": "node→hub",
+   "kind": "resp"
+  },
+  "47": {
+   "name": "RESP_PROBE",
+   "note": "one probe request",
+   "dir": "node→hub",
+   "kind": "resp"
+  },
+  "48": {
+   "name": "RESP_DEAUTH_HIT",
+   "note": "one observed deauth frame",
+   "dir": "node→hub",
+   "kind": "resp"
+  },
+  "49": {
+   "name": "RESP_SPECTRUM",
+   "note": "batched per-channel peak RSSI",
+   "dir": "node→hub",
+   "kind": "resp"
+  },
+  "60": {
+   "name": "RESP_WIFI_DET",
+   "note": "GODZILLA→S3: Wi-Fi detection batch",
+   "dir": "detect-node→hub",
+   "kind": "det"
+  },
+  "61": {
+   "name": "RESP_BLE_DET",
+   "note": "GODZILLA→S3: BLE detection batch",
+   "dir": "detect-node→hub",
+   "kind": "det"
+  }
+ },
+ "families": {
+  "0": {
+   "name": "UNKNOWN"
+  },
+  "1": {
+   "name": "WIFI_AP"
+  },
+  "2": {
+   "name": "WIFI_STA"
+  },
+  "3": {
+   "name": "BLE_GENERIC"
+  },
+  "4": {
+   "name": "FINDMY"
+  },
+  "5": {
+   "name": "AIRTAG"
+  },
+  "6": {
+   "name": "IBEACON"
+  },
+  "7": {
+   "name": "REMOTEID"
+  },
+  "8": {
+   "name": "FLOCK"
+  },
+  "9": {
+   "name": "RAVEN",
+   "note": "Raven / ShotSpotter (BLE)"
+  },
+  "10": {
+   "name": "TILE",
+   "note": "Tile tracker (BLE)"
+  },
+  "11": {
+   "name": "SMARTTAG",
+   "note": "Samsung SmartTag (BLE)"
+  },
+  "12": {
+   "name": "SKIMMER",
+   "note": "Bluetooth card skimmer (BLE/SPP)"
+  },
+  "13": {
+   "name": "CAMERA",
+   "note": "covert / IP camera (Wi-Fi OUI)"
+  },
+  "14": {
+   "name": "LE_EQUIP",
+   "note": "LE body-cam / equipment (low-conf.)"
+  },
+  "15": {
+   "name": "ALPR",
+   "note": "non-Flock ALPR (low-conf.)"
+  },
+  "16": {
+   "name": "SMARTGLASS",
+   "note": "recording smart glasses (BLE)"
+  }
+ },
+ "caps": {
+  "WIFI24": {
+   "bit": 1,
+   "note": "2.4 GHz Wi-Fi radio"
+  },
+  "WIFI5": {
+   "bit": 2,
+   "note": "5 GHz Wi-Fi radio (C5/Trident)"
+  },
+  "BLE": {
+   "bit": 4,
+   "note": "BLE radio"
+  },
+  "154": {
+   "bit": 8,
+   "note": "802.15.4 (Zigbee/Thread)"
+  },
+  "SUBGHZ": {
+   "bit": 16,
+   "note": "sub-GHz receiver module (CC1101)"
+  },
+  "NFC": {
+   "bit": 32,
+   "note": "NFC/RFID module (PN532)"
+  },
+  "TXARM": {
+   "bit": 64,
+   "note": "carries TX-arm gated offensive ops"
+  },
+  "ETH": {
+   "bit": 128,
+   "note": "wired Ethernet uplink (NODE-HOST, W5500)"
+  }
+ },
+ "roles": {
+  "1": "C5",
+  "2": "DETECT_NODE"
+ }
+};
+/* END GENERATED PROTOCOL */
+</script>
+
+<script>
+// BEGIN PARSER (pure: no DOM; exercised by tools/test_link_monitor.mjs)
+const ROLE_INFO = {
+  hub:      {label: 'Hub',      color: '#3fd0c9', helloEvery: 0,     helloGap: 0},
+  godzilla: {label: 'Godzilla', color: '#f0b54a', helloEvery: 5000,  helloGap: 12000},
+  trident:  {label: 'Trident',  color: '#b48cff', helloEvery: 10000, helloGap: 25000},
+  c1:       {label: 'C1',       color: '#7fb6ff', helloEvery: 0,     helloGap: 0},
+  sniffer:  {label: 'Sniffer',  color: '#ff8fb1', helloEvery: 0,     helloGap: 0},
+  other:    {label: 'Device',   color: '#9fb4b9', helloEvery: 0,     helloGap: 0},
+};
+const LINK_CHANNEL = 1;
+const CMD_TIMEOUT_MS = 3000;
+const HEAP_LOW_KB = 16, BLOCK_LOW_KB = 8;
+const CATS = ['hello', 'cmd', 'resp', 'det', 'link', 'alert', 'eth', 'boot', 'crash', 'log'];
+
+function stripAnsi(s) {
+  return s.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/[\r\x00]+/g, '');
+}
+
+function typeInfo(t) {
+  const r = PROTO.types[String(t)];
+  if (r) return {name: r.name, kind: r.kind, dir: r.dir, known: true};
+  return {name: 'TYPE_' + t, kind: 'other', dir: '?', known: false};
+}
+
+/* A saved terminal line may start with a PC time stamp: "12:34:56.789 -> ",
+ * "[12:34:56.789] " or "2026-12-05 12:34:56.789 ". Returns {ms, rest} or null. */
+function splitHostStamp(line) {
+  const m = line.match(/^\[?(?:(\d{4})-(\d\d)-(\d\d)[ T])?(\d\d):(\d\d):(\d\d)(?:[.,](\d{1,6}))?\]?\s*(?:->\s?)?(.*)$/);
+  if (!m) return null;
+  const frac = m[7] ? Number((m[7] + '000').slice(0, 3)) : 0;
+  const ms = ((+m[4] * 60 + +m[5]) * 60 + +m[6]) * 1000 + frac;
+  return {ms, rest: m[8]};
+}
+
+/* Who printed this line? Returns a partial {role, name, variant, version} or null. */
+function identify(line) {
+  let m;
+  if ((m = line.match(/\[POSEIDON\] (\S+) \(([^)]*)\) boot/))) return {role: 'hub', version: m[1]};
+  if ((m = line.match(/\[POSEIDON\] board=\d+ \(([^)]+)\)/))) return {role: 'hub', variant: m[1]};
+  if (/POSEIDON GODZILLA node/.test(line)) return {role: 'godzilla'};
+  if ((m = line.match(/HELLO '([^']+)' role=(\d+)/))) return {role: m[2] === '2' ? 'godzilla' : 'trident', name: m[1]};
+  if ((m = line.match(/POSEIDON C5 Node '([^']+)' online/))) return {role: 'trident', name: m[1]};
+  if (/\b(c5_node|node_host_eth): /.test(line)) return {role: 'trident'};
+  if (/^\[(link|alert)\] /.test(line)) return {role: 'godzilla'};
+  if (/^\[(c5|c5-tx|c5_status|c5_pmkid|mesh|mesh-cmd)\] /.test(line)) return {role: 'hub'};
+  if ((m = line.match(/^\s+board: (.+)$/))) return {variant: m[1].trim()};
+  return null;
+}
+
+/* Decode one line into an event shape (no cross-device state). */
+function classify(line) {
+  const ev = {cat: 'log', sev: 'info', sum: '', notes: [], tags: []};
+  let m, body = line, tag = null;
+
+  // ESP-IDF log prefix: "I (12345) tag: message"
+  if ((m = line.match(/^([IWEDV]) \((\d+)\) ([\w.-]+): ?(.*)$/))) {
+    ev.devMs = +m[2]; tag = m[3]; body = m[4];
+    if (m[1] === 'E') ev.sev = 'err';
+    else if (m[1] === 'W') ev.sev = 'warn';
+  }
+
+  // ---- boot / crash (any board) ----
+  if ((m = line.match(/rst:0x([0-9a-f]+) \((\w+)\)/i))) {
+    ev.cat = 'boot'; ev.sum = 'RESET ' + m[2];
+    if (!/POWERON/.test(m[2])) { ev.sev = 'warn'; ev.notes.push('reset that was not a power-on: ' + m[2]); ev.issue = true; }
+    return ev;
+  }
+  if (/^ESP-ROM:|^Build:|^ets [A-Z][a-z]{2} /.test(line)) { ev.cat = 'boot'; ev.sum = 'ROM boot'; return ev; }
+  if (/Guru Meditation|abort\(\) was called|CORRUPT HEAP|Stack canary|assert failed|Brownout detector was triggered|LoadProhibited|StoreProhibited|InstrFetchProhibited|IllegalInstruction|Unhandled debug exception|task_wdt: Task watchdog/i.test(line)) {
+    ev.cat = 'crash'; ev.sev = 'err'; ev.sum = 'CRASH'; ev.issue = true; return ev;
+  }
+  if (/^Backtrace:/.test(line)) { ev.cat = 'crash'; ev.sev = 'err'; ev.sum = 'BACKTRACE'; ev.notes.push('decode with xtensa/riscv addr2line against this build\'s firmware.elf'); return ev; }
+
+  // ---- Trident C5 (ESP-IDF, tag c5_node) ----
+  if (tag === 'c5_node') {
+    if ((m = body.match(/^hello #(\d+) ch=(\d+)/))) {
+      ev.cat = 'hello'; ev.dir = 'tx'; ev.type = 1; ev.hello = {n: +m[1], ch: +m[2]};
+      ev.sum = 'HELLO #' + m[1] + ' ch' + m[2];
+      if (+m[2] !== LINK_CHANNEL) { ev.sev = 'warn'; ev.notes.push('HELLO on ch' + m[2] + '; the link is locked to ch' + LINK_CHANNEL); ev.issue = true; }
+      return ev;
+    }
+    if ((m = body.match(/^cmd type=(\d+) seq=(\d+) from ([0-9a-f]{2}:[0-9a-f]{2})/i))) {
+      const ti = typeInfo(+m[1]);
+      ev.cat = ti.kind === 'hello' ? 'hello' : (ti.kind === 'other' ? 'cmd' : ti.kind);
+      ev.dir = 'rx'; ev.type = +m[1]; ev.seq = +m[2]; ev.fromPrefix = m[3].toLowerCase();
+      ev.sum = 'RX ' + ti.name + ' seq ' + m[2];
+      if (!ti.known) { ev.sev = 'err'; ev.notes.push('type ' + m[1] + ' is not in protocol v' + PROTO.version); ev.issue = true; }
+      return ev;
+    }
+    if ((m = body.match(/^unknown CMD type=(\d+) seq=(\d+)/))) {
+      const ti = typeInfo(+m[1]);
+      ev.cat = 'cmd'; ev.sev = 'err'; ev.type = +m[1]; ev.seq = +m[2]; ev.issue = true;
+      ev.sum = 'UNKNOWN CMD ' + ti.name;
+      ev.notes.push(ti.known ? ti.name + ' is in the protocol but this C5 build has no handler (old firmware?)' : 'type ' + m[1] + ' is not in protocol v' + PROTO.version);
+      return ev;
+    }
+    if ((m = body.match(/^(scan busy, drop|dup seq=\d+, drop)/))) {
+      ev.cat = 'cmd'; ev.sev = 'warn'; ev.sum = 'DROPPED'; ev.notes.push(m[1]); return ev;
+    }
+    if ((m = body.match(/^timeset epoch=(\d+)/))) {
+      ev.cat = 'cmd'; ev.sum = 'TIMESET applied'; ev.notes.push(new Date(+m[1] * 1000).toISOString()); return ev;
+    }
+    if ((m = body.match(/ESP-NOW version=(\d+)/))) {
+      ev.cat = 'link'; ev.sum = 'ESP-NOW v' + m[1];
+      if (+m[1] < 2) { ev.sev = 'err'; ev.issue = true; ev.notes.push('v5 frames need ESP-NOW v2'); }
+      return ev;
+    }
+    if (/POSEIDON C5 Node '/.test(body)) { ev.cat = 'boot'; ev.sum = 'C5 ONLINE'; return ev; }
+  }
+  if (tag === 'node_host_eth') {
+    ev.cat = 'eth';
+    if (/^link up/.test(body)) { ev.sum = 'ETH UP'; ev.sev = 'ok'; }
+    else if (/^link down/.test(body)) { ev.sum = 'ETH DOWN'; ev.sev = 'warn'; ev.issue = true; }
+    else if (/^got IP/.test(body)) { ev.sum = 'DHCP'; ev.sev = 'ok'; }
+    else if ((m = body.match(/^broadcast CMD_TIMESET/))) { ev.cat = 'cmd'; ev.dir = 'tx'; ev.type = 27; ev.sum = 'TX CMD_TIMESET bcast'; }
+    return ev;
+  }
+  if (tag === 'wifi' && (m = body.match(/mode : (?:sta|softAP|sta \+ softAP) \(([0-9a-f]{2}(?::[0-9a-f]{2}){5})\)/i))) {
+    ev.cat = 'boot'; ev.ownMac = m[1].toLowerCase(); ev.sum = 'WIFI MAC'; return ev;
+  }
+
+  // ---- Godzilla diag build ----
+  if ((m = line.match(/^\[link\] t=(\d+)s hello (ok|FAIL) \| sends ok=(\d+) fail=(\d+) \| ch=(\d+) \| heap_int=(\d+) min=(\d+) blk=(\d+)/))) {
+    ev.cat = 'hello'; ev.dir = 'tx'; ev.type = 1; ev.devMs = +m[1] * 1000;
+    ev.hello = {ok: m[2] === 'ok', sendsOk: +m[3], sendsFail: +m[4], ch: +m[5]};
+    ev.heap = {free: +m[6], min: +m[7], blk: +m[8]};
+    ev.sum = 'HELLO ' + m[2] + ' ch' + m[5];
+    if (m[2] !== 'ok') { ev.sev = 'err'; ev.issue = true; ev.notes.push('HELLO send failed'); }
+    if (+m[5] !== LINK_CHANNEL) { ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true; ev.notes.push('radio on ch' + m[5] + ' at HELLO time; the link is ch' + LINK_CHANNEL); }
+    heapNotes(ev);
+    return ev;
+  }
+  if ((m = line.match(/^\[link\] send FAIL (\S+) \((0x[0-9a-f]+)\) type=(\d+) scan_ch=(\d+) streak=(\d+) heap_int=(\d+)/i))) {
+    const ti = typeInfo(+m[3]);
+    ev.cat = 'link'; ev.sev = 'err'; ev.dir = 'tx'; ev.type = +m[3]; ev.issue = true;
+    ev.heap = {free: +m[6]};
+    ev.sum = 'SEND FAIL ' + ti.name;
+    ev.notes.push(m[1] + ' streak ' + m[5] + ', radio on ch' + m[4]);
+    if (/NO_MEM/.test(m[1])) { ev.tags.push('NO_MEM'); ev.notes.push('ESP-NOW ran out of internal RAM for the send buffer'); }
+    return ev;
+  }
+  if ((m = line.match(/^\[alert\] t=(\d+)s raise (\S+) (\S+) rssi=(-?\d+) heap_int=(\d+)/))) {
+    ev.cat = 'alert'; ev.devMs = +m[1] * 1000; ev.sum = 'ALERT ' + m[2] + ' (' + m[3] + ')';
+    ev.notes.push('rssi ' + m[4] + ' dBm'); ev.heap = {free: +m[5]}; heapNotes(ev); return ev;
+  }
+  if ((m = line.match(/^\[alert\] t=(\d+)s hide/))) { ev.cat = 'alert'; ev.devMs = +m[1] * 1000; ev.sum = 'ALERT hidden'; return ev; }
+  if (/^POSEIDON GODZILLA node/.test(line)) { ev.cat = 'boot'; ev.sum = 'GODZILLA BOOT'; return ev; }
+  if ((m = line.match(/^\s+heap: internal (\d+) KB free, (\d+) KB lowest, largest block (\d+) KB/))) {
+    ev.cat = 'boot'; ev.sum = 'HEAP'; ev.heap = {free: +m[1] * 1024, min: +m[2] * 1024, blk: +m[3] * 1024}; heapNotes(ev); return ev;
+  }
+  if ((m = line.match(/watch: CMD_TIMESET -> (.+)$/))) { ev.cat = 'cmd'; ev.dir = 'rx'; ev.type = 27; ev.sum = 'RX CMD_TIMESET'; ev.notes.push(m[1]); return ev; }
+  if (/^!! /.test(line)) { ev.sev = 'err'; ev.issue = true; ev.sum = 'ERROR'; return ev; }
+
+  // ---- Hub (Cardputer, Arduino) ----
+  if ((m = line.match(/^\[POSEIDON\] (\S+) \(([^)]*)\) boot/))) { ev.cat = 'boot'; ev.sum = 'HUB BOOT ' + m[1]; return ev; }
+  if ((m = line.match(/^\[POSEIDON\] boot heap free=(\d+) KB/))) { ev.cat = 'boot'; ev.sum = 'HEAP'; ev.heap = {free: +m[1] * 1024}; return ev; }
+  if ((m = line.match(/^\[c5-tx\] type=(\d+) seq=(\d+) peers=(\d+) started=(\d+) mode=(\d+) ch=(\d+)/))) {
+    const ti = typeInfo(+m[1]);
+    ev.cat = ti.kind === 'other' ? 'cmd' : ti.kind; ev.dir = 'tx'; ev.type = +m[1]; ev.seq = +m[2];
+    ev.sum = 'TX ' + ti.name + ' seq ' + m[2];
+    ev.notes.push(m[3] + ' peer(s), ch' + m[6]);
+    if (!ti.known) { ev.sev = 'err'; ev.issue = true; ev.notes.push('type ' + m[1] + ' is not in protocol v' + PROTO.version); }
+    if (+m[3] === 0) { ev.sev = 'warn'; ev.issue = true; ev.notes.push('no node in the peer table: is the node sending HELLOs on v' + PROTO.version + '?'); }
+    if (m[4] === '0') { ev.sev = 'err'; ev.issue = true; ev.notes.push('ESP-NOW not started on the hub'); }
+    if (+m[6] !== LINK_CHANNEL) { ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true; ev.notes.push('hub radio on ch' + m[6] + '; the link is ch' + LINK_CHANNEL); }
+    return ev;
+  }
+  if ((m = line.match(/^\[c5-tx\] (unicast peer(\d+)|broadcast) rc=(-?\d+) \((\w+)\)/))) {
+    ev.cat = 'link'; ev.dir = 'tx'; ev.sum = (m[2] !== undefined ? 'unicast peer' + m[2] : 'broadcast') + ' rc=' + m[3];
+    if (m[3] !== '0') { ev.sev = 'err'; ev.issue = true; ev.notes.push(m[4]); if (/NO_MEM/.test(m[4])) ev.tags.push('NO_MEM'); }
+    else ev.sev = 'ok';
+    return ev;
+  }
+  if ((m = line.match(/^\[c5\] RESP_STATUS frames=(\d+) ch=(\d+)/))) {
+    ev.cat = 'resp'; ev.dir = 'rx'; ev.type = 43; ev.sum = 'RX RESP_STATUS'; ev.notes.push(m[1] + ' frames, ch' + m[2]); return ev;
+  }
+  if (/^\[c5\] HS captured /.test(line)) { ev.cat = 'resp'; ev.dir = 'rx'; ev.type = 45; ev.sum = 'RX RESP_HS'; return ev; }
+  if ((m = line.match(/^\[c5\] ESP-NOW version=(\d+)/))) {
+    ev.cat = 'link'; ev.sum = 'ESP-NOW v' + m[1];
+    if (+m[1] < 2) { ev.sev = 'err'; ev.issue = true; ev.notes.push('v5 frames need ESP-NOW v2'); }
+    return ev;
+  }
+
+  // ---- generic error words, any board ----
+  if ((m = line.match(/\b(ESP_ERR_\w+|NO_MEM)\b/))) {
+    ev.sev = 'err'; ev.issue = true; ev.sum = m[1];
+    if (/NO_MEM/.test(m[1])) ev.tags.push('NO_MEM');
+    return ev;
+  }
+  if (ev.sev === 'err' || ev.sev === 'warn') ev.issue = ev.sev === 'err';
+  return ev;
+}
+
+function heapNotes(ev) {
+  const h = ev.heap; if (!h) return;
+  const kb = v => Math.round(v / 1024);
+  if (h.free !== undefined && kb(h.free) < HEAP_LOW_KB) { ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true; ev.notes.push('internal heap low: ' + kb(h.free) + ' KB free'); }
+  if (h.blk !== undefined && kb(h.blk) < BLOCK_LOW_KB) { ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true; ev.notes.push('largest internal block ' + kb(h.blk) + ' KB: ESP-NOW sends may fail with NO_MEM'); }
+}
+
+/* Cross-device state: sources, HELLO cadence, TX→RX matching, issues. */
+class Engine {
+  constructor() {
+    this.sources = new Map();   // id -> source
+    this.events = [];
+    this.issues = [];
+    this.pending = new Map();   // "type:seq" -> tx event
+    this.nextId = 1;
+    this.maxEvents = 100000;
+    this.t0 = null;
+  }
+  addSource(id, opts = {}) {
+    const s = {id, label: opts.label || ('Device ' + id), role: opts.role || 'other', roleFixed: !!opts.role,
+      labelFixed: !!opts.labelFixed, name: '', variant: '', version: '', offline: !!opts.offline, live: !opts.offline,
+      macs: new Set(), lines: 0, hellos: 0, errors: 0, warns: 0, noMem: 0, lastHello: null, helloFlagged: false,
+      lastHelloN: null, lastSendsFail: null, heap: null};
+    this.sources.set(id, s);
+    return s;
+  }
+  roleOf(s) { return ROLE_INFO[s.role] || ROLE_INFO.other; }
+  autoLabel(s) {
+    if (s.labelFixed) return;
+    const base = this.roleOf(s).label;
+    const extra = s.name || s.variant;
+    s.label = !extra ? base : (extra.toLowerCase().includes(base.toLowerCase()) ? extra : base + ' ' + extra);
+  }
+  ingest(id, raw, t) {
+    const s = this.sources.get(id);
+    const text = stripAnsi(raw);
+    if (!text.trim()) return null;
+    if (this.t0 === null) this.t0 = t;
+    s.lines++;
+    const who = identify(text);
+    if (who) {
+      if (who.role && !s.roleFixed && (s.role === 'other' || who.name || who.version)) s.role = who.role;
+      if (who.name) s.name = who.name;
+      if (who.version) s.version = who.version;
+      if (who.variant && (who.role || s.role === 'godzilla')) s.variant = who.variant;
+      this.autoLabel(s);
+    }
+    const c = classify(text);
+    const ev = Object.assign(c, {id: this.nextId++, src: id, t, text});
+    if (ev.ownMac) s.macs.add(ev.ownMac);
+    if (ev.heap) s.heap = Object.assign({}, s.heap || {}, ev.heap);
+    if (ev.tags.includes('NO_MEM')) s.noMem++;
+    if (ev.sev === 'err') s.errors++;
+    if (ev.sev === 'warn') s.warns++;
+
+    if (ev.cat === 'hello' && ev.dir === 'tx') this.onHello(s, ev);
+    if (ev.dir === 'tx' && ev.seq !== undefined && ev.type >= 10 && ev.type <= 29) this.pending.set(ev.type + ':' + ev.seq, ev);
+    if (ev.dir === 'rx' && ev.seq !== undefined) this.onRx(s, ev);
+
+    if (ev.issue) this.addIssue(ev, ev.sum + (ev.notes.length ? ': ' + ev.notes.join('; ') : ''), ev.sev === 'err' ? 'err' : 'warn');
+    this.events.push(ev);
+    if (this.events.length > this.maxEvents) this.events.splice(0, this.events.length - this.maxEvents);
+    return ev;
+  }
+  /* Clock for cadence checks: device time when the line carries it, else PC time. */
+  clock(s, ev) { return s.offline ? (ev.devMs !== undefined ? ev.devMs : null) : ev.t; }
+  onHello(s, ev) {
+    s.hellos++;
+    const now = this.clock(s, ev);
+    const gapMax = this.roleOf(s).helloGap;
+    if (now !== null && s.lastHello !== null && gapMax) {
+      const gap = now - s.lastHello;
+      if (gap > gapMax && !s.helloFlagged) {
+        ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true;
+        ev.notes.push('HELLO gap ' + (gap / 1000).toFixed(1) + ' s (expected about ' + this.roleOf(s).helloEvery / 1000 + ' s; the hub drops a node after 30 s)');
+      } else if (gap < 0) {
+        ev.notes.push('device clock went backwards: reboot?');
+      }
+    }
+    if (ev.hello && ev.hello.n !== undefined) {
+      if (s.lastHelloN !== null && ev.hello.n < s.lastHelloN) { ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true; ev.notes.push('HELLO counter reset ' + s.lastHelloN + ' → ' + ev.hello.n + ': the C5 rebooted'); }
+      s.lastHelloN = ev.hello.n;
+    }
+    if (ev.hello && ev.hello.sendsFail !== undefined) {
+      if (s.lastSendsFail !== null && ev.hello.sendsFail > s.lastSendsFail) {
+        ev.sev = 'err'; ev.issue = true; ev.notes.push((ev.hello.sendsFail - s.lastSendsFail) + ' ESP-NOW send(s) failed since the last HELLO');
+      }
+      s.lastSendsFail = ev.hello.sendsFail;
+    }
+    if (now !== null) s.lastHello = now;
+    s.helloFlagged = false;
+  }
+  onRx(s, ev) {
+    const key = ev.type + ':' + ev.seq;
+    const tx = this.pending.get(key);
+    if (tx && tx.src !== s.id) {
+      this.pending.delete(key);
+      const dt = ev.t - tx.t;
+      ev.link = tx.id; tx.link = ev.id;
+      const rxName = this.sources.get(s.id).label, txName = this.sources.get(tx.src).label;
+      ev.notes.push('from ' + txName + ', ' + dt + ' ms after TX');
+      tx.notes.push('received by ' + rxName + ' (+' + dt + ' ms)');
+      if (tx.sev === 'info') tx.sev = 'ok';
+      return;
+    }
+    if (ev.fromPrefix) {
+      for (const o of this.sources.values()) {
+        if (o.id === s.id) continue;
+        for (const mac of o.macs) if (mac.startsWith(ev.fromPrefix)) { ev.notes.push('from ' + o.label); return; }
+      }
+    }
+  }
+  addIssue(ev, text, sev) {
+    this.issues.push({ev: ev.id, src: ev.src, t: ev.t, sev, text});
+  }
+  /* Live-only time-outs. Returns the events (synthetic) it raised. */
+  tick(now) {
+    const raised = [];
+    const liveNodes = [...this.sources.values()].filter(s => s.live && (s.role === 'trident' || s.role === 'godzilla'));
+    for (const [key, tx] of this.pending) {
+      if (now - tx.t < CMD_TIMEOUT_MS) continue;
+      this.pending.delete(key);
+      const txs = this.sources.get(tx.src);
+      if (!txs || !txs.live || liveNodes.length === 0) continue;
+      const ti = typeInfo(tx.type);
+      raised.push(this.synthetic(tx.src, now, 'NO RX', 'warn',
+        'no connected node logged ' + ti.name + ' seq ' + tx.seq + ' within ' + CMD_TIMEOUT_MS / 1000 + ' s', tx.id));
+    }
+    for (const s of this.sources.values()) {
+      const gapMax = this.roleOf(s).helloGap;
+      if (!s.live || !gapMax || s.lastHello === null || s.helloFlagged) continue;
+      if (now - s.lastHello > gapMax) {
+        s.helloFlagged = true;
+        raised.push(this.synthetic(s.id, now, 'HELLO MISSING', 'warn',
+          'no HELLO logged for ' + ((now - s.lastHello) / 1000).toFixed(0) + ' s (expected every ' + this.roleOf(s).helloEvery / 1000 + ' s; the hub drops a node after 30 s)'));
+      }
+    }
+    return raised;
+  }
+  synthetic(src, t, sum, sev, note, link) {
+    const ev = {id: this.nextId++, src, t, text: '', cat: 'link', sev, sum, notes: [note], tags: [], issue: true, synthetic: true};
+    if (link) ev.link = link;
+    this.events.push(ev);
+    this.addIssue(ev, sum + ': ' + note, sev);
+    return ev;
+  }
+}
+
+/* Export masking: stable aliases so a MAC/SSID seen twice keeps one alias. */
+class Masker {
+  constructor() { this.map = new Map(); this.n = {}; }
+  alias(kind, val) {
+    const key = kind + ':' + String(val).toLowerCase();
+    if (!this.map.has(key)) { this.n[kind] = (this.n[kind] || 0) + 1; this.map.set(key, kind + '-' + this.n[kind]); }
+    return this.map.get(key);
+  }
+  mask(s) {
+    if (!s) return s;
+    s = s.replace(/\b[0-9a-f]{2}([:-])[0-9a-f]{2}(?:\1[0-9a-f]{2}){4}\b/gi, v => this.alias('MAC', v.replace(/-/g, ':')));
+    s = s.replace(/\b((?:bssid|sta|mac|src|dst)\s*[=:]\s*)([0-9a-f]{12})\b/gi, (_, p, v) => p + this.alias('MAC', v.match(/../g).join(':')));
+    s = s.replace(/\b(from )([0-9a-f]{2}:[0-9a-f]{2}):\.\.\./gi, (_, p, v) => p + this.alias('MACP', v) + ':…');
+    s = s.replace(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/g, v => (v === '0.0.0.0' ? v : this.alias('IP', v)));
+    s = s.replace(/\b(e?ssid\s*(?:[:=]\s*|\s+))('[^']*'|"[^"]*"|[^\s|,]+)/gi, (_, p, v) => p + this.alias('SSID', v.replace(/^['"]|['"]$/g, '')));
+    s = s.replace(/\b(apclone|cloning|SoftAP|connected to|AP) '([^']*)'/gi, (_, p, v) => p + " '" + this.alias('SSID', v) + "'");
+    s = s.replace(/\bC5-[0-9A-F]{4}\b/g, v => this.alias('NODE', v));
+    return s;
+  }
+}
+// END PARSER
+</script>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const engine = new Engine();
+const ports = new Map();       // source id -> {port, reader, open, buf, baud, info}
+let nextSrc = 1;
+let paused = false;
+const filt = {dev: new Set(), cat: new Set(), issuesOnly: false, text: '', re: null};
+const MAX_ROWS = 4000;
+let renderQueue = [];
+const fmtT = t => { const d = new Date(t); return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0'); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+
+document.querySelector('[data-tab=proto]').textContent = 'Protocol v' + PROTO.version;
+
+// ---------- capability check ----------
+if (!('serial' in navigator)) {
+  const w = $('#warnbar');
+  w.innerHTML = 'This browser has no Web Serial API. Use desktop Chrome or Edge (version 89 or newer) over HTTPS or from a local file. ' +
+    'You can still load saved logs with <b>Open log files</b>.';
+  $('#btnAdd').disabled = true; $('#btnReconnect').disabled = true;
+}
+
+// ---------- sources ----------
+function colorOf(s) { return (ROLE_INFO[s.role] || ROLE_INFO.other).color; }
+const VENDORS = {0x303a: 'Espressif USB', 0x1a86: 'WCH CH34x', 0x10c4: 'Silicon Labs CP210x', 0x0403: 'FTDI', 0x2e8a: 'Raspberry Pi RP2040'};
+
+function makeCard(s) {
+  $('#emptyHint').style.display = 'none';
+  const el = document.createElement('div');
+  el.className = 'card'; el.id = 'card' + s.id;
+  el.innerHTML = `
+    <div class="top"><span class="dot"></span><input class="name" title="Click to rename"><select class="role" title="Role (auto-detected from the boot banner)">
+      <option value="">auto</option>${Object.keys(ROLE_INFO).map(r => `<option value="${r}">${ROLE_INFO[r].label}</option>`).join('')}</select></div>
+    <div class="meta"></div>
+    <div class="stats"></div>
+    <div class="row"></div>`;
+  $('#side').appendChild(el);
+  const name = el.querySelector('.name');
+  name.addEventListener('change', () => { s.label = name.value || s.label; s.labelFixed = true; refreshAll(); });
+  const role = el.querySelector('.role');
+  role.addEventListener('change', () => {
+    if (role.value) { s.role = role.value; s.roleFixed = true; } else { s.roleFixed = false; }
+    engine.autoLabel(s); refreshAll();
+  });
+  const row = el.querySelector('.row');
+  const p = ports.get(s.id);
+  if (p) {
+    const bReset = document.createElement('button'); bReset.textContent = 'Reset'; bReset.title = 'Pulse RTS/DTR to reboot the board (shows its banner)';
+    bReset.onclick = () => resetBoard(s.id);
+    const bClose = document.createElement('button'); bClose.textContent = 'Disconnect';
+    bClose.onclick = () => closePort(s.id);
+    const bOpen = document.createElement('button'); bOpen.textContent = 'Reopen'; bOpen.className = 'reopen';
+    bOpen.onclick = () => openPort(s.id);
+    row.append(bReset, bClose, bOpen);
+  }
+  const bHide = document.createElement('button'); bHide.textContent = 'Remove';
+  bHide.title = 'Close the port and remove this device; its lines stay in the timeline';
+  bHide.onclick = async () => { if (ports.get(s.id)) await closePort(s.id); s.live = false; el.remove(); refreshFilters(); };
+  row.append(bHide);
+  updateCard(s);
+  refreshFilters();
+}
+
+function updateCard(s) {
+  const el = document.getElementById('card' + s.id);
+  if (!el) return;
+  el.style.setProperty('--c', colorOf(s));
+  const name = el.querySelector('.name');
+  if (document.activeElement !== name) name.value = s.label;
+  const role = el.querySelector('.role');
+  role.value = s.roleFixed ? s.role : '';
+  const p = ports.get(s.id);
+  const dot = el.querySelector('.dot');
+  dot.className = 'dot ' + (s.offline ? 'file' : (p && p.open ? 'live' : 'dead'));
+  const meta = [];
+  if (s.offline) meta.push('saved log');
+  if (p) {
+    meta.push(p.open ? 'connected ' + p.baud : 'disconnected');
+    if (p.info.usbVendorId !== undefined) meta.push((VENDORS[p.info.usbVendorId] || 'USB') + ' ' + hex4(p.info.usbVendorId) + ':' + hex4(p.info.usbProductId));
+  }
+  if (s.version) meta.push(s.version);
+  if (s.variant && !s.label.includes(s.variant)) meta.push(s.variant);
+  el.querySelector('.meta').textContent = meta.join(' · ');
+  const helloAge = (s.lastHello !== null && s.live) ? ((Date.now() - s.lastHello) / 1000).toFixed(0) + ' s ago' : '–';
+  const heap = s.heap && s.heap.free !== undefined ? Math.round(s.heap.free / 1024) + ' KB' + (s.heap.blk !== undefined ? ' / blk ' + Math.round(s.heap.blk / 1024) : '') : '–';
+  el.querySelector('.stats').innerHTML =
+    `<span>lines <b>${s.lines}</b></span><span>HELLOs <b>${s.hellos}</b></span>` +
+    `<span>last HELLO <b>${helloAge}</b></span><span>heap <b>${heap}</b></span>` +
+    `<span class="${s.errors ? 'sev-err' : ''}">errors <b>${s.errors}</b></span><span class="${s.noMem ? 'sev-err' : ''}">NO_MEM <b>${s.noMem}</b></span>`;
+  const reopen = el.querySelector('.reopen');
+  if (reopen) reopen.disabled = !!(p && p.open);
+}
+const hex4 = v => (v === undefined ? '????' : v.toString(16).padStart(4, '0'));
+
+// ---------- serial ----------
+async function addPort(port) {
+  for (const [id, p] of ports) if (p.port === port) { if (!p.open) await openPort(id); return; }
+  const id = nextSrc++;
+  const info = port.getInfo ? port.getInfo() : {};
+  const s = engine.addSource(id, {label: 'Device ' + id});
+  ports.set(id, {port, reader: null, open: false, buf: '', baud: +$('#baud').value, info, flushTimer: null});
+  makeCard(s);
+  refreshSendPorts();
+  await openPort(id);
+}
+
+async function openPort(id) {
+  const p = ports.get(id), s = engine.sources.get(id);
+  p.baud = +$('#baud').value;
+  try {
+    await p.port.open({baudRate: p.baud, bufferSize: 65536});
+  } catch (e) {
+    status('Could not open ' + s.label + ': ' + e.message + ' (is another monitor holding the port?)');
+    updateCard(s); return;
+  }
+  p.open = true; s.live = true;
+  updateCard(s);
+  status('Port ' + id + ' connected at ' + p.baud + '; the board labels itself from its boot banner.');
+  readLoop(id);
+}
+
+async function readLoop(id) {
+  const p = ports.get(id);
+  const dec = new TextDecoder();
+  while (p.open && p.port.readable) {
+    const reader = p.port.readable.getReader();
+    p.reader = reader;
+    try {
+      for (;;) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        p.buf += dec.decode(value, {stream: true});
+        let i;
+        while ((i = p.buf.indexOf('\n')) >= 0) {
+          const line = p.buf.slice(0, i);
+          p.buf = p.buf.slice(i + 1);
+          feed(id, line, Date.now());
+        }
+        clearTimeout(p.flushTimer);
+        if (p.buf.length > 8192) { feed(id, p.buf, Date.now()); p.buf = ''; }
+        else if (p.buf) p.flushTimer = setTimeout(() => { if (p.buf) { feed(id, p.buf, Date.now()); p.buf = ''; } }, 400);
+      }
+    } catch (e) {
+      // BufferOverrunError and friends: note it and keep reading.
+      const s = engine.sources.get(id);
+      const ev = engine.synthetic(id, Date.now(), 'SERIAL', 'warn', 'read error on ' + s.label + ': ' + e.message);
+      queue(ev);
+    } finally {
+      try { reader.releaseLock(); } catch (_) {}
+    }
+  }
+}
+
+async function closePort(id) {
+  const p = ports.get(id); if (!p) return;
+  p.open = false;
+  try { if (p.reader) await p.reader.cancel(); } catch (_) {}
+  try { await p.port.close(); } catch (_) {}
+  const s = engine.sources.get(id); s.live = false;
+  updateCard(s);
+}
+
+async function resetBoard(id) {
+  const p = ports.get(id);
+  if (!p || !p.open) return;
+  try {
+    // esptool "classic" reset: EN low via RTS, IO0 high (DTR off), then release.
+    await p.port.setSignals({dataTerminalReady: false, requestToSend: true});
+    await new Promise(r => setTimeout(r, 120));
+    await p.port.setSignals({dataTerminalReady: false, requestToSend: false});
+    status('Reset pulse sent to ' + engine.sources.get(id).label);
+  } catch (e) { status('Reset failed: ' + e.message); }
+}
+
+if ('serial' in navigator) {
+  navigator.serial.addEventListener('disconnect', e => {
+    for (const [id, p] of ports) if (p.port === e.target || p.port === e.port) {
+      p.open = false;
+      const s = engine.sources.get(id); s.live = false;
+      queue(engine.synthetic(id, Date.now(), 'UNPLUGGED', 'warn', s.label + ' USB port went away (unplugged or the board reset its USB)'));
+      updateCard(s);
+    }
+  });
+  navigator.serial.addEventListener('connect', e => {
+    for (const [id, p] of ports) if (p.port === e.target || p.port === e.port) { status(engine.sources.get(id).label + ' is back: reopening'); openPort(id); }
+  });
+}
+
+$('#btnAdd').onclick = async () => {
+  try { await addPort(await navigator.serial.requestPort()); }
+  catch (e) { if (e.name !== 'NotFoundError') status(e.message); }
+};
+$('#btnReconnect').onclick = async () => {
+  const known = await navigator.serial.getPorts();
+  if (!known.length) { status('No ports remembered yet: use + Add device.'); return; }
+  for (const port of known) await addPort(port);
+};
+
+// ---------- feed + render ----------
+function feed(id, line, t) {
+  const ev = engine.ingest(id, line, t);
+  if (ev) queue(ev);
+}
+function queue(ev) {
+  renderQueue.push(ev);
+  if (renderQueue.length === 1) requestAnimationFrame(flush);
+}
+function flush() {
+  const batch = renderQueue; renderQueue = [];
+  const tl = $('#timeline');
+  const atBottom = tl.scrollTop + tl.clientHeight >= tl.scrollHeight - 30;
+  const frag = document.createDocumentFragment();
+  for (const ev of batch) if (passes(ev)) frag.appendChild(row(ev));
+  tl.appendChild(frag);
+  while (tl.childElementCount > MAX_ROWS) tl.firstElementChild.remove();
+  if (!paused && atBottom) tl.scrollTop = tl.scrollHeight;
+  // a linked TX row may have gained a note: refresh it in place
+  for (const ev of batch) if (ev.link) {
+    const old = document.getElementById('ev' + ev.link);
+    const tx = engine.events.find(e => e.id === ev.link);
+    if (old && tx) old.replaceWith(row(tx));
+  }
+  const sig = [...engine.sources.values()].map(s => s.label + '/' + s.role).join('|');
+  if (sig !== labelSig) { labelSig = sig; refreshFilters(); refreshSendPorts(); rerender(); }
+  for (const s of engine.sources.values()) updateCard(s);
+  refreshIssues();
+}
+let labelSig = '';
+function row(ev) {
+  const s = engine.sources.get(ev.src);
+  const d = document.createElement('div');
+  d.className = 'ev ' + (ev.sev || '');
+  d.id = 'ev' + ev.id;
+  d.style.setProperty('--c', colorOf(s));
+  const delta = engine.t0 !== null ? '+' + ((ev.t - engine.t0) / 1000).toFixed(3) : '';
+  const notes = ev.notes.length ? `<span class="note">↳ ${esc(ev.notes.join(' · '))}</span>` : '';
+  d.innerHTML = `<span class="t">${fmtT(ev.t)}</span><span class="d">${delta}</span><span class="src" title="${esc(s.label)}">${esc(s.label)}</span>` +
+    `<span class="cat">${esc(ev.cat)}</span><span>${ev.sum ? `<span class="sum">${esc(ev.sum)}</span> ` : ''}${esc(ev.text)}${notes}</span>`;
+  if (ev.link) d.title = 'Linked to event #' + ev.link + ' (double-click to jump)';
+  d.ondblclick = () => { if (ev.link) jump(ev.link); };
+  return d;
+}
+function passes(ev) {
+  if (filt.dev.has(ev.src)) return false;
+  if (filt.cat.has(ev.cat)) return false;
+  if (filt.issuesOnly && !(ev.issue || ev.sev === 'err' || ev.sev === 'warn')) return false;
+  if (filt.re) { if (!filt.re.test(ev.text + ' ' + ev.sum + ' ' + ev.notes.join(' '))) return false; }
+  else if (filt.text && !(ev.text + ' ' + ev.sum + ' ' + ev.notes.join(' ')).toLowerCase().includes(filt.text)) return false;
+  return true;
+}
+function rerender() {
+  const tl = $('#timeline');
+  tl.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  const list = engine.events.filter(passes);
+  for (const ev of list.slice(-MAX_ROWS)) frag.appendChild(row(ev));
+  tl.appendChild(frag);
+  tl.scrollTop = tl.scrollHeight;
+}
+function jump(id) {
+  showTab('tlwrap');
+  let el = document.getElementById('ev' + id);
+  if (!el) { filt.dev.clear(); filt.cat.clear(); filt.issuesOnly = false; filt.text = ''; filt.re = null; $('#fText').value = ''; $('#fIssues').checked = false; refreshFilters(); rerender(); el = document.getElementById('ev' + id); }
+  if (!el) { status('That line has scrolled out of the view buffer.'); return; }
+  el.scrollIntoView({block: 'center'});
+  el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1500);
+}
+
+// ---------- filters ----------
+function refreshFilters() {
+  const fd = $('#fDev'); fd.innerHTML = '';
+  for (const s of engine.sources.values()) {
+    const c = document.createElement('span');
+    c.className = 'chip' + (filt.dev.has(s.id) ? ' off' : '');
+    c.style.borderColor = colorOf(s); c.textContent = s.label;
+    c.onclick = () => { filt.dev.has(s.id) ? filt.dev.delete(s.id) : filt.dev.add(s.id); refreshFilters(); rerender(); };
+    fd.appendChild(c);
+  }
+  const fc = $('#fCat'); fc.innerHTML = '';
+  for (const k of CATS) {
+    const c = document.createElement('span');
+    c.className = 'chip' + (filt.cat.has(k) ? ' off' : ''); c.textContent = k;
+    c.onclick = () => { filt.cat.has(k) ? filt.cat.delete(k) : filt.cat.add(k); refreshFilters(); rerender(); };
+    fc.appendChild(c);
+  }
+}
+function refreshAll() { refreshFilters(); for (const s of engine.sources.values()) updateCard(s); refreshSendPorts(); rerender(); refreshIssues(true); }
+$('#fIssues').onchange = e => { filt.issuesOnly = e.target.checked; rerender(); };
+let ftTimer;
+$('#fText').oninput = e => {
+  clearTimeout(ftTimer);
+  ftTimer = setTimeout(() => {
+    const v = e.target.value.trim();
+    filt.re = null; filt.text = '';
+    const m = v.match(/^\/(.+)\/([a-z]*)$/);
+    if (m) { try { filt.re = new RegExp(m[1], m[2].includes('i') ? 'i' : ''); } catch (_) { filt.text = v.toLowerCase(); } }
+    else filt.text = v.toLowerCase();
+    rerender();
+  }, 200);
+};
+
+// ---------- issues ----------
+let issuesShown = -1;
+function refreshIssues(force) {
+  const n = engine.issues.length;
+  $('#issueCount').textContent = n;
+  if (!force && n === issuesShown) return;
+  issuesShown = n;
+  const box = $('#issues');
+  if (!n) { box.innerHTML = '<p class="hint">No issues yet.</p>'; return; }
+  const rows = engine.issues.slice(-2000).reverse().map(i => {
+    const s = engine.sources.get(i.src);
+    return `<tr data-ev="${i.ev}"><td>${fmtT(i.t)}</td><td style="color:${colorOf(s)}">${esc(s.label)}</td><td class="sev-${i.sev}">${i.sev === 'err' ? 'ERROR' : 'WARN'}</td><td>${esc(i.text)}</td></tr>`;
+  }).join('');
+  box.innerHTML = `<p class="hint">Newest first. Click an issue to see it in the timeline.</p><table><thead><tr><th>Time</th><th>Device</th><th>Level</th><th>What</th></tr></thead><tbody>${rows}</tbody></table>`;
+  box.querySelectorAll('tr[data-ev]').forEach(tr => tr.onclick = () => jump(+tr.dataset.ev));
+}
+
+// ---------- protocol tab ----------
+(function renderProto() {
+  const t = Object.entries(PROTO.types).map(([v, r]) =>
+    `<tr><td>${v}</td><td><code>${esc(r.name)}</code>${r.hub_name ? ` <span class="hint">(hub: ${esc(r.hub_name)})</span>` : ''}</td><td>${esc(r.kind)}</td><td>${esc(r.dir)}</td><td>${esc(r.note || '')}</td></tr>`).join('');
+  const f = Object.entries(PROTO.families).map(([v, r]) => `<tr><td>${v}</td><td><code>${esc(r.name)}</code></td><td>${esc(r.note || '')}</td></tr>`).join('');
+  const c = Object.entries(PROTO.caps).map(([k, r]) => `<tr><td>0x${r.bit.toString(16).padStart(2, '0')}</td><td><code>${esc(k)}</code></td><td>${esc(r.note)}</td></tr>`).join('');
+  const roles = Object.entries(PROTO.roles).map(([v, n]) => `<code>${v}</code> = ${esc(n)}`).join(', ');
+  $('#proto').innerHTML =
+    `<p>ESP-NOW wire protocol <b>v${PROTO.version}</b>, magic <code>0x${PROTO.magic.toString(16).toUpperCase()}</code> ("POSE"), ${PROTO.header_bytes}-byte header, payload up to ${PROTO.payload_max} bytes, channel ${LINK_CHANNEL}. ` +
+    `Generated from <code>${PROTO.sources.join('</code> and <code>')}</code> by <code>tools/gen_monitor_protocol.py</code>; CI fails if this table or the two headers drift apart. HELLO roles: ${roles}.</p>` +
+    `<h3>Message types</h3><table><thead><tr><th>Type</th><th>Name</th><th>Kind</th><th>Direction</th><th>Note</th></tr></thead><tbody>${t}</tbody></table>` +
+    `<h3>Detection families (types 60/61)</h3><table><thead><tr><th>Value</th><th>Name</th><th>Note</th></tr></thead><tbody>${f}</tbody></table>` +
+    `<h3>HELLO capability bits</h3><table><thead><tr><th>Bit</th><th>Name</th><th>Note</th></tr></thead><tbody>${c}</tbody></table>`;
+})();
+
+// ---------- tabs ----------
+function showTab(id) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+  for (const v of ['tlwrap', 'issues', 'proto', 'help']) document.getElementById(v).classList.toggle('on', v === id);
+  if (id === 'issues') refreshIssues(true);
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+// ---------- saved logs ----------
+$('#btnFile').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  for (const f of e.target.files) {
+    const text = await f.text();
+    const id = nextSrc++;
+    const s = engine.addSource(id, {label: f.name.replace(/\.[^.]+$/, ''), offline: true});
+    s.labelFixed = false;
+    const base = f.lastModified ? new Date(f.lastModified) : new Date();
+    const day = new Date(base.getFullYear(), base.getMonth(), base.getDate()).getTime();
+    let seq = 0;
+    for (const raw of text.split(/\n/)) {
+      const st = splitHostStamp(stripAnsi(raw));
+      const t = st ? day + st.ms : base.getTime() + (seq++);
+      engine.ingest(id, st ? st.rest : raw, t);
+    }
+    if (!s.labelFixed && s.role === 'other') s.label = f.name.replace(/\.[^.]+$/, '');
+    makeCard(s);
+  }
+  engine.events.sort((a, b) => a.t - b.t || a.id - b.id);
+  e.target.value = '';
+  refreshAll();
+  status('Loaded ' + e.target.files.length + ' file(s).');
+};
+
+// ---------- export ----------
+function download(name, mime, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: mime}));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function stamp() { return new Date().toISOString().replace(/[:]/g, '').replace(/\..+/, ''); }
+function exportEvents() { return engine.events.filter(passes); }
+$('#btnExportLog').onclick = () => {
+  const mk = $('#mask').checked ? new Masker() : null;
+  const m = v => (mk ? mk.mask(v) : v);
+  const w = Math.max(8, ...[...engine.sources.values()].map(s => s.label.length));
+  const lines = [`# Poseidon link monitor export ${new Date().toISOString()} · protocol v${PROTO.version} · ${mk ? 'identifiers masked' : 'UNMASKED'}`];
+  for (const s of engine.sources.values()) lines.push(`# device ${m(s.label)} role=${s.role}${s.version ? ' fw=' + s.version : ''}${s.offline ? ' (saved log)' : ''}`);
+  for (const ev of exportEvents()) {
+    const s = engine.sources.get(ev.src);
+    const delta = ((ev.t - engine.t0) / 1000).toFixed(3).padStart(10);
+    let l = `${new Date(ev.t).toISOString()} +${delta}s [${m(s.label).padEnd(w)}] ${(ev.sev || 'info').toUpperCase().padEnd(4)} ${m(ev.text || ev.sum)}`;
+    if (ev.sum && ev.text) l += `  {${m(ev.sum)}}`;
+    if (ev.notes.length) l += `  ;; ${m(ev.notes.join('; '))}`;
+    lines.push(l);
+  }
+  download(`poseidon-link-${stamp()}.log`, 'text/plain', lines.join('\n') + '\n');
+};
+$('#btnExportJson').onclick = () => {
+  const mk = $('#mask').checked ? new Masker() : null;
+  const m = v => (mk && typeof v === 'string' ? mk.mask(v) : v);
+  const out = {
+    tool: 'poseidon-link-monitor', exported: new Date().toISOString(), protocol_version: PROTO.version, masked: !!mk,
+    devices: [...engine.sources.values()].map(s => ({id: s.id, label: m(s.label), role: s.role, fw: s.version, variant: s.variant, saved_log: s.offline,
+      lines: s.lines, hellos: s.hellos, errors: s.errors, no_mem: s.noMem})),
+    events: exportEvents().map(ev => ({id: ev.id, t: new Date(ev.t).toISOString(), dev: ev.src, cat: ev.cat, sev: ev.sev, type: ev.type,
+      type_name: ev.type !== undefined ? typeInfo(ev.type).name : undefined, seq: ev.seq, dir: ev.dir, link: ev.link, summary: m(ev.sum),
+      text: m(ev.text), notes: ev.notes.map(m)})),
+    issues: engine.issues.map(i => ({t: new Date(i.t).toISOString(), dev: i.src, sev: i.sev, event: i.ev, text: m(i.text)})),
+  };
+  download(`poseidon-link-${stamp()}.json`, 'application/json', JSON.stringify(out, null, 1));
+};
+
+// ---------- misc controls ----------
+$('#btnPause').onclick = () => { paused = !paused; $('#btnPause').textContent = paused ? 'Resume scroll' : 'Pause scroll'; if (!paused) { const tl = $('#timeline'); tl.scrollTop = tl.scrollHeight; } };
+$('#btnClear').onclick = () => {
+  engine.events = []; engine.issues = []; engine.pending.clear(); engine.t0 = null;
+  for (const s of engine.sources.values()) Object.assign(s, {lines: 0, hellos: 0, errors: 0, warns: 0, noMem: 0, lastHello: null, helloFlagged: false, lastHelloN: null, lastSendsFail: null});
+  rerender(); refreshIssues(true); for (const s of engine.sources.values()) updateCard(s);
+};
+function refreshSendPorts() {
+  const sel = $('#sendPort'); const cur = sel.value;
+  sel.innerHTML = '<option value="">Send to…</option>' + [...ports.keys()].map(id => `<option value="${id}">${esc(engine.sources.get(id).label)}</option>`).join('');
+  sel.value = cur;
+}
+async function send() {
+  const id = +$('#sendPort').value; const p = ports.get(id);
+  if (!p || !p.open || !p.port.writable) { status('Pick a connected board to send to.'); return; }
+  const eol = $('#sendEol').value.replace('\\r', '\r').replace('\\n', '\n');
+  const w = p.port.writable.getWriter();
+  try { await w.write(new TextEncoder().encode($('#sendText').value + eol)); status('Sent to ' + engine.sources.get(id).label); }
+  catch (e) { status('Send failed: ' + e.message); }
+  finally { w.releaseLock(); }
+}
+$('#btnSend').onclick = send;
+$('#sendText').onkeydown = e => { if (e.key === 'Enter') send(); };
+function status(t) { $('#status').textContent = t; }
+
+refreshFilters();
+setInterval(() => {
+  for (const ev of engine.tick(Date.now())) queue(ev);
+  for (const s of engine.sources.values()) updateCard(s);
+}, 1000);
+window.__monitor = {engine, feed, addSourceForTest: (label) => { const id = nextSrc++; const s = engine.addSource(id, {label}); makeCard(s); return id; }};
+})();
+</script>
+</body>
+</html>
