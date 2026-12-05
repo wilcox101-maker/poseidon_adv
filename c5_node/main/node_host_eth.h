@@ -23,6 +23,9 @@
 extern "C" {
 #endif
 
+/* Opaque forward-decl so this header needs no esp_netif.h. */
+typedef struct esp_netif_obj esp_netif_t;
+
 /* Set to 1 (here or via -DNODE_HOST_ETH_AUTOSTART=1) to bring Ethernet up at
  * boot on a NODE-HOST build. Left 0 so the stock C5 image is unchanged. */
 #ifndef NODE_HOST_ETH_AUTOSTART
@@ -40,6 +43,11 @@ int node_host_eth_start(void);
  * POSEI_CAP_ETH. Returns false when Ethernet was never started (autostart off)
  * or the cable is down. */
 bool node_host_eth_link_up(void);
+
+/* The Ethernet esp_netif, or NULL if bring-up never ran. The web UI uses it to
+ * read the wired IP and to confirm a request arrived on the wired interface
+ * (not the transient offensive SoftAP). */
+esp_netif_t *node_host_eth_netif(void);
 
 #ifdef __cplusplus
 }

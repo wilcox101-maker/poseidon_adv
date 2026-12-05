@@ -31,7 +31,13 @@ static const char *TAG = "node_host_eth";
 /* Link state, published for the HELLO builder (POSEI_CAP_ETH). */
 static volatile bool s_link_up = false;
 
+/* The Ethernet netif, kept so the web UI can read the wired IP and match it
+ * against a request's local address (eth-only guard). */
+static esp_netif_t *s_eth_netif = NULL;
+
 bool node_host_eth_link_up(void) { return s_link_up; }
+
+esp_netif_t *node_host_eth_netif(void) { return s_eth_netif; }
 
 /* ---- Pin map (PROPOSED — confirm against the C5 board, then wire) ----------
  * W5500 USR-ES1: SCK, MO(SI), MI(SO), CS, INT (+ RST open). Dedicated SPI bus
@@ -152,6 +158,7 @@ int node_host_eth_start(void)
     esp_netif_config_t netif_cfg = ESP_NETIF_DEFAULT_ETH();
     esp_netif_t *eth_netif = esp_netif_new(&netif_cfg);
     esp_netif_attach(eth_netif, esp_eth_new_netif_glue(eth_handle));
+    s_eth_netif = eth_netif;   /* publish for the web UI's eth-only guard */
 
     esp_event_handler_register(ETH_EVENT, ESP_EVENT_ANY_ID, eth_event_handler, NULL);
     esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, got_ip_handler, NULL);

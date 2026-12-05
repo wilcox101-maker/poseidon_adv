@@ -187,6 +187,64 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  c5-node-bench:
+    name: idf.py build (c5_node bench — Ethernet + web UI)
+    runs-on: ubuntu-latest
+    # The NODE-HOST bench variant: same sources as c5-node, but C5_BENCH=1 turns
+    # on the wired-Ethernet autostart and the onboard web UI (see
+    # c5_node/CMakeLists.txt). Builds the merged flash image Dale flashes on the
+    # bench. The stock c5-node job above still proves the default build is
+    # unchanged; this proves the bench build links and produces a BIN.
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build c5_node bench firmware
+        uses: espressif/esp-idf-ci-action@v1
+        env:
+          C5_BENCH: "1"
+        with:
+          esp_idf_version: release-v5.5
+          target: esp32c5
+          path: c5_node
+
+      - name: Verify bench features linked in
+        if: success()
+        run: |
+          # "web UI up on" is a plain string in web_ui.c; its presence proves
+          # C5_BENCH actually applied and the web UI compiled into the image. If
+          # the env var had not reached the build, this would be a stock image.
+          if ! grep -qa "web UI up on" c5_node/build/poseidon_c5_node.bin; then
+            echo "::error::bench image does not contain the web UI — C5_BENCH was not applied"
+            exit 1
+          fi
+          echo "Bench image contains the web UI."
+
+      - name: Build single-file C5 bench BIN
+        if: success()
+        run: |
+          set -euo pipefail
+          short="${GITHUB_SHA::7}"
+          b=c5_node/build
+          mkdir -p single-c5-bench
+          pip install -q esptool
+          esptool --chip esp32c5 merge-bin \
+            -o "single-c5-bench/poseidon-trident-c5-nodehost-webui-$short-merged-0x0.bin" \
+            --flash-mode dio --flash-freq 80m --flash-size 4MB \
+            0x2000 "$b/bootloader/bootloader.bin" \
+            0x8000 "$b/partition_table/partition-table.bin" \
+            0x10000 "$b/poseidon_c5_node.bin"
+          ls -l single-c5-bench
+          (cd single-c5-bench && sha256sum *.bin | tee SHA256SUMS.txt)
+
+      - name: Upload single-file C5 bench BIN
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: single-c5-node-bench
+          path: single-c5-bench/
+          if-no-files-found: warn
+          retention-days: 14
+
   native-tests:
     name: pio test (native-test)
     runs-on: ubuntu-latest
