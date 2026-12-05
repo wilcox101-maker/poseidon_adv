@@ -91,8 +91,13 @@ void node_host_eth_status_str(char *out, size_t cap)
  * open (the module has an onboard pull-up). */
 #define NH_ETH_SPI_HOST     SPI2_HOST
 #define NH_ETH_PIN_SCLK     6
-#define NH_ETH_PIN_MOSI     5
-#define NH_ETH_PIN_MISO     4
+/* DIAG (claude/c5-eth-altpins): MOSI/MISO moved OFF GPIO5/4 — those double as
+ * the C5's JTAG MTDO/MTCK, the one firmware variable left after wiring, power
+ * and clock were all cleared. GPIO23 (J3 pin 5) and GPIO24 (J3 pin 4) are clean
+ * free IO with no secondary function. If Ethernet comes up on these, GPIO4/5's
+ * JTAG overlap was the fault; if it still fails, it's the module. Not for #204. */
+#define NH_ETH_PIN_MOSI     23
+#define NH_ETH_PIN_MISO     24
 #define NH_ETH_PIN_CS       10
 #define NH_ETH_PIN_INT      9
 #define NH_ETH_PIN_RST      (-1)     /* leave open; module pull-up */
