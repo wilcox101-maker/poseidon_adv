@@ -96,8 +96,11 @@ void gz_link_init(void)
 
 /* ---- link diagnostics (bench: the hub dropped the node, 2026-12-05) -------
  * Serial only, read-only. A failed esp_now_send is printed once per error
- * streak (and every 50th repeat), and every HELLO prints one line with the
- * send tally, the scan channel and internal RAM, so a drop shows up in the log. */
+ * streak (and every 50th repeat), always. With -DGZ_LINK_DIAG=1 every HELLO
+ * also prints one line with the send tally, the scan channel and internal RAM. */
+#ifndef GZ_LINK_DIAG
+#define GZ_LINK_DIAG 0
+#endif
 static uint32_t s_diag_ok = 0, s_diag_fail = 0, s_diag_streak = 0;
 
 static void gz_link_diag_note(bool ok)
@@ -159,6 +162,7 @@ void gz_link_send_hello(void)
     gz_build_hello((posei_hello_t *)msg.payload, ESP.getFreeHeap() / 1024);
     msg.payload_len = sizeof(posei_hello_t);
     bool ok = gz_link_send(&msg);
+#if GZ_LINK_DIAG
     uint8_t ch = 0; wifi_second_chan_t sec;
     esp_wifi_get_channel(&ch, &sec);
     Serial.printf("[link] t=%lus hello %s | sends ok=%lu fail=%lu | ch=%u | heap_int=%u min=%u blk=%u\n",
@@ -167,6 +171,9 @@ void gz_link_send_hello(void)
                   (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
                   (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
                   (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
+#else
+    (void)ok;
+#endif
 }
 
 bool gz_link_take_timeset(uint32_t *epoch, int16_t *tz_offset_min)
