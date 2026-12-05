@@ -26,6 +26,18 @@ if(NOT _gz_rc EQUAL 0)
 endif()
 target_add_binary_data(${COMPONENT_LIB} "${WEB_GZ}" BINARY)
 
+# NODE-HOST bench toggle. Scoped to the main component (all readers —
+# main.c, node_host_eth.h, web_ui.c/.h — live here) and set at component-
+# registration time, so unlike a top-level add_compile_definitions() after
+# project() it actually reaches the compile. C5_BENCH=1 turns on the wired
+# Ethernet autostart and the web UI together; unset, the stock image is
+# byte-identical.
+if(DEFINED ENV{C5_BENCH} AND "$ENV{C5_BENCH}" STREQUAL "1")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE
+        NODE_HOST_ETH_AUTOSTART=1 C5_WEB_UI=1)
+    message(STATUS "C5 BENCH build: NODE-HOST Ethernet autostart + web UI ON")
+endif()
+
 # Sanity-check bypass is a direct binary patch to ESP-IDF's libnet80211.a,
 # applied to the toolchain install itself (not to anything built here) via
 # tools/patch_libnet80211.sh — see c5_node/README.md's Building section,
