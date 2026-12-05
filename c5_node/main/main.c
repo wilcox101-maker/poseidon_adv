@@ -28,6 +28,7 @@
 
 #include "proto.h"
 #include "led_fx.h"
+#include "node_host_eth.h"
 
 static const char *TAG = "c5_node";
 static const uint8_t BROADCAST_MAC[6] = { 0xFF,0xFF,0xFF,0xFF,0xFF,0xFF };
@@ -462,6 +463,12 @@ void app_main(void)
     /* 4096 (was 3072): send_hello() now stack-allocates a v5 posei_msg_t
      * (~1 KB with POSEI_PAYLOAD_MAX=1024) instead of the old ~239-byte one. */
     xTaskCreate(hello_task, "hello", 4096, NULL, 4, NULL);
+
+#if NODE_HOST_ETH_AUTOSTART
+    /* NODE-HOST: opt-in wired Ethernet (W5500) + SNTP. Off by default so a
+     * plain C5 node without the hat is unchanged. See node_host_eth.h. */
+    node_host_eth_start();
+#endif
 
     while (1) vTaskDelay(portMAX_DELAY);
 }
