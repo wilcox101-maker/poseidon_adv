@@ -25,7 +25,8 @@
  *
  * Pure: the decode and scaling are stdint-only and host-tested
  * (test/test_godzilla_power); the Wire / ADC reads are ARDUINO-only and run on
- * the LVGL task (the status refresh), like touch and the IMU.
+ * the LVGL task (the status refresh), like touch and the IMU. The ES3C28P ADC
+ * driver is started at boot by gz_power_begin(), never from the UI task.
  */
 #pragma once
 
@@ -114,6 +115,28 @@ static inline const char *gz_power_chg_name(gz_chg_t c)
     }
 }
 
+/* ES3C28P ADC gate. The first analogRead* call creates the ADC driver: a heap
+ * context plus a FreeRTOS mutex, which aborts the chip if internal RAM is gone.
+ * With Wi-Fi, BLE and LVGL up, the status screen's first read hit exactly that
+ * (bench 2026-12-05, abort in adc_oneshot_new_unit). So the driver is started
+ * once at boot, before the radios (gz_power_begin), and the status refresh
+ * reads only when that start succeeded — never creating it on the UI task. */
+typedef struct {
+    bool begun;     /* gz_power_begin ran                         */
+    bool up;        /* ...and the ADC driver came up on the pin    */
+} gz_power_adc_t;
+
+static inline void gz_power_adc_note_begin(gz_power_adc_t *a, bool driver_up)
+{
+    a->begun = true;
+    a->up    = driver_up;
+}
+
+static inline bool gz_power_adc_may_read(const gz_power_adc_t *a)
+{
+    return a->begun && a->up;
+}
+
 /* ---- hardware half -------------------------------------------------------- */
 #if defined(ARDUINO) && GZ_BOARD_POWER == 1
 #include <Arduino.h>
@@ -144,11 +167,27 @@ static inline bool gz_power_read(gz_power_t *p)
     gz_power_axp2101_decode(&r, p);
     return true;
 }
+static inline void gz_power_begin(void) {}   /* PMIC on Wire: nothing to start */
 #elif defined(ARDUINO) && GZ_BOARD_POWER == 2
 #include <Arduino.h>
+#include "esp32-hal-periman.h"
+
+/* One owner: only gz_ui.cpp includes this hardware half. */
+static gz_power_adc_t s_gz_power_adc = { false, false };
+
+/* Call once at boot, before the radios, on the setup task. The throwaway read
+ * creates the ADC unit, channel and calibration while internal RAM is free. */
+static inline void gz_power_begin(void)
+{
+    (void)analogReadMilliVolts(GZ_PIN_BATT_ADC);
+    gz_power_adc_note_begin(&s_gz_power_adc,
+        perimanGetPinBus(GZ_PIN_BATT_ADC, ESP32_BUS_TYPE_ADC_ONESHOT) != nullptr);
+    if (!s_gz_power_adc.up) Serial.println("!! power: battery ADC did not start");
+}
 
 static inline bool gz_power_read(gz_power_t *p)
 {
+    if (!gz_power_adc_may_read(&s_gz_power_adc)) return false;   /* "power: no answer" */
     uint32_t pin_mv = (uint32_t)analogReadMilliVolts(GZ_PIN_BATT_ADC);
     gz_power_adc_decode(pin_mv, GZ_BATT_DIV_NUM, GZ_BATT_DIV_DEN, p);
     return true;

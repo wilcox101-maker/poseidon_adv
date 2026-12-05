@@ -16,6 +16,7 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 - **GODZILLA bench pass on the 2.8″ ES3C28P** — BLE/Wi-Fi detection live, publishing to the Cardputer, UI rendering on device.
 
 ### Fixed
+- **GODZILLA ES3C28P: opening STATUS rebooted the node** (back to Signals, briefly off the link). The first battery read started the ADC driver from the UI task, and its mutex allocation found internal RAM exhausted: `abort()` in `adc_oneshot_new_unit` (bench backtrace, 2026-12-05). The ADC now starts once at boot, before the radios (`gz_power_begin`), and the status line only reads it when that start succeeded. Boot log adds an internal-heap line. Native-tested gate; not yet re-verified on device.
 - **Cardputer-Adv display rotation** — board-aware `setRotation` (the Adv panel sits 90° from the original K126); fixes a rotated, width-clipped UI. ABOUT screen rewritten to fit and reflect the 3-node framing.
 
 ## [0.9.3] - 2026-12-04
