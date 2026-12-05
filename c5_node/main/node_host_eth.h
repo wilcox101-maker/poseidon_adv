@@ -24,7 +24,7 @@ extern "C" {
 /* Set to 1 (here or via -DNODE_HOST_ETH_AUTOSTART=1) to bring Ethernet up at
  * boot on a NODE-HOST build. Left 0 so the stock C5 image is unchanged. */
 #ifndef NODE_HOST_ETH_AUTOSTART
-#define NODE_HOST_ETH_AUTOSTART 0
+#define NODE_HOST_ETH_AUTOSTART 1  /* BENCH BRANCH ONLY - do not merge */
 #endif
 
 /* Bring up the W5500: SPI bus, esp_eth driver, Ethernet netif, DHCP client,
