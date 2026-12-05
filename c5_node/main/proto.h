@@ -173,6 +173,7 @@ typedef struct __attribute__((packed)) {
 #define POSEI_CAP_SUBGHZ  0x10u  /* sub-GHz receiver module (CC1101)         */
 #define POSEI_CAP_NFC     0x20u  /* NFC/RFID module (PN532)                  */
 #define POSEI_CAP_TXARM   0x40u  /* carries TX-arm gated offensive ops       */
+#define POSEI_CAP_ETH     0x80u  /* wired Ethernet uplink (NODE-HOST, W5500) */
 
 
 typedef struct __attribute__((packed)) {
