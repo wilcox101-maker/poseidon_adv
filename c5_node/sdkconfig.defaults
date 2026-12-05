@@ -6,3 +6,9 @@ CONFIG_ESPTOOLPY_FLASHSIZE="4MB"
 # offsets as the default single-app layout; see partitions.csv.
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# NODE-HOST: IDF 5.5 ships the W5500 driver inside esp_eth (the espressif/w5500
+# managed component needs IDF >= 6.0).
+CONFIG_ETH_ENABLED=y
+CONFIG_ETH_USE_SPI_ETHERNET=y
+CONFIG_ETH_SPI_ETHERNET_W5500=y
