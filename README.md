@@ -171,6 +171,8 @@ idf.py -C c5_node build          # TRIDENT C5 — ESP-IDF >= 5.5, target esp32c5
 
 CI builds every Cardputer profile and all three GODZILLA boards, compiles `c5_node/`, and runs the native unit tests (protocol layout included) on each push/PR, so a C5 break surfaces in CI, not at flash time. Release packaging (after building the profiles): `scripts/prepare_deepwater_release.ps1 -Version <x.y.z>` refreshes `release_binaries/` + SHA256 sums. On-device UI smoke test: `scripts/test_deepwater_ui.ps1 -Port COM<n>`.
 
+**Link monitor:** watch the hub, GODZILLA and TRIDENT serial consoles in one decoded, merged timeline in Chrome or Edge: [wilcox101-maker.github.io/poseidon_adv/monitor](https://wilcox101-maker.github.io/poseidon_adv/monitor/) ([guide](docs/link-monitor.md)).
+
 > **C5 build note:** if a local C5 build reports a 1 MB app partition, delete the stale generated `c5_node/sdkconfig` and rebuild — it overrides `sdkconfig.defaults` (which selects the 2 MB custom table), and `idf.py fullclean` does not remove it. A fresh checkout / CI is always correct.
 
 ## Acknowledgments & Shoutouts

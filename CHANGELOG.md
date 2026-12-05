@@ -7,6 +7,7 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **Link monitor** (`docs/monitor/`, on GitHub Pages) — a Web Serial page that opens the hub, GODZILLA and TRIDENT ports at once, labels each from its boot banner, decodes link lines against the v5 protocol table, matches hub TX to node RX, flags HELLO gaps, NO_MEM and unknown commands, and exports masked logs. The table is generated from both protocol headers (`tools/gen_monitor_protocol.py`); CI job `monitor` checks it and runs the parser tests. Desk only.
 - **Data-driven README banner** — BRAND's Tide art rendered by `tools/banner.py` from `docs/progress.json` (each item sourced; only recorded bench results count as bench); CI `banner` job runs `--check`.
 - **GODZILLA P1 navigation chrome** — persistent top bar (screen name, page dots, alert count, link state), a hub launcher, edge arrows and swipe-to-home, across all three boards.
 - **`sigdb_drone`** — passive Wi-Fi drone-AP fingerprint matcher (DJI/Parrot OUIs, cited SSID patterns), native-tested. Scan-display wiring pending.
