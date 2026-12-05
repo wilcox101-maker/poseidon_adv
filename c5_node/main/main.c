@@ -23,6 +23,8 @@
 #include "esp_log.h"
 #include "esp_mac.h"
 #include "esp_system.h"
+#include <time.h>
+#include <sys/time.h>
 
 #include "proto.h"
 #include "led_fx.h"
@@ -326,6 +328,22 @@ static void on_recv(const esp_now_recv_info_t *info,
         apclone_stop();
         karma_stop();
         break;
+    case POSEI_TYPE_CMD_TIMESET: {
+        /* Receive-only wall-clock set from the S3 (passive: the node transmits
+         * nothing in response, so the passive rule holds). Apply the UTC epoch
+         * to the system clock so any timestamp the node emits — and, on an
+         * RTC-less node, its SD/Recon rows — stop reading as unset. The S3
+         * runs UTC and tz_offset_min is display-only; the headless C5 has no
+         * display, so tz is accepted but not applied to a TZ env. */
+        if (m->payload_len < (int)sizeof(posei_timeset_t)) break;
+        const posei_timeset_t *r = (const posei_timeset_t *)m->payload;
+        struct timeval tv = { .tv_sec = (time_t)r->epoch, .tv_usec = 0 };
+        settimeofday(&tv, NULL);
+        led_fx_set(LED_MODE_DONE);
+        ESP_LOGI(TAG, "timeset epoch=%u tz=%d",
+                 (unsigned)r->epoch, (int)r->tz_offset_min);
+        break;
+    }
     default:
         ESP_LOGW(TAG, "unknown CMD type=%u seq=%u", m->type, m->seq);
         break;
