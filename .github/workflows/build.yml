@@ -83,8 +83,18 @@ jobs:
             *) size= ;;
           esac
           case "$env" in
-            cardputer-launcher|godzilla-launcher|godzilla-es3c28p-launcher)
+            cardputer-launcher)
               cp "$b/firmware.bin" "single/poseidon-$env-$short-app-0x170000.bin" ;;
+            godzilla-launcher|godzilla-es3c28p-launcher)
+              # Launcher's ota_0 slot on a 16 MB board is 0x1A0000 (1664 KB).
+              max=$((0x1A0000))
+              sz=$(stat -c %s "$b/firmware.bin")
+              echo "$env app size $sz of $max bytes"
+              if [ "$sz" -gt "$max" ]; then
+                echo "::error::$env firmware.bin is $sz B, over the Launcher slot limit of $max B (1664 KB)"
+                exit 1
+              fi
+              cp "$b/firmware.bin" "single/poseidon-$env-$short-launcher-app.bin" ;;
             cardputer-launcher-dual|cardputer-ota)
               echo "no single-file image for $env" ;;
             *)
