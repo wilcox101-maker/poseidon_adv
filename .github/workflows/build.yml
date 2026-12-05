@@ -60,6 +60,53 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # Single-file images for people who don't want three BINs.
+      #  * merged-0x0   : bootloader + partitions + boot_app0 + app in one image,
+      #                   flashed at 0x0. Replaces the WHOLE flash (wipes a Launcher).
+      #  * launcher-app : the cardputer-launcher app-only BIN for bmorcelli's
+      #                   Launcher (Install from SD / WebUI); linked for slot 0x170000.
+      # Layout matches PlatformIO's own firmware.factory.bin (byte-identical, checked).
+      - name: Build single-file BINs
+        id: single
+        run: |
+          set -euo pipefail
+          env="${{ matrix.env }}"
+          short="${GITHUB_SHA::7}"
+          b=.pio/build/$env
+          mkdir -p single
+          case "$env" in
+            cardputer|cardputer-ota|cardputer-launcher-dual) size=8MB ;;
+            godzilla*) size=16MB ;;
+            *) size= ;;
+          esac
+          case "$env" in
+            cardputer-launcher)
+              cp "$b/firmware.bin" "single/poseidon-$env-$short-app-0x170000.bin" ;;
+            cardputer-launcher-dual|cardputer-ota)
+              echo "no single-file image for $env" ;;
+            *)
+              pip install -q esptool
+              boot_app0=$(find ~/.platformio/packages/framework-arduinoespressif32/tools/partitions -name boot_app0.bin | head -n1)
+              esptool --chip esp32s3 merge-bin \
+                -o "single/poseidon-$env-$short-merged-0x0.bin" \
+                --flash-mode dio --flash-freq 80m --flash-size "$size" \
+                0x0 "$b/bootloader.bin" 0x8000 "$b/partitions.bin" \
+                0xe000 "$boot_app0" 0x10000 "$b/firmware.bin"
+              # Guard: must equal PlatformIO's own factory image.
+              cmp "single/poseidon-$env-$short-merged-0x0.bin" "$b/firmware.factory.bin" ;;
+          esac
+          ls -l single
+          (cd single && sha256sum *.bin 2>/dev/null | tee SHA256SUMS.txt || true)
+
+      - name: Upload single-file BINs
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: single-${{ matrix.env }}
+          path: single/
+          if-no-files-found: ignore
+          retention-days: 14
+
   c5-node:
     name: idf.py build (c5_node / esp32c5)
     runs-on: ubuntu-latest
