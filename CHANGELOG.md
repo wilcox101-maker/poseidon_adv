@@ -22,6 +22,7 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 - **Main menu `5` renamed "C5 nodes" → "Nodes"** — label only; hotkey, description and behaviour unchanged.
 
 ### Fixed
+- **C5 log spam from peer-node frames** — `on_recv` drops any non-command frame (other nodes' HELLO, or the C5→S3 response/publish range ≥40) quietly at debug level before peering the sender or logging, so a live GODZILLA no longer floods the C5 console with paired INFO + `unknown CMD` lines. Genuine S3→C5 commands unchanged. (Carried from #208 in this combined bench build.) Desk only.
 - **GODZILLA ES3C28P: opening STATUS rebooted the node** (back to Signals, briefly off the link). The first battery read started the ADC driver from the UI task, and its mutex allocation found internal RAM exhausted: `abort()` in `adc_oneshot_new_unit` (bench backtrace, 2026-12-05). The ADC now starts once at boot, before the radios (`gz_power_begin`), and the status line only reads it when that start succeeded. Boot log adds an internal-heap line. Native-tested gate; not yet re-verified on device.
 - **Cardputer-Adv display rotation** — board-aware `setRotation` (the Adv panel sits 90° from the original K126); fixes a rotated, width-clipped UI. ABOUT screen rewritten to fit and reflect the 3-node framing.
 
