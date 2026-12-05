@@ -14,12 +14,14 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 - **ELRS/Crossfire sniffer — first increment** — a pure, native-tested control-link cadence classifier (`elrs_activity.h`) plus the design doc; SX1262 radio glue is a later on-hardware step.
 
 ### Verified
+- **GODZILLA ES3C28P STATUS no longer reboots** (PR #198, master eb3c5ee) — the owner, 2026-12-05: "Yes STATUS works".
 - **GODZILLA bench pass on the 2.8″ ES3C28P** — BLE/Wi-Fi detection live, publishing to the Cardputer, UI rendering on device.
 
 ### Changed
 - **Main menu `5` renamed "C5 nodes" → "Nodes"** — label only; hotkey, description and behaviour unchanged.
 
 ### Fixed
+- **GODZILLA: free internal RAM (ES3C28P rebooted on a priority alert).** The bench boot log showed only 9 KB of internal RAM left once the radios and UI were up, so a later internal allocation could abort the chip. The ES3C28P's LVGL draw buffers drop from 36 to 20 rows (2 x 9600 B, about 15 KB back), and every Godzilla build runs NimBLE as an observer only (central / peripheral / broadcaster off) with its host buffer pools in PSRAM. Not yet re-verified on device; the boot `heap:` line will show the new headroom.
 - **GODZILLA ES3C28P: opening STATUS rebooted the node** (back to Signals, briefly off the link). The first battery read started the ADC driver from the UI task, and its mutex allocation found internal RAM exhausted: `abort()` in `adc_oneshot_new_unit` (bench backtrace, 2026-12-05). The ADC now starts once at boot, before the radios (`gz_power_begin`), and the status line only reads it when that start succeeded. Boot log adds an internal-heap line. Native-tested gate; not yet re-verified on device.
 - **Cardputer-Adv display rotation** — board-aware `setRotation` (the Adv panel sits 90° from the original K126); fixes a rotated, width-clipped UI. ABOUT screen rewritten to fit and reflect the 3-node framing.
 
