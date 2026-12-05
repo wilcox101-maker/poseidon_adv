@@ -66,7 +66,7 @@ The output is `.pio/build/<env>/firmware.bin` (the app image). To flash:
   single image per that env's partition layout and write it at `0x0` with `esptool`.
 
 Then run a Cardputer on the **same wire version (v5)**: the node publishes detections the Cardputer
-merges under `C5 nodes → GODZILLA dets`. A one-click web flasher for the bench-verified ES3C28P is
+merges under `Nodes → GODZILLA dets`. A one-click web flasher for the bench-verified ES3C28P is
 planned (alongside the existing Cardputer / TRIDENT flasher at [`docs/flash/`](../docs/flash/)).
 
 ## Navigation (P1)

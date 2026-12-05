@@ -153,7 +153,7 @@
       </tr>
       <tr>
         <td>C5 over ESP-NOW: dual-band scan, Zigbee, 5 GHz deauth, 5 GHz PMKID</td>
-        <td class="yes">Yes, under C5 nodes. Separate menu from SaltyJack.</td>
+        <td class="yes">Yes, under Nodes. Separate menu from SaltyJack.</td>
         <td>—</td>
       </tr>
       <tr>
@@ -333,7 +333,7 @@
   </ul>
 
   <h2 id="c5">How-to C — ESP32-C5 TRIDENT</h2>
-  <p>The C5 is a second board. It talks to the Cardputer over <strong>ESP-NOW</strong> (magic <code>POSE</code>) on Wi-Fi channel 1. It is how this fork reaches <strong>5 GHz</strong> Wi-Fi, <strong>802.15.4 / Zigbee</strong>, and <strong>5 GHz PMKID</strong>. The S3 cannot transmit or capture on 5 GHz alone. The C5 menu is root <kbd>5</kbd> (C5 nodes), not <kbd>j</kbd> (SaltyJack).</p>
+  <p>The C5 is a second board. It talks to the Cardputer over <strong>ESP-NOW</strong> (magic <code>POSE</code>) on Wi-Fi channel 1. It is how this fork reaches <strong>5 GHz</strong> Wi-Fi, <strong>802.15.4 / Zigbee</strong>, and <strong>5 GHz PMKID</strong>. The S3 cannot transmit or capture on 5 GHz alone. The C5 menu is root <kbd>5</kbd> (Nodes), not <kbd>j</kbd> (SaltyJack).</p>
   <p>SaltyJack never routes through the C5. A paired C5 does not join a LAN, does not create a STA lease, and does not change the “Not connected” check.</p>
   <p>5 GHz deauth and PMKID capture are transmissions and credential capture. Same rule: your equipment, or written permission.</p>
 
@@ -366,7 +366,7 @@
   <p>There is no PIN and no SaltyJack setting. After boot the C5 broadcasts an ESP-NOW HELLO about every 5 seconds. The Cardputer locks ESP-NOW receive to channel 1 so those HELLOs are not missed.</p>
   <ol>
     <li>Power the Cardputer again and power the C5 nearby.</li>
-    <li>Root menu <kbd>5</kbd> <strong>C5 nodes</strong>.</li>
+    <li>Root menu <kbd>5</kbd> <strong>Nodes</strong>.</li>
     <li><kbd>s</kbd> <strong>Status</strong>.</li>
   </ol>
   <p>Status calls <code>c5_begin()</code> and lists peers. With no HELLO yet: <code>NO C5 ONLINE</code>, <code>power on your C5 node.</code>, <code>it broadcasts HELLO every 5s.</code>, <code>will auto-connect.</code> When a HELLO lands the screen switches to <code>ONLINE</code> and the peer name. The corner dot is green when any C5 is online and red when none are. <kbd>P</kbd> pings every peer. <kbd>S</kbd> broadcasts STOP.</p>

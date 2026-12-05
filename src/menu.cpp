@@ -1104,7 +1104,7 @@ const menu_node_t MENU_ROOT_CHILDREN[] = {
       "ESP-NOW presence beacon. Broadcasts our name/heap/GPS to other "
       "POSEIDON or compatible devices in range. Foundation for the "
       "multi-device C2 concept." },
-    { '5', "C5 nodes", "Remote 5GHz + Zigbee via C5 mesh", MENU_C5, nullptr,
+    { '5', "Nodes", "Remote 5GHz + Zigbee via C5 mesh", MENU_C5, nullptr,
       "Control external ESP32-C5 drop-nodes over ESP-NOW. C5 is the only "
       "ESP chip with 5 GHz WiFi + 802.15.4 radios. When your C5 node boots "
       "nearby it auto-connects (green dot in status bar). Commands stream "
