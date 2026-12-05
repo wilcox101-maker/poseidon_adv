@@ -31,7 +31,7 @@ This fork is **0.9.1** — the source revision in the README, `CHANGELOG.md`, an
 | SaltyJack DHCP Starve, Rogue DHCP (STA), Responder, WPAD on that STA netif | Yes | — |
 | SaltyJack Rogue DHCP (AP), SSID `POSEIDON-SaltyJack` | Yes | — |
 | On-device NTLMv2 wordlist (`NTLMv2 Crack`) from files on the microSD | Yes. Does not need a live link. | — |
-| ESP32-C5 over ESP-NOW: dual-band scan, Zigbee sniff, 5 GHz deauth, 5 GHz PMKID | Yes, under **C5 nodes**. Separate from SaltyJack. | — |
+| ESP32-C5 over ESP-NOW: dual-band scan, Zigbee sniff, 5 GHz deauth, 5 GHz PMKID | Yes, under **Nodes**. Separate from SaltyJack. | — |
 | W5500 / RJ45 as the lwIP interface for SaltyJack or the Network menu | **No.** No `Ethernet` begin, no W5500 driver, no second netif. | Comments in `src/features/saltyjack/saltyjack.h` and `saltyjack_responder.cpp` describe this as future (“once the SPI Ethernet hat is wired up”, “when that hat lands”). |
 | SaltyJack packets forwarded by the C5 | **No.** | Not a planned path. The C5 is a different radio. |
 
@@ -189,7 +189,7 @@ Seating Hydra or LoRa together with the W5500 (or seating Hydra and LoRa togethe
 
 ## How-to C — ESP32-C5 TRIDENT
 
-The C5 is a second board. It talks to the Cardputer over **ESP-NOW**, protocol magic `POSE`, on Wi-Fi channel 1. It is how this fork reaches **5 GHz** Wi-Fi, **802.15.4 / Zigbee**, and **5 GHz PMKID**. The S3 cannot transmit or capture on 5 GHz by itself. The C5 menu is root `5` (C5 nodes), not `j` (SaltyJack).
+The C5 is a second board. It talks to the Cardputer over **ESP-NOW**, protocol magic `POSE`, on Wi-Fi channel 1. It is how this fork reaches **5 GHz** Wi-Fi, **802.15.4 / Zigbee**, and **5 GHz PMKID**. The S3 cannot transmit or capture on 5 GHz by itself. The C5 menu is root `5` (Nodes), not `j` (SaltyJack).
 
 SaltyJack never routes through the C5. Connecting a C5 does not join a LAN, does not create a STA lease, and does not change the “Not connected” check.
 
@@ -228,7 +228,7 @@ Building from source is a different tree: `c5_node/` with ESP-IDF (this firmware
 No PIN and no SaltyJack setting. After the C5 boots it broadcasts an ESP-NOW HELLO about every 5 seconds. The Cardputer locks ESP-NOW receive to channel 1 so those HELLOs are not missed.
 
 1. Power the Cardputer (you can plug it back in now) and power the C5 nearby.
-2. Root menu `5` **C5 nodes**.
+2. Root menu `5` **Nodes**.
 3. `s` **Status**.
 
 Status calls `c5_begin()` and lists peers. With no HELLO yet the screen says `NO C5 ONLINE`, `power on your C5 node.`, `it broadcasts HELLO every 5s.`, `will auto-connect.` When a HELLO lands it switches to `ONLINE` and the peer name. The corner dot is green when any C5 is online and red when none are. `P` pings every peer. `S` broadcasts STOP to halt a scan the node is running.

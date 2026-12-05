@@ -35,7 +35,7 @@ Root (`MENU_ROOT_CHILDREN`, 17):
 | `r` | Radio | 5 rows (LoRa, Sub-GHz, nRF24, GPS fix, SATCOM) |
 | `o` | Tools | 9 rows (8 actions + Hunt) |
 | `m` | Mesh | 1 action (ESP-NOW status) |
-| `5` | C5 nodes | 15 actions |
+| `5` | Nodes | 15 actions |
 | `x` | MIMIR | USB-C drop-box control |
 | `p` | PC Bridge | TRIDENT screen mirror (`feat_trident`) |
 | `s` | System | 12 actions |
@@ -110,7 +110,7 @@ Tools: Hunt, Flashlight, Stopwatch, Dice/8ball, Morse (send and listen), MAC ran
 
 Hunt: BLE tracker, Tracker scan, Sub-GHz finder, 2.4 GHz finder. Each one calls a finder that also has its own row under Bluetooth, Sub-GHz, or nRF24.
 
-### C5 nodes (15)
+### Nodes (15)
 
 Status, Scan 5G+2G, Zigbee sniff, Deauth 5G, PMKID 5G, Nuke 5G + HS, Probe sniff, Deauth detect, Client hunt, Activity sweep, Diagnostics, Beacon spam, CIW inject, AP clone, Karma.
 
