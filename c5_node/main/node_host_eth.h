@@ -18,6 +18,7 @@
 #define NODE_HOST_ETH_H
 
 #include <stdbool.h>
+#include <stddef.h>   /* size_t */
 
 #ifdef __cplusplus
 extern "C" {
