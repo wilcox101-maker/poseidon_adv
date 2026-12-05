@@ -18,8 +18,7 @@
 #include "freertos/task.h"
 #include "proto.h"
 #include "esp_eth.h"
-#include "esp_eth_mac_w5500.h"
-#include "esp_eth_phy_w5500.h"
+#include "esp_eth_mac_spi.h"   /* IDF 5.5: W5500 MAC lives in esp_eth */
 #include "driver/spi_master.h"
 #include "esp_netif.h"
 #include "esp_netif_sntp.h"
