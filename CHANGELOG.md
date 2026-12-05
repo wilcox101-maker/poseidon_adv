@@ -10,6 +10,7 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 - **Data-driven README banner** — BRAND's Tide art rendered by `tools/banner.py` from `docs/progress.json` (each item sourced; only recorded bench results count as bench); CI `banner` job runs `--check`.
 - **GODZILLA P1 navigation chrome** — persistent top bar (screen name, page dots, alert count, link state), a hub launcher, edge arrows and swipe-to-home, across all three boards.
 - **`sigdb_drone`** — passive Wi-Fi drone-AP fingerprint matcher (DJI/Parrot OUIs, cited SSID patterns), native-tested. Scan-display wiring pending.
+- **RP2040-Zero bench sniffer guide** (`docs/hardware/rp2040-zero-sniffer.md`) — passive W5500 SPI / C1 UART taps for Trident node-host bring-up using gusmanb/logicanalyzer and pico-uart-bridge unmodified, plus `tools/rp2040_sniffer/build_uart_bridge.sh`. Bench tooling only; desk only.
 - **ELRS/Crossfire sniffer — first increment** — a pure, native-tested control-link cadence classifier (`elrs_activity.h`) plus the design doc; SX1262 radio glue is a later on-hardware step.
 
 ### Verified
