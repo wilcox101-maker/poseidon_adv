@@ -16,6 +16,7 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 ### Verified
 - **GODZILLA ES3C28P STATUS no longer reboots** (PR #198, master eb3c5ee) — the owner, 2026-12-05: "Yes STATUS works".
 - **GODZILLA bench pass on the 2.8″ ES3C28P** — BLE/Wi-Fi detection live, publishing to the Cardputer, UI rendering on device.
+- **GODZILLA ES3C28P installs from bmorcelli Launcher** (bench, Dale, 2026-12-05) — the app-only `godzilla-es3c28p-launcher` BIN (slot layout of `support_files/launcher_8Mb.csv`) installed from SD on a Launcher-equipped unit with no size error. Boot after install and the Waveshare 1.85B Launcher BIN are not covered by this result.
 
 ### Changed
 - **Main menu `5` renamed "C5 nodes" → "Nodes"** — label only; hotkey, description and behaviour unchanged.

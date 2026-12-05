@@ -42,24 +42,24 @@ One source tree builds for **three boards**, chosen at build time; parts a board
 | Waveshare ESP32-S3-Touch-AMOLED-2.06 | CO5300 · 410×502 AMOLED · QSPI | FT3168 | PCF85063 RTC · QMI8658 IMU · AXP2101 battery | SPI | `godzilla-amoled206` |
 | 2.8″ ESP32-S3 Display (ES3C28P) | ILI9341V · 240×320 · SPI | FT6336G | battery voltage (no RTC → no watch) | SDMMC | `godzilla-es3c28p` |
 
-- **Radar** (home) — every contact the node publishes, radius from RSSI, red for surveillance / Remote ID, amber for trackers. Tap a dot for its detail card.
-- **Hunt** — hold a card to follow one contact: live RSSI, a stronger / weaker trend and the last minute of readings. A signal-strength meter, not a direction finder.
+- **Signals** (home) — a strength-ranked list of every contact the node publishes: a filter-chip row (All / BLE / Wi-Fi / AP / Alerts), a severity accent (red for surveillance / Remote ID, amber for trackers) and a live RSSI bar per row. Tap a row to hunt that contact; long-press to pin it above the sort.
+- **Hunt** — follow one contact (tap its row on Signals): live RSSI, a stronger / weaker trend and the last minute of readings. A signal-strength meter, not a direction finder.
+- **Lab** — a BLE advertisement table: the raw advertising payload each nearby device announced, decoded on screen (name, address type, flags).
 - **Pocket watch** — a working brass-and-ivory watch on the boards with an RTC; long-press to set the time.
 - **Status** — publish counters, uptime, the board's touch / IMU / battery lines.
-- **Recon** — long-press the radar to log a session to microSD as CSV (first sight, then at most every 30 s per device).
+- **Recon** — logs a detection session to microSD as CSV (first sight, then at most every 30 s per device).
 - Swipe between screens; idle dim with wake on touch or motion; auto-rotate on the IMU boards.
 
 **Passive only** — the node transmits nothing but its ESP-NOW HELLO and detection frames. **Status:** all three boards build in CI with every pure-logic unit native-tested, and the **2.8″ ES3C28P is bench-verified** — BLE/Wi-Fi detection live and publishing to the Cardputer over ESP-NOW. It carries the **P1 navigation chrome** (persistent top bar with screen name, page dots, alert count and link state; a hub launcher; edge arrows; swipe-to-home). The 1.85B and AMOLED-2.06 build and are pending their own bench pass. Build/flash: [godzilla_node/README.md](godzilla_node/README.md) · wire contract: [docs/godzilla-detection-publish-contract.md](docs/godzilla-detection-publish-contract.md).
 
 > Rendered from the node's own LVGL 9.2.2 UI code on a PC, at each board's real resolution, with sample data — not device photos.
 
-| | Radar | Hunt | Watch | Status |
-| :--- | :---: | :---: | :---: | :---: |
-| **1.85B** | <img src="docs/screens/godzilla/185b-radar.png" width="170" alt="1.85B radar"> | <img src="docs/screens/godzilla/185b-hunt.png" width="170" alt="1.85B hunt"> | <img src="docs/screens/godzilla/185b-watch.png" width="170" alt="1.85B pocket watch"> | <img src="docs/screens/godzilla/185b-status.png" width="170" alt="1.85B status"> |
-| **AMOLED-2.06** | <img src="docs/screens/godzilla/amoled206-radar.png" width="140" alt="AMOLED-2.06 radar"> | <img src="docs/screens/godzilla/amoled206-hunt.png" width="140" alt="AMOLED-2.06 hunt"> | <img src="docs/screens/godzilla/amoled206-watch.png" width="140" alt="AMOLED-2.06 pocket watch"> | <img src="docs/screens/godzilla/amoled206-status.png" width="140" alt="AMOLED-2.06 status"> |
-| **2.8″ ES3C28P** | <img src="docs/screens/godzilla/es3c28p-radar.png" width="128" alt="ES3C28P radar"> | <img src="docs/screens/godzilla/es3c28p-hunt.png" width="128" alt="ES3C28P hunt"> | — | <img src="docs/screens/godzilla/es3c28p-status.png" width="128" alt="ES3C28P status"> |
+| | Signals | Hunt | Lab | Watch | Status |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **1.85B** | <img src="docs/screens/godzilla/185b-signals.png" width="170" alt="1.85B signals"> | <img src="docs/screens/godzilla/185b-hunt.png" width="170" alt="1.85B hunt"> | <img src="docs/screens/godzilla/185b-lab.png" width="170" alt="1.85B BLE lab"> | <img src="docs/screens/godzilla/185b-watch.png" width="170" alt="1.85B pocket watch"> | <img src="docs/screens/godzilla/185b-status.png" width="170" alt="1.85B status"> |
+| **AMOLED-2.06** | <img src="docs/screens/godzilla/amoled206-signals.png" width="140" alt="AMOLED-2.06 signals"> | <img src="docs/screens/godzilla/amoled206-hunt.png" width="140" alt="AMOLED-2.06 hunt"> | <img src="docs/screens/godzilla/amoled206-lab.png" width="140" alt="AMOLED-2.06 BLE lab"> | <img src="docs/screens/godzilla/amoled206-watch.png" width="140" alt="AMOLED-2.06 pocket watch"> | <img src="docs/screens/godzilla/amoled206-status.png" width="140" alt="AMOLED-2.06 status"> |
+| **2.8″ ES3C28P** | <img src="docs/screens/godzilla/es3c28p-signals.png" width="128" alt="ES3C28P signals"> | <img src="docs/screens/godzilla/es3c28p-hunt.png" width="128" alt="ES3C28P hunt"> | <img src="docs/screens/godzilla/es3c28p-lab.png" width="128" alt="ES3C28P BLE lab"> | — | <img src="docs/screens/godzilla/es3c28p-status.png" width="128" alt="ES3C28P status"> |
 
-Detail card (tap a radar dot): [1.85B](docs/screens/godzilla/185b-card.png) · [AMOLED-2.06](docs/screens/godzilla/amoled206-card.png) · [ES3C28P](docs/screens/godzilla/es3c28p-card.png)
 
 ## Screenshots — TRIDENT C5
 
@@ -91,7 +91,7 @@ Full detail in [CHANGELOG.md](CHANGELOG.md). One item owed: the on-device v5 val
 
 ## What's coming
 
-Depth and integration, roughly in order: first-class **pcap/pcapng export** to SD (opens straight in Wireshark), the **educational lab-mode** fleshed out over the shipped shell, **Thread / Matter** observation on the C5's 802.15.4 radio, **cross-radio + GPS** correlation, and the **C5 GPIO expander** ([design spec](docs/specs/2026-11-16-c5-gpio-expander-design.md)). Plus the remaining pre-1.0 items: un-clipped EAPOL and C5 diagnostics Phase B. A standing capability-gap note (RFID/NFC is the one domain Poseidon lacks vs HaleHound) is in [docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md](docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md). For **GODZILLA** (ES3C28P now bench-verified): the ranked **list-view home** (retiring the hashed-bearing radar), the chrome-inset UI fix, the **1.85B / AMOLED-2.06 bench passes**, a one-click **web flasher** for the verified board, and optional alert tones.
+Depth and integration, roughly in order: first-class **pcap/pcapng export** to SD (opens straight in Wireshark), the **educational lab-mode** fleshed out over the shipped shell, **Thread / Matter** observation on the C5's 802.15.4 radio, **cross-radio + GPS** correlation, and the **C5 GPIO expander** ([design spec](docs/specs/2026-11-16-c5-gpio-expander-design.md)). Plus the remaining pre-1.0 items: un-clipped EAPOL and C5 diagnostics Phase B. A standing capability-gap note (RFID/NFC is the one domain Poseidon lacks vs HaleHound) is in [docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md](docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md). For **GODZILLA** (ES3C28P now bench-verified): the **1.85B / AMOLED-2.06 bench passes**, a one-click **web flasher** for the verified board, and optional alert tones.
 
 ## What this fork adds that upstream lacks
 
