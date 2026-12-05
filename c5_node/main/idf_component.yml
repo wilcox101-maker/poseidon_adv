@@ -1,0 +1,7 @@
+## Managed-component dependencies for the C5 node (main component).
+## espressif/w5500 provides the esp_eth W5500 SPI-Ethernet MAC/PHY driver
+## (esp_eth_mac_w5500.h / esp_eth_phy_w5500.h) used by node_host_eth.c.
+dependencies:
+  idf:
+    version: ">=5.5"
+  espressif/w5500: "^1.0.0"

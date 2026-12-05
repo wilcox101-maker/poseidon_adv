@@ -3,8 +3,10 @@ idf_component_register(
          "pmkid_capture.c" "hs_capture.c" "probe_sniffer.c" "deauth_detect.c"
          "clients_hunt.c" "spectrum.c" "led_fx.c"
          "beacon_tx.c" "beacon_spam.c" "ciw.c" "softap.c" "apclone.c" "karma.c"
+         "node_host_eth.c"
     INCLUDE_DIRS "."
     REQUIRES esp_wifi esp_netif nvs_flash esp_event ieee802154 esp_timer esp_driver_rmt
+             esp_eth esp_driver_spi
 )
 
 # Sanity-check bypass is a direct binary patch to ESP-IDF's libnet80211.a,
