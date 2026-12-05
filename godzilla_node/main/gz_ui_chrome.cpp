@@ -98,6 +98,18 @@ static lv_obj_t *mk_label(lv_obj_t *parent, const lv_font_t *font, uint32_t rgb,
     return l;
 }
 
+static lv_style_t *press_style(void)
+{
+    if (!s_press_init) {
+        lv_style_init(&s_press);
+        lv_style_set_bg_color(&s_press, lv_color_hex(COL_TEAL));
+        lv_style_set_bg_opa(&s_press, LV_OPA_40);
+        lv_style_set_radius(&s_press, 6);
+        s_press_init = true;
+    }
+    return &s_press;
+}
+
 static void chrome_event_cb(lv_event_t *e)
 {
     lv_event_code_t code = lv_event_get_code(e);
@@ -137,14 +149,7 @@ static void wire(lv_obj_t *o, int id)
      * overlay (ID_HUB) is excluded — it is the full-screen catcher, not a
      * button, so it must not flash on a tap-to-dismiss. */
     if (id != ID_HUB) {
-        if (!s_press_init) {
-            lv_style_init(&s_press);
-            lv_style_set_bg_color(&s_press, lv_color_hex(COL_TEAL));
-            lv_style_set_bg_opa(&s_press, LV_OPA_40);
-            lv_style_set_radius(&s_press, 6);
-            s_press_init = true;
-        }
-        lv_obj_add_style(o, &s_press, LV_STATE_PRESSED);
+        lv_obj_add_style(o, press_style(), LV_STATE_PRESSED);
     }
     void *ud = (void *)(intptr_t)id;
     lv_obj_add_event_cb(o, chrome_event_cb, LV_EVENT_PRESSED, ud);
@@ -199,6 +204,14 @@ static void build_hub(lv_obj_t *top, const gz_nav_chrome_t *g,
         lv_obj_set_style_border_color(t, lv_color_hex(COL_RING), 0);
         lv_obj_set_style_border_opa(t, LV_OPA_COVER, 0);
         s_tile[i] = t;
+
+        /* P2 follow-on: the tile is now a discrete pressable object (it was a
+         * region of the full-screen catcher), so a press lights it. It still
+         * reports the pick by bubbling CLICKED up to the catcher, which maps
+         * the point with gz_nav_hub_hit -- pick / gesture / close unchanged. */
+        lv_obj_add_flag(t, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(t, LV_OBJ_FLAG_EVENT_BUBBLE);
+        lv_obj_add_style(t, press_style(), LV_STATE_PRESSED);
 
         int ih = lv_font_get_line_height(FONT_ICON);
         int nh = lv_font_get_line_height(FONT_BAR);
