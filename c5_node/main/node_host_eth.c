@@ -13,6 +13,10 @@
 #include "node_host_eth.h"
 
 #include <string.h>
+#include <time.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "proto.h"
 #include "esp_eth.h"
 #include "esp_eth_mac_w5500.h"
 #include "esp_eth_phy_w5500.h"
@@ -24,6 +28,11 @@
 #include "esp_log.h"
 
 static const char *TAG = "node_host_eth";
+
+/* Link state, published for the HELLO builder (POSEI_CAP_ETH). */
+static volatile bool s_link_up = false;
+
+bool node_host_eth_link_up(void) { return s_link_up; }
 
 /* ---- Pin map (PROPOSED — confirm against the C5 board, then wire) ----------
  * W5500 USR-ES1: SCK, MO(SI), MI(SO), CS, INT (+ RST open). Dedicated SPI bus
@@ -46,11 +55,39 @@ static void eth_event_handler(void *arg, esp_event_base_t base,
                               int32_t id, void *data)
 {
     switch (id) {
-    case ETHERNET_EVENT_CONNECTED:  ESP_LOGI(TAG, "link up");   break;
-    case ETHERNET_EVENT_DISCONNECTED: ESP_LOGW(TAG, "link down"); break;
+    case ETHERNET_EVENT_CONNECTED:  s_link_up = true;  ESP_LOGI(TAG, "link up");   break;
+    case ETHERNET_EVENT_DISCONNECTED: s_link_up = false; ESP_LOGW(TAG, "link down"); break;
     case ETHERNET_EVENT_START:      ESP_LOGI(TAG, "eth start");  break;
-    case ETHERNET_EVENT_STOP:       ESP_LOGI(TAG, "eth stop");   break;
+    case ETHERNET_EVENT_STOP:       s_link_up = false; ESP_LOGI(TAG, "eth stop"); break;
     default: break;
+    }
+}
+
+/* Time-source task: once the link is up and SNTP has set a real UTC clock,
+ * broadcast CMD_TIMESET to the mesh so RTC-less nodes (e.g. GODZILLA ES3C28P)
+ * get time even with no Cardputer present, then re-broadcast periodically for
+ * late joiners and drift. The Cardputer/S3 has no receive-case for a
+ * node-originated TIMESET, so it keeps its own GPS authority — consistent with
+ * "the Cardputer is the time server". */
+static void nodehost_time_task(void *arg)
+{
+    const time_t MIN_VALID_EPOCH = 1700000000; /* ~2023-11; clock is "real" past this */
+    for (;;) {
+        time_t now = time(NULL);
+        if (s_link_up && now > MIN_VALID_EPOCH) {
+            posei_msg_t m;
+            proto_init_msg(&m, POSEI_TYPE_CMD_TIMESET);
+            posei_timeset_t ts;
+            ts.epoch         = (uint32_t)now;
+            ts.tz_offset_min = 0;             /* UTC; display-only field */
+            memcpy(m.payload, &ts, sizeof ts);
+            m.payload_len = sizeof ts;
+            proto_send_broadcast(&m);
+            ESP_LOGI(TAG, "broadcast CMD_TIMESET epoch=%u", (unsigned)now);
+            vTaskDelay(pdMS_TO_TICKS(60000));
+        } else {
+            vTaskDelay(pdMS_TO_TICKS(1000));
+        }
     }
 }
 
@@ -61,8 +98,7 @@ static void got_ip_handler(void *arg, esp_event_base_t base,
     ESP_LOGI(TAG, "got IP " IPSTR, IP2STR(&e->ip_info.ip));
 
     /* Start SNTP now that we have a route. On sync the node's wall clock is
-     * real UTC. (Next step, separate branch: originate CMD_TIMESET to the mesh
-     * + advertise has_eth in HELLO so the mesh can defer to this time source.) */
+     * real UTC; nodehost_time_task then broadcasts CMD_TIMESET to the mesh. */
     esp_sntp_config_t sntp = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
     esp_netif_sntp_init(&sntp);
 }
@@ -123,6 +159,9 @@ int node_host_eth_start(void)
 
     err = esp_eth_start(eth_handle);
     if (err != ESP_OK) { ESP_LOGE(TAG, "eth_start: %s", esp_err_to_name(err)); return err; }
+
+    /* Time-source broadcaster: idles until link + SNTP give a real clock. */
+    xTaskCreate(nodehost_time_task, "nh_time", 3072, NULL, 3, NULL);
 
     ESP_LOGI(TAG, "Ethernet started; waiting for link + DHCP");
     return ESP_OK;
