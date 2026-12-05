@@ -51,6 +51,22 @@ static int   s_list_top, s_row_h, s_bar_w;
 
 /* ---- helpers ------------------------------------------------------------- */
 
+/* P2 follow-on: a shared pressed style (teal @ 40%, matching the chrome nav
+ * controls) for the chip pills and the row boxes, so a press lights them. */
+static lv_style_t s_press;
+static bool       s_press_init = false;
+static lv_style_t *press_style(void)
+{
+    if (!s_press_init) {
+        lv_style_init(&s_press);
+        lv_style_set_bg_color(&s_press, lv_color_hex(COL_TEAL));
+        lv_style_set_bg_opa(&s_press, LV_OPA_40);
+        lv_style_set_radius(&s_press, 6);
+        s_press_init = true;
+    }
+    return &s_press;
+}
+
 static lv_obj_t *plain_obj(lv_obj_t *parent)
 {
     lv_obj_t *o = lv_obj_create(parent);
@@ -100,6 +116,8 @@ void gz_ui_list_build(lv_obj_t *scr, int inset_top, int inset_bottom)
     s_chip_row = plain_obj(scr);
     lv_obj_set_pos(s_chip_row, x0, inset_top + 4);
     lv_obj_set_size(s_chip_row, w, chip_h);
+    /* P2 follow-on: forward chip presses up to the screen's tap router. */
+    lv_obj_add_flag(s_chip_row, LV_OBJ_FLAG_EVENT_BUBBLE);
     int cx = 0;
     const int cw = w / GZ_LF_COUNT;
     for (int i = 0; i < GZ_LF_COUNT; ++i) {
@@ -111,6 +129,11 @@ void gz_ui_list_build(lv_obj_t *scr, int inset_top, int inset_bottom)
         lv_obj_t *l = mk_label(c, &lv_font_montserrat_12, COL_FOAM);
         lv_obj_center(l);
         s_chip[i] = l;                  /* label carries the text; parent carries the pill */
+        /* P2 follow-on: discrete pressable chip (was whole-screen hit-tested);
+         * it still bubbles CLICKED to the screen, which maps x -> filter. */
+        lv_obj_add_flag(c, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(c, LV_OBJ_FLAG_EVENT_BUBBLE);
+        lv_obj_add_style(c, press_style(), LV_STATE_PRESSED);
         cx += cw;
     }
 
@@ -123,6 +146,8 @@ void gz_ui_list_build(lv_obj_t *scr, int inset_top, int inset_bottom)
     lv_obj_add_flag(s_list, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_scroll_dir(s_list, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(s_list, LV_SCROLLBAR_MODE_AUTO);
+    /* P2 follow-on: forward row presses up to the screen's tap router. */
+    lv_obj_add_flag(s_list, LV_OBJ_FLAG_EVENT_BUBBLE);
 
     s_row_h = 2 * lv_font_get_line_height(&lv_font_montserrat_14) + 10;
     s_bar_w = BAR_CELLS * (GZ_UI_ROUND ? 5 : (GZ_UI_W >= 400 ? 9 : 6));
@@ -136,6 +161,12 @@ void gz_ui_list_build(lv_obj_t *scr, int inset_top, int inset_bottom)
         lv_obj_set_style_bg_color(r->box, lv_color_hex(COL_CARD), 0);
         lv_obj_set_style_bg_opa(r->box, LV_OPA_40, 0);
         lv_obj_set_style_radius(r->box, 6, 0);
+        /* P2 follow-on: discrete pressable row (was whole-screen hit-tested); it
+         * still bubbles CLICKED / LONG_PRESSED to the screen, which maps the
+         * point -> hunt-select / pin. Scroll is unaffected (chained to s_list). */
+        lv_obj_add_flag(r->box, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(r->box, LV_OBJ_FLAG_EVENT_BUBBLE);
+        lv_obj_add_style(r->box, press_style(), LV_STATE_PRESSED);
 
         r->accent = plain_obj(r->box);
         lv_obj_set_pos(r->accent, 0, 4);
