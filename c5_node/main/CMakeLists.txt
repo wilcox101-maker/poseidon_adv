@@ -34,8 +34,8 @@ target_add_binary_data(${COMPONENT_LIB} "${WEB_GZ}" BINARY)
 # byte-identical.
 if(DEFINED ENV{C5_BENCH} AND "$ENV{C5_BENCH}" STREQUAL "1")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE
-        NODE_HOST_ETH_AUTOSTART=1 C5_WEB_UI=1)
-    message(STATUS "C5 BENCH build: NODE-HOST Ethernet autostart + web UI ON")
+        NODE_HOST_ETH_AUTOSTART=1 C5_WEB_UI=1 C5_ETH_STATIC_FALLBACK=1)
+    message(STATUS "C5 BENCH build: NODE-HOST Ethernet autostart + web UI + static-IP fallback ON")
 endif()
 
 # Sanity-check bypass is a direct binary patch to ESP-IDF's libnet80211.a,

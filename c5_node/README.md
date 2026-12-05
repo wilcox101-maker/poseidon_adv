@@ -104,6 +104,16 @@ shows link/IP, time and its source, capabilities, ESP-NOW peers, uptime, heap an
 firmware, and issues the node's existing commands (`POST /api/cmd?type=…`) through
 the same dispatch the ESP-NOW path uses.
 
+**Finding the IP without the boot log:** on a NODE-HOST build the periodic `hello`
+line carries the wired state, e.g. `hello #N ch=1 eth=up ip=192.168.137.50 (static)`
+or `eth=no-link`, so you can read it at any time.
+
+**No router?** Bench builds (`C5_BENCH=1`) fall back to a static address if DHCP
+gets no lease within ~12 s: `192.168.137.50/24`, gateway `192.168.137.1` (the
+Windows ICS subnet). So you can wire the W5500 straight into a laptop's RJ45: set
+the laptop's adapter to `192.168.137.1/24` (or enable Internet Connection
+Sharing) and open `http://192.168.137.50/`.
+
 Security: it is **password-capable but open by default** — store a credential in
 NVS (namespace `webui`, keys `user`/`pass`, e.g. `nvs_set` from a provisioning
 step) to require HTTP Basic sign-in; no reflash needed. Until then an "auth not

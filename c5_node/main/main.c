@@ -127,7 +127,16 @@ static void hello_task(void *_)
                 uint8_t pc = 0;
                 wifi_second_chan_t sc;
                 esp_wifi_get_channel(&pc, &sc);
+#if NODE_HOST_ETH_AUTOSTART
+                /* NODE-HOST build: surface the Ethernet state (link, IP and its
+                 * source) on the periodic line so it's visible without catching
+                 * the boot log. Stock builds keep the original line verbatim. */
+                char eth[48];
+                node_host_eth_status_str(eth, sizeof(eth));
+                ESP_LOGI(TAG, "hello #%lu ch=%u %s", (unsigned long)n, pc, eth);
+#else
                 ESP_LOGI(TAG, "hello #%lu ch=%u", (unsigned long)n, pc);
+#endif
             }
             n++;
         }
