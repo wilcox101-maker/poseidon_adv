@@ -195,6 +195,45 @@ static void got_ip_handler(void *arg, esp_event_base_t base,
     esp_netif_sntp_init(&sntp);
 }
 
+/* Raw VERSIONR probe — reads the W5500's version register (common block,
+ * address 0x0039) directly over SPI and logs the byte, so a bring-up failure
+ * points straight at the wiring instead of a bare ESP_ERR_INVALID_VERSION:
+ *   0x04  chip is talking — any driver error is elsewhere (INT pin, timing)
+ *   0x00  MISO never driven — chip unpowered / held in reset, or MISO/CS miswired
+ *   0xFF  MISO stuck high   — CS not asserting, or MISO shorted to 3V3
+ *   other SI/SO swapped, SPI clock too fast, or bad signal integrity on jumpers
+ * Only ever runs on a bench build (node_host_eth_start is gated by autostart). */
+static void w5500_probe_version(void)
+{
+    spi_device_interface_config_t pcfg = {
+        .mode           = 0,
+        .clock_speed_hz = NH_ETH_SPI_MHZ * 1000 * 1000,
+        .queue_size     = 1,
+        .spics_io_num   = NH_ETH_PIN_CS,
+    };
+    spi_device_handle_t dev;
+    if (spi_bus_add_device(NH_ETH_SPI_HOST, &pcfg, &dev) != ESP_OK) {
+        ESP_LOGW(TAG, "VERSIONR probe: could not add temp SPI device");
+        return;
+    }
+    /* W5500 variable-length read: {addr hi, addr lo, control=common-block read},
+     * then clock out one data byte. Control 0x00 = BSB 0 / read / VLM. */
+    uint8_t tx[4] = { 0x00, 0x39, 0x00, 0x00 };
+    uint8_t rx[4] = { 0 };
+    spi_transaction_t t = { .length = 8 * sizeof(tx), .tx_buffer = tx, .rx_buffer = rx };
+    esp_err_t e = spi_device_transmit(dev, &t);
+    if (e == ESP_OK) {
+        ESP_LOGI(TAG, "W5500 VERSIONR=0x%02x (expect 0x04)", rx[3]);
+        if (rx[3] != 0x04)
+            ESP_LOGW(TAG, "VERSIONR != 0x04 (0x00=MISO/power/reset, 0xFF=CS/MISO-high, "
+                          "other=SI/SO swap or clock): check SCLK=%d MOSI=%d MISO=%d CS=%d, 3V3, GND",
+                     NH_ETH_PIN_SCLK, NH_ETH_PIN_MOSI, NH_ETH_PIN_MISO, NH_ETH_PIN_CS);
+    } else {
+        ESP_LOGW(TAG, "VERSIONR probe transmit: %s", esp_err_to_name(e));
+    }
+    spi_bus_remove_device(dev);
+}
+
 int node_host_eth_start(void)
 {
     s_started = true;
