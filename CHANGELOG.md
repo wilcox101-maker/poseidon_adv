@@ -14,6 +14,8 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 - **ELRS/Crossfire sniffer — first increment** — a pure, native-tested control-link cadence classifier (`elrs_activity.h`) plus the design doc; SX1262 radio glue is a later on-hardware step.
 
 ### Verified
+- **GODZILLA ES3C28P STATUS no longer reboots** (PR #198, master eb3c5ee) — the owner, 2026-12-05: "Yes STATUS works".
+- **GODZILLA ES3C28P stays on the hub through Priority Alerts** (PR #205 at b4c7482) — the C5 log showed HELLO every 5 s and alert publishes about every second with no gaps, and the owner confirmed 2026-12-05 that the node stays in the Cardputer Nodes list through an alert.
 - **GODZILLA bench pass on the 2.8″ ES3C28P** — BLE/Wi-Fi detection live, publishing to the Cardputer, UI rendering on device.
 - **GODZILLA ES3C28P installs from bmorcelli Launcher** (bench, Dale, 2026-12-05) — the app-only `godzilla-es3c28p-launcher` BIN (slot layout of `support_files/launcher_8Mb.csv`) installed from SD on a Launcher-equipped unit with no size error. Boot after install and the Waveshare 1.85B Launcher BIN are not covered by this result.
 
@@ -21,6 +23,7 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 - **Main menu `5` renamed "C5 nodes" → "Nodes"** — label only; hotkey, description and behaviour unchanged.
 
 ### Fixed
+- **GODZILLA ES3C28P dropped off the hub (seen around priority alerts).** Bench serial log (diag build, 2026-12-05): every ESP-NOW send failed with `ESP_ERR_ESPNOW_NO_MEM` and internal RAM sat at ~2 KB at runtime, because ordinary `malloc` (LVGL objects, NimBLE scan results) fills internal RAM before it spills to PSRAM. The node now sends heap allocations of 32 B or more to PSRAM first (`heap_caps_malloc_extmem_enable`), and the ES3C28P's LVGL draw buffers drop from 36 to 20 rows (bench boot: internal free 9 KB -> 23 KB). Serial diagnostics: `[link] send FAIL` with the error name (once per failure streak); build with `-DGZ_LINK_DIAG=1` for a `[link]` line per HELLO (send tally, channel, internal heap) and `[alert] raise/hide`. Verified on device (see Verified).
 - **GODZILLA ES3C28P: opening STATUS rebooted the node** (back to Signals, briefly off the link). The first battery read started the ADC driver from the UI task, and its mutex allocation found internal RAM exhausted: `abort()` in `adc_oneshot_new_unit` (bench backtrace, 2026-12-05). The ADC now starts once at boot, before the radios (`gz_power_begin`), and the status line only reads it when that start succeeded. Boot log adds an internal-heap line. Native-tested gate; not yet re-verified on device.
 - **Cardputer-Adv display rotation** — board-aware `setRotation` (the Adv panel sits 90° from the original K126); fixes a rotated, width-clipped UI. ABOUT screen rewritten to fit and reflect the 3-node framing.
 

@@ -65,6 +65,9 @@ The output is `.pio/build/<env>/firmware.bin` (the app image). To flash:
 - **Fresh / factory** — merge the env's `bootloader.bin` + `partitions.bin` + `firmware.bin` into a
   single image per that env's partition layout and write it at `0x0` with `esptool`.
 
+The owner's ES3C28P bench unit runs the full `0x0` image only, with no Launcher (owner, 2026-12-05:
+Launcher is "not really beneficial in its role" there). CI still builds the Launcher variants.
+
 Then run a Cardputer on the **same wire version (v5)**: the node publishes detections the Cardputer
 merges under `Nodes → GODZILLA dets`. A one-click web flasher for the bench-verified ES3C28P is
 planned (alongside the existing Cardputer / TRIDENT flasher at [`docs/flash/`](../docs/flash/)).
