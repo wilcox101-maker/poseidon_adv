@@ -10,6 +10,7 @@
 #include "../../godzilla_node/main/gz_board.h"
 #include "../../godzilla_node/main/gz_i2c_scan.h"
 #include "../../godzilla_node/main/gz_hello.h"
+#include "../../godzilla_node/main/gz_display.h"
 
 void setUp(void) {}
 void tearDown(void) {}
@@ -89,10 +90,22 @@ static void test_hello_name(void)
     TEST_ASSERT_EQUAL_STRING("GODZILLA28", h.name);
 }
 
+/* Internal RAM (bench boot 2026-12-05: 9 KB free, then a priority alert
+ * rebooted the node): the two LVGL draw buffers are internal DMA RAM, so this
+ * board takes 20 rows, not the 36-row default. Even, for the rounder. */
+static void test_draw_buffers_fit_internal_ram(void)
+{
+    TEST_ASSERT_EQUAL_UINT(20u, GZ_LCD_BUF_LINES);
+    TEST_ASSERT_EQUAL_UINT(0u, GZ_LCD_BUF_LINES % 2u);
+    const unsigned both = 2u * GZ_LCD_WIDTH * GZ_LCD_BUF_LINES * 2u;
+    TEST_ASSERT_TRUE(both <= 20u * 1024u);
+}
+
 int main(int argc, char **argv)
 {
     (void)argc; (void)argv;
     UNITY_BEGIN();
+    RUN_TEST(test_draw_buffers_fit_internal_ram);
     RUN_TEST(test_selects_es3c28p);
     RUN_TEST(test_absent_parts_are_compiled_out);
     RUN_TEST(test_lcd_pins);
