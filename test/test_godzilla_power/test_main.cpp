@@ -102,6 +102,20 @@ static void test_adc_divider(void)
     TEST_ASSERT_FALSE(p.mv_valid);
 }
 
+/* ES3C28P status crash (2026-12-05): the ADC driver must never be created from
+ * the status refresh. The refresh reads only after a boot-time begin that
+ * brought the driver up; before it, or after a failed start, it reads nothing. */
+static void test_adc_read_only_after_boot_begin(void)
+{
+    gz_power_adc_t a = { false, false };
+    TEST_ASSERT_FALSE(gz_power_adc_may_read(&a));     /* no begin yet: no read  */
+    gz_power_adc_note_begin(&a, false);
+    TEST_ASSERT_TRUE(a.begun);
+    TEST_ASSERT_FALSE(gz_power_adc_may_read(&a));     /* begin failed: no retry */
+    gz_power_adc_note_begin(&a, true);
+    TEST_ASSERT_TRUE(gz_power_adc_may_read(&a));      /* driver up: read        */
+}
+
 int main(int argc, char **argv)
 {
     (void)argc; (void)argv;
@@ -111,5 +125,6 @@ int main(int argc, char **argv)
     RUN_TEST(test_axp_measurements_off_are_not_shown);
     RUN_TEST(test_axp_no_battery_and_bad_values);
     RUN_TEST(test_adc_divider);
+    RUN_TEST(test_adc_read_only_after_boot_begin);
     return UNITY_END();
 }

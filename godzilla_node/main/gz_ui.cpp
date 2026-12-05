@@ -1000,6 +1000,13 @@ bool gz_ui_start(void)
     lv_indev_set_read_cb(s_touch, touch_read_cb);
     lv_indev_set_display(s_touch, s_disp);
 
+#if GZ_BOARD_POWER
+    /* Start the battery readout here, on the setup task and before the radios
+     * take internal RAM: on the ES3C28P the first ADC read creates the driver,
+     * and doing that later from the status screen aborted the chip. */
+    gz_power_begin();
+#endif
+
     BaseType_t ok = xTaskCreatePinnedToCore(ui_task, "gz_ui", GZ_UI_TASK_STACK,
                                             nullptr, GZ_UI_TASK_PRIO, nullptr,
                                             GZ_UI_TASK_CORE);

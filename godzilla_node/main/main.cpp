@@ -9,6 +9,7 @@
  * Passive only — nothing transmits except ESP-NOW HELLO/publish.
  */
 #include <Arduino.h>
+#include <esp_heap_caps.h>
 
 #include "gz_link.h"
 #include "gz_hello.h"      /* GZ_HELLO_NAME / GZ_ROLE for the boot log */
@@ -111,6 +112,12 @@ void setup()
                   (unsigned)GZ_WIFI_CH_MIN, (unsigned)GZ_WIFI_CH_MAX,
                   (unsigned)GZ_WIFI_HOP_MS, (unsigned)GZ_WIFI_PUBLISH_MS);
     Serial.println("  passive only — capture is receive-only; publishes return to ch1");
+    /* Internal RAM after the radios and the UI are up: the ES3C28P status
+     * crash (2026-12-05) was an internal-heap OOM, so print the headroom. */
+    Serial.printf("  heap: internal %u KB free, %u KB lowest, largest block %u KB\n",
+                  (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024u),
+                  (unsigned)(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024u),
+                  (unsigned)(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024u));
 
     /* Item J: the GZ_SELFTEST_SERIAL one-line summary is emitted by the UI task
      * itself (gz_ui.cpp), which owns the I2C bus — calling it from here raced
