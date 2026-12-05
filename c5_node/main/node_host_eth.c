@@ -47,6 +47,11 @@ static esp_err_t s_last_err = ESP_OK;
 typedef enum { IPSRC_NONE = 0, IPSRC_DHCP, IPSRC_STATIC } ipsrc_t;
 static volatile ipsrc_t s_ip_source = IPSRC_NONE;
 
+/* Last W5500 VERSIONR byte read by the boot probe, or -1 if not read. Surfaced
+ * on the hello line when Ethernet is down, so the version can be read without
+ * catching the boot log (USB serial reconnects too slowly to see boot). */
+static int s_versionr = -1;
+
 bool node_host_eth_link_up(void) { return s_link_up; }
 
 esp_netif_t *node_host_eth_netif(void) { return s_eth_netif; }
@@ -56,7 +61,11 @@ void node_host_eth_status_str(char *out, size_t cap)
     if (!out || cap == 0) return;
     if (!s_started) { snprintf(out, cap, "eth=off"); return; }
     if (s_last_err != ESP_OK) {
-        snprintf(out, cap, "eth=down (%s)", esp_err_to_name(s_last_err));
+        if (s_versionr >= 0)
+            snprintf(out, cap, "eth=down (%s ver=0x%02x)",
+                     esp_err_to_name(s_last_err), s_versionr);
+        else
+            snprintf(out, cap, "eth=down (%s)", esp_err_to_name(s_last_err));
         return;
     }
     if (!s_link_up) { snprintf(out, cap, "eth=no-link"); return; }
@@ -223,6 +232,7 @@ static void w5500_probe_version(void)
     spi_transaction_t t = { .length = 8 * sizeof(tx), .tx_buffer = tx, .rx_buffer = rx };
     esp_err_t e = spi_device_transmit(dev, &t);
     if (e == ESP_OK) {
+        s_versionr = rx[3];
         ESP_LOGI(TAG, "W5500 VERSIONR=0x%02x (expect 0x04)", rx[3]);
         if (rx[3] != 0x04)
             ESP_LOGW(TAG, "VERSIONR != 0x04 (0x00=MISO/power/reset, 0xFF=CS/MISO-high, "
@@ -252,6 +262,11 @@ int node_host_eth_start(void)
     };
     esp_err_t err = spi_bus_initialize(NH_ETH_SPI_HOST, &buscfg, SPI_DMA_CH_AUTO);
     if (err != ESP_OK) { ESP_LOGE(TAG, "spi_bus_initialize: %s", esp_err_to_name(err)); s_last_err = err; return err; }
+
+    /* Read the chip's version register before the driver takes the bus, so a
+     * bring-up failure says which wiring fault it is (and lands on the hello
+     * line via s_versionr). */
+    w5500_probe_version();
 
     spi_device_interface_config_t devcfg = {
         .mode           = 0,
