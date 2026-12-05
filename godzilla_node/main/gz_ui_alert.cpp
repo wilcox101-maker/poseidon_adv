@@ -14,6 +14,8 @@
 #include "gz_geom.h"           /* the one geometry source */
 
 #include <stdio.h>
+#include <Arduino.h>
+#include <esp_heap_caps.h>
 #include <string.h>
 
 /* Deepwater palette + severity colours (shared values with gz_ui_radar.cpp). */
@@ -205,6 +207,11 @@ static void populate(const gz_radar_row_t *r)
 
 static void show(const gz_radar_row_t *r, bool always_on, uint32_t now_ms)
 {
+    /* Bench diagnostics (link drop on an alert, 2026-12-05): serial only. */
+    Serial.printf("[alert] t=%lus raise %s %s rssi=%d heap_int=%u\n",
+                  (unsigned long)(now_ms / 1000u), gz_radar_family_name(r->family),
+                  r->kind == GZ_RADAR_WIFI ? "wifi" : "ble", (int)r->rssi,
+                  (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
     populate(r);
     s_dev_kind = r->kind;
     memcpy(s_dev_addr, r->addr, 6);
@@ -218,6 +225,7 @@ static void show(const gz_radar_row_t *r, bool always_on, uint32_t now_ms)
 
 static void hide(void)
 {
+    if (s_open) Serial.printf("[alert] t=%lus hide\n", (unsigned long)(millis() / 1000u));
     s_open = false;
     if (s_panel) lv_obj_add_flag(s_panel, LV_OBJ_FLAG_HIDDEN);
 }
