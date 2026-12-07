@@ -23,6 +23,8 @@ jobs:
           - godzilla
           - godzilla-amoled206
           - godzilla-es3c28p
+          - godzilla-launcher
+          - godzilla-es3c28p-launcher
 
     steps:
       - uses: actions/checkout@v7
@@ -76,12 +78,23 @@ jobs:
           mkdir -p single
           case "$env" in
             cardputer|cardputer-ota|cardputer-launcher-dual) size=8MB ;;
+            godzilla-launcher|godzilla-es3c28p-launcher) size= ;;
             godzilla*) size=16MB ;;
             *) size= ;;
           esac
           case "$env" in
             cardputer-launcher)
               cp "$b/firmware.bin" "single/poseidon-$env-$short-app-0x170000.bin" ;;
+            godzilla-launcher|godzilla-es3c28p-launcher)
+              # Launcher's ota_0 slot on a 16 MB board is 0x1A0000 (1664 KB).
+              max=$((0x1A0000))
+              sz=$(stat -c %s "$b/firmware.bin")
+              echo "$env app size $sz of $max bytes"
+              if [ "$sz" -gt "$max" ]; then
+                echo "::error::$env firmware.bin is $sz B, over the Launcher slot limit of $max B (1664 KB)"
+                exit 1
+              fi
+              cp "$b/firmware.bin" "single/poseidon-$env-$short-launcher-app.bin" ;;
             cardputer-launcher-dual|cardputer-ota)
               echo "no single-file image for $env" ;;
             *)
@@ -303,3 +316,22 @@ jobs:
           python-version: "3.12"
       - name: Check banner.svg matches progress.json
         run: python3 tools/banner.py --check
+
+  monitor:
+    name: link monitor protocol table + parser tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # Read-only: fails if docs/monitor/index.html's protocol table no longer
+    # matches c5_node/main/proto.h + src/c5_cmd.h (or the headers disagree),
+    # or if the monitor's line parser regresses. Fix the table locally with
+    # `python3 tools/gen_monitor_protocol.py` and commit the page.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Protocol table up to date
+        run: python3 tools/gen_monitor_protocol.py --check
+      - name: Parser tests
+        run: node tools/test_link_monitor.mjs

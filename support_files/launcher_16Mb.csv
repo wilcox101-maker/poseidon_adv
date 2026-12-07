@@ -1,0 +1,11 @@
+# Partition table of bmorcelli/Launcher on a 16 MB board, as printed by the
+# Launcher on a bench ES3C28P (2026-12-05): Launcher in app0 (test) at 0x10000,
+# the installed app in ota_0 at 0x1A0000, 0x1A0000 bytes (1664 KB) max.
+# Upstream base: support_files/custom_16Mb.csv (nvs, otadata, app0, coredump);
+# the app slot is what the Launcher adds when it installs an app.
+# Name,     Type, SubType,  Offset,   Size,     Flags
+nvs,        data, nvs,      0x9000,   0x5000,
+otadata,    data, ota,      0xE000,   0x2000,
+app0,       app,  test,     0x10000,  0x180000,
+coredump,   data, coredump, 0x190000, 0x10000,
+poseid,     app,  ota_0,    0x1A0000, 0x1A0000,

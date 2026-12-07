@@ -189,6 +189,22 @@ static void on_recv(const esp_now_recv_info_t *info,
     if (m->payload_len > POSEI_PAYLOAD_MAX) return;
     if ((int)(POSEI_HEADER_SZ + m->payload_len) > len) return;
 
+    /* Frames the C5 is not the consumer of still reach it over broadcast
+     * ESP-NOW: other nodes' HELLO (type 1) and the GODZILLA detection publishes
+     * (types 60/61, and the C5->S3 response range in general). A live GODZILLA
+     * emits these several times a second, which otherwise printed a paired
+     * INFO + "unknown CMD" warning for each. Drop them quietly here — before
+     * peering the sender (no point unicast-peering a node we never reply to,
+     * and it kept the small ESP-NOW peer table filling with every broadcaster)
+     * and before the per-command INFO log. Only genuine S3->C5 commands
+     * (10..39) go past this; an unrecognized value in that command range still
+     * warns below. */
+    if (m->type == POSEI_TYPE_HELLO || m->type >= POSEI_TYPE_RESP_PONG) {
+        ESP_LOGD(TAG, "ignore non-command type=%u seq=%u from %02x:%02x:...",
+                 m->type, m->seq, info->src_addr[0], info->src_addr[1]);
+        return;
+    }
+
     /* Ensure sender is in peer table so we can reply directed. */
     if (!esp_now_is_peer_exist(info->src_addr)) {
         esp_now_peer_info_t pi = { 0 };

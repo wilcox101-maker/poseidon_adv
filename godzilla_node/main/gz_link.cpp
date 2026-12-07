@@ -7,6 +7,7 @@
  * 5.5.4), which the v5 wire layout needs for the larger detection batches in
  * 3b/3c; the HELLO itself is tiny and fits either version.
  */
+#include <esp_heap_caps.h>
 #include "gz_link.h"
 #include "gz_hello.h"
 #include "gz_timeset.h"   /* CMD_TIMESET epoch validation (pure) */
@@ -93,6 +94,30 @@ void gz_link_init(void)
     esp_now_add_peer(&peer);
 }
 
+/* ---- link diagnostics (bench: the hub dropped the node, 2026-12-05) -------
+ * Serial only, read-only. A failed esp_now_send is printed once per error
+ * streak (and every 50th repeat), always. With -DGZ_LINK_DIAG=1 every HELLO
+ * also prints one line with the send tally, the scan channel and internal RAM. */
+#ifndef GZ_LINK_DIAG
+#define GZ_LINK_DIAG 0
+#endif
+static uint32_t s_diag_ok = 0, s_diag_fail = 0, s_diag_streak = 0;
+
+static void gz_link_diag_note(bool ok)
+{
+    if (ok) { s_diag_ok++; s_diag_streak = 0; }
+    else    { s_diag_fail++; s_diag_streak++; }
+}
+
+static void gz_link_diag_fail(esp_err_t err, uint8_t type, uint8_t scan_ch)
+{
+    if (s_diag_streak == 1 || s_diag_streak % 50u == 0)
+        Serial.printf("[link] send FAIL %s (0x%x) type=%u scan_ch=%u streak=%lu heap_int=%u\n",
+                      esp_err_to_name(err), (unsigned)err, (unsigned)type,
+                      (unsigned)scan_ch, (unsigned long)s_diag_streak,
+                      (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
+}
+
 bool gz_link_send(const posei_msg_t *m)
 {
     /* Return to the C5 link channel for the transmit, then restore whatever
@@ -109,7 +134,10 @@ bool gz_link_send(const posei_msg_t *m)
     if (off_channel) esp_wifi_set_channel(GZ_LINK_CHANNEL, WIFI_SECOND_CHAN_NONE);
 
     s_send_done = false;                 /* arm before the send, not after */
-    bool ok = esp_now_send(GZ_BROADCAST, (const uint8_t *)m, posei_wire_len(m)) == ESP_OK;
+    esp_err_t err = esp_now_send(GZ_BROADCAST, (const uint8_t *)m, posei_wire_len(m));
+    bool ok = (err == ESP_OK);
+    gz_link_diag_note(ok);
+    if (!ok) gz_link_diag_fail(err, m->type, prim);
 
     if (off_channel) {
         /* esp_now_send() only queues the frame; restoring the scan channel
@@ -133,7 +161,19 @@ void gz_link_send_hello(void)
     msg.type    = POSEI_TYPE_HELLO;
     gz_build_hello((posei_hello_t *)msg.payload, ESP.getFreeHeap() / 1024);
     msg.payload_len = sizeof(posei_hello_t);
-    gz_link_send(&msg);
+    bool ok = gz_link_send(&msg);
+#if GZ_LINK_DIAG
+    uint8_t ch = 0; wifi_second_chan_t sec;
+    esp_wifi_get_channel(&ch, &sec);
+    Serial.printf("[link] t=%lus hello %s | sends ok=%lu fail=%lu | ch=%u | heap_int=%u min=%u blk=%u\n",
+                  (unsigned long)(millis() / 1000u), ok ? "ok" : "FAIL",
+                  (unsigned long)s_diag_ok, (unsigned long)s_diag_fail, (unsigned)ch,
+                  (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                  (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
+                  (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
+#else
+    (void)ok;
+#endif
 }
 
 bool gz_link_take_timeset(uint32_t *epoch, int16_t *tz_offset_min)

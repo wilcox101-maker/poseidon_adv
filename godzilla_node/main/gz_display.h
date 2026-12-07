@@ -22,6 +22,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include "gz_board.h"   /* GZ_LCD_WIDTH, and a board's own GZ_BOARD_LCD_BUF_LINES */
 
 /* QSPI panel clock. Waveshare's demo runs 80 MHz; start conservative per the
  * P2a advice and raise only after a clean bench run. */
@@ -36,8 +37,14 @@
 #define GZ_LCD_BL_DEFAULT_PCT 70u
 /* Rows per LVGL partial draw buffer. Also sizes the largest single QSPI
  * transfer, so the bus and the UI can never disagree. 36 rows = 1/10 screen,
- * the same split Waveshare's demo uses. */
+ * the same split Waveshare's demo uses. A board short on internal RAM sets
+ * GZ_BOARD_LCD_BUF_LINES (even, for the rounder): both buffers are internal
+ * DMA RAM, 2 x width x rows x 2 B. */
+#ifdef GZ_BOARD_LCD_BUF_LINES
+#define GZ_LCD_BUF_LINES      GZ_BOARD_LCD_BUF_LINES
+#else
 #define GZ_LCD_BUF_LINES      36u
+#endif
 
 /* Called from the SPI ISR when a draw_bitmap transfer has fully left the bus.
  * Must be ISR-safe; return true if it woke a higher-priority task. */

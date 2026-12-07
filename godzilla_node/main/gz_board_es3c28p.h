@@ -61,6 +61,10 @@
 
 #define GZ_LCD_WIDTH     240
 #define GZ_LCD_HEIGHT    320
+/* 20-row LVGL draw buffers, not 36: 2 x 9600 B of internal DMA RAM instead of
+ * 2 x 17280 B. The bench boot showed only 9 KB internal RAM free (2026-12-05),
+ * and a priority alert then rebooted the node. */
+#define GZ_BOARD_LCD_BUF_LINES 20u
 
 /* ---- I2C bus (touch only; also the 4-pin I2C header) ---- */
 #define GZ_PIN_I2C_SCL    15
