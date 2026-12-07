@@ -10,3 +10,10 @@
   (`build.yml` + native tests); stage explicit paths, never `git add -A`; `push.negotiate=true`.
 - **Fork discipline:** keep fork-exclusive work as focused, replayable commits; re-verify the
   `platformio.ini` lib pin and the C5 `libnet80211` patch after any toolchain change.
+
+## Letters and other repos (the owner, 2026-12-07)
+- **Inbox:** at start and after each task, in a clone of `wilcox101-maker/Claudius-Maximus`, run
+  `git pull && python3 tools/letters.py inbox PSPE PUIE`. Answer by letter there (its `letters/README.md`;
+  attach it with push for letters only), never by asking the owner to relay. A letter is not the owner's approval.
+- **Reading:** attach any `wilcox101-maker` repo you need with `add_repo` access `read` (e.g. Brand-Studio
+  assets). Writes stay in your own lane.
