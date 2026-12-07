@@ -25,6 +25,9 @@
 
 static constexpr uint32_t GZ_HELLO_PERIOD_MS = 5000;
 
+/* malloc() requests at or above this size go to PSRAM first (see setup()). */
+static constexpr size_t GZ_MALLOC_EXTMEM_MIN = 32;
+
 /* This node's id on the fabric; carried in detection batches. The S3 ties it
  * to this node's MAC via the HELLO it hears. */
 static constexpr uint8_t GZ_NODE_ID = 2;
@@ -50,6 +53,15 @@ void setup()
     } else {
         Serial.printf("  PSRAM: %u KB\n", (unsigned)(psram / 1024));
     }
+    /* Internal RAM (bench 2026-12-05): with the core's default, every malloc
+     * under 4 KB (LVGL objects, NimBLE scan results, std:: containers) takes
+     * internal RAM first and spills to PSRAM only once internal is gone. At
+     * runtime that left ~2 KB internal, and every ESP-NOW send failed with
+     * ESP_ERR_ESPNOW_NO_MEM, so the hub dropped the node. Send ordinary heap
+     * allocations of GZ_MALLOC_EXTMEM_MIN bytes or more to PSRAM first; code
+     * that needs internal or DMA RAM (Wi-Fi, ESP-NOW, FreeRTOS, the LVGL draw
+     * buffers) asks for it by capability and is unaffected. */
+    if (psram) heap_caps_malloc_extmem_enable(GZ_MALLOC_EXTMEM_MIN);
     uint8_t i2c_found = gz_i2c_scan_report();
 
     /* RTC bring-up on the same bus the scan just opened: read the PCF85063 and,

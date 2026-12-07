@@ -256,3 +256,22 @@ jobs:
           python-version: "3.12"
       - name: Check banner.svg matches progress.json
         run: python3 tools/banner.py --check
+
+  monitor:
+    name: link monitor protocol table + parser tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    # Read-only: fails if docs/monitor/index.html's protocol table no longer
+    # matches c5_node/main/proto.h + src/c5_cmd.h (or the headers disagree),
+    # or if the monitor's line parser regresses. Fix the table locally with
+    # `python3 tools/gen_monitor_protocol.py` and commit the page.
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Protocol table up to date
+        run: python3 tools/gen_monitor_protocol.py --check
+      - name: Parser tests
+        run: node tools/test_link_monitor.mjs
