@@ -245,7 +245,9 @@ def render(data, bold=True, sonar=False):
       ".bu{animation:up 9s linear infinite}")
     a("@keyframes s{0%,100%{opacity:1}50%{opacity:.78}}.lit{animation:s 5s ease-in-out infinite}"
       "@keyframes pu{0%,100%{opacity:.35}40%{opacity:1}}.pulse{animation:pu 3s ease-in-out infinite}"
-      "@media (prefers-reduced-motion:reduce){.lit,.pulse,.sw,.bl,.bu{animation:none}}</style>")
+      ".ping{transform-origin:150px 250px;transform:scale(0);animation:pg 6s cubic-bezier(.2,.6,.3,1) infinite}"
+      "@keyframes pg{0%{transform:scale(.08);opacity:1}45%{transform:scale(1);opacity:0}100%{transform:scale(1);opacity:0}}"
+      "@media (prefers-reduced-motion:reduce){.lit,.pulse,.sw,.bl,.bu,.ping{animation:none}.ping{opacity:0}}</style>")
 
     # frame
     a('<rect x="2" y="2" width="%d" height="%d" rx="22" fill="%s" stroke="%s" stroke-width="3"/>'
@@ -254,13 +256,13 @@ def render(data, bold=True, sonar=False):
     a('<rect x="16" y="16" width="%d" height="%d" rx="12" fill="url(#pg)"/>' % (W - 32, H - 32))
 
     # ticker
-    a('<rect x="34" y="30" width="1492" height="50" rx="4" fill="%s" stroke="%s"/>' % (T["ticker_bg"], T["ticker_line"]))
+    a('<g class="dk"><rect x="34" y="30" width="1492" height="50" rx="4" fill="%s" stroke="%s"/>' % (T["ticker_bg"], T["ticker_line"]))
     a('<rect x="35" y="31" width="1490" height="48" fill="url(#pd)"/>')
     ty = 45
     tk = text(data.get("ticker_left", "RF LAB"), 54, ty, 3, T["ticker_text"])
     tk += text(data.get("ticker_centre", "FREE & OPEN SOURCE • MIT"), 780, ty, 3, T["ticker_text"], "middle")
     tk += text("V" + data["version"] if data.get("version") else "", 1506, ty, 3, T["ticker_text"], "end")
-    a(halo(tk))
+    a(halo(tk) + "</g>")
 
     if sonar:
         sonar_scope(a, data)
@@ -392,6 +394,7 @@ def render(data, bold=True, sonar=False):
 def sonar_scope(a, data):
     """Hybrid emblem: a sonar scope with the trident at its heart; one contact per node."""
     cx, cy, R = 150, 250, 116
+    a('<g class="dk">')
     a('<circle cx="%d" cy="%d" r="%d" fill="url(#scope)" stroke="#1c5c78" stroke-width="2"/>' % (cx, cy, R + 6))
     a('<g clip-path="url(#cs)">')
     for k in range(1, 4):
@@ -419,7 +422,11 @@ def sonar_scope(a, data):
         a('<circle cx="%s" cy="%s" r="9" fill="none" stroke="%s" stroke-opacity=".55"/>' % (f(bx), f(by), col))
         a('<rect x="%s" y="%s" width="8" height="8" fill="%s" filter="url(#gl)"/>' % (f(bx - 4), f(by - 4), col))
         a("</g>")
-    a("</g>")
+    # signature motion (owner's pick 2A, 2026-12-04): a sonar ping leaves the trident as each sweep starts
+    for k, (op, dl) in enumerate(((".9", 0), (".45", .35))):
+        a('<circle class="ping" cx="%d" cy="%d" r="%d" fill="none" stroke="#7fe7ff" stroke-width="3" stroke-opacity="%s" '
+          'vector-effect="non-scaling-stroke" style="animation-delay:%ss"/>' % (cx, cy, R, op, f(dl)))
+    a("</g></g>")
     a(text("NODE CONTACTS", cx, 382, 2.5, T["dim_text"], "middle"))
 
 
@@ -720,6 +727,29 @@ def render_scope(data):
     return "\n".join(o) + "\n"
 
 
+# ---------------------------------------------------------------- 1C: one adaptive SVG (owner's pick, 2026-12-04)
+# "Tide Day": chart-recorder paper, ink-blue wordmark, pale sea. The sonar scope and the ticker stay dark
+# instruments (class "dk"). Light mode is plain CSS: attribute selectors override the dark presentation
+# attributes under prefers-color-scheme: light, so the SVG stays script-free and the dark look is unchanged.
+LIGHT = {
+    "#07090c": "#d8d1bf", "#26313c": "#a39a84", "#0b1016": "#f3eee1", "#0d131a": "#faf7ef", "#1d2833": "#cbc2ad",
+    "#121a22": "#e5dece", "#071018": "#eef7f8",
+    "#b4f0ff": "#127ca3", "#5fd6ec": "#0c5d80", "#17a79a": "#0a3f58", "#36424e": "#a9cbd2",
+    "#d4dbe3": "#1f2a33", "#8b97a4": "#56616c", "#ffb224": "#a85f00",
+    "#07283b": "#e6f5f7", "#04141e": "#c9e7ec", "#02090e": "#93c6cf", "#7fe7ff": "#2b8fb0",
+    "#3ddc4a": "#1d8f2a", "#ff9a1f": "#b85f00", "#3b8cff": "#1d58c4", "#d54cf0": "#8f27ab",
+}
+
+
+def adaptive(svg):
+    rules = []
+    for dark, light in sorted(LIGHT.items()):
+        for attr in ("fill", "stroke", "stop-color"):
+            rules.append('[%s="%s"]:not(.dk *){%s:%s}' % (attr, dark, attr, light))
+    css = "@media (prefers-color-scheme:light){%s}" % "".join(rules)
+    return svg.replace("</style>", css + "</style>", 1)
+
+
 STYLES = {"lab": lambda d: render(d, True), "tide": lambda d: render(d, True, True), "classic": lambda d: render(d, False),
           "abyss": render_abyss, "scope": render_scope}
 
@@ -740,6 +770,8 @@ def main():
     ap.add_argument("--out", default="docs/assets/banner.svg")
     ap.add_argument("--style", choices=sorted(STYLES), default=None,
                     help="look: tide (default, chosen by the owner 2026-12-04), lab, abyss, scope, classic; or set \"style\" in the JSON")
+    ap.add_argument("--theme", choices=("auto", "dark"), default=None,
+                    help="auto (tide default): dark art that switches to the light 'Tide Day' cut under prefers-color-scheme: light")
     ap.add_argument("--check", action="store_true", help="fail if --out is out of date")
     args = ap.parse_args()
     data = json.loads(pathlib.Path(args.src).read_text(encoding="utf-8"))
@@ -747,7 +779,10 @@ def main():
         for it in b.get("items") or []:
             if it.get("state") not in ("planned", "host", "bench"):
                 sys.exit("bad state %r in %s" % (it.get("state"), b.get("id")))
-    svg = STYLES[args.style or data.get("style", "tide")](data)
+    style = args.style or data.get("style", "tide")
+    svg = STYLES[style](data)
+    if (args.theme or data.get("theme", "auto" if style == "tide" else "dark")) == "auto":
+        svg = adaptive(svg)
     out = pathlib.Path(args.out)
     if args.check:
         if not out.exists() or out.read_text(encoding="utf-8") != svg:
