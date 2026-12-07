@@ -42,7 +42,8 @@ build_board() {   # $1 board-define  $2 name  $3 has_rtc
   g++ $C -DBOARD_NAME="\"$NAME\"" -c "$HERE/render.cpp" -o "$OD/render.o"
   g++ $C -c "$HERE/stubs.cpp" -o "$OD/stubs.o"
   g++ $C -I"$HERE/shim" -c "$M/gz_ui_alert.cpp" -o "$OD/gz_ui_alert.o"
-  OBJS="$OBJS $OD/render.o $OD/stubs.o $OD/gz_ui_alert.o"
+  g++ $C -c "$M/ui/faces/gz_face_customiser.cpp" -o "$OD/gz_face_customiser.o"
+  OBJS="$OBJS $OD/render.o $OD/stubs.o $OD/gz_ui_alert.o $OD/gz_face_customiser.o"
   if [ "$RTC" = 1 ]; then
     g++ $C -DARDUINO=200 -I"$HERE/shim" -c "$M/gz_ui_watch.cpp" -o "$OD/gz_ui_watch.o"
     OBJS="$OBJS $OD/gz_ui_watch.o"

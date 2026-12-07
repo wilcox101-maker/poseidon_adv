@@ -2,6 +2,7 @@
  * logic (list-view redesign): filter predicate, strength / alerts sort, pin,
  * strength bar and row formatting. Model (gz_radar.h) is unchanged. */
 #include <unity.h>
+#include <string.h>
 #include "../../godzilla_node/main/gz_list.h"
 
 void setUp(void) {}
@@ -132,6 +133,23 @@ static void test_formatting(void)
     TEST_ASSERT_EQUAL_UINT32(0u, gz_list_accent(POSEI_DET_FAM_WIFI_AP));
 }
 
+/* Compact chip labels (the 240 px chip row): full names unchanged, Wi-Fi
+ * shortened, Alerts replaced by the caller's glyph ("!" when none). */
+static void test_filter_label_compact(void)
+{
+    for (int f = 0; f < GZ_LF_COUNT; ++f)
+        TEST_ASSERT_EQUAL_STRING(gz_list_filter_name(f), gz_list_filter_label(f, false, "^"));
+    TEST_ASSERT_EQUAL_STRING("All",  gz_list_filter_label(GZ_LF_ALL,    true, "^"));
+    TEST_ASSERT_EQUAL_STRING("BLE",  gz_list_filter_label(GZ_LF_BLE,    true, "^"));
+    TEST_ASSERT_EQUAL_STRING("WiFi", gz_list_filter_label(GZ_LF_WIFI,   true, "^"));
+    TEST_ASSERT_EQUAL_STRING("AP",   gz_list_filter_label(GZ_LF_AP,     true, "^"));
+    TEST_ASSERT_EQUAL_STRING("^",    gz_list_filter_label(GZ_LF_ALERTS, true, "^"));
+    TEST_ASSERT_EQUAL_STRING("!",    gz_list_filter_label(GZ_LF_ALERTS, true, nullptr));
+    for (int f = 0; f < GZ_LF_COUNT; ++f)   /* compact is never longer */
+        TEST_ASSERT_TRUE(strlen(gz_list_filter_label(f, true, "!")) <=
+                         strlen(gz_list_filter_name(f)));
+}
+
 int main(int argc, char **argv)
 {
     (void)argc; (void)argv;
@@ -144,5 +162,6 @@ int main(int argc, char **argv)
     RUN_TEST(test_equal_rssi_stable);
     RUN_TEST(test_bar_scale);
     RUN_TEST(test_formatting);
+    RUN_TEST(test_filter_label_compact);
     return UNITY_END();
 }
