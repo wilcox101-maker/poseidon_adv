@@ -28,6 +28,11 @@ bool gz_link_send(const posei_msg_t *m);
 /* Build this node's HELLO (gz_hello.h) and broadcast it. */
 void gz_link_send_hello(void);
 
+/* This node's on-air pod name, "POD-XXXX" from its Wi-Fi STA MAC (read once,
+ * cached). Valid before gz_link_init(); used for HELLO, the status screen and
+ * the boot log. */
+const char *gz_link_pod_name(void);
+
 /* Take a pending CMD_TIMESET pushed by the Cardputer, if one arrived since the
  * last call. The receive callback only latches the (already validated) epoch +
  * tz; the UI task — which owns the RTC — calls this and applies it, so no I2C

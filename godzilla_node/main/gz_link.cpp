@@ -17,6 +17,7 @@
 #include <WiFi.h>
 #include <esp_now.h>
 #include <esp_wifi.h>
+#include <esp_mac.h>
 
 static const uint8_t GZ_BROADCAST[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
 
@@ -152,6 +153,22 @@ bool gz_link_send(const posei_msg_t *m)
     return ok;
 }
 
+/* Wi-Fi STA MAC, read once from eFuse (esp_read_mac works before Wi-Fi init). */
+static const uint8_t *gz_link_sta_mac(void)
+{
+    static uint8_t mac[6];
+    static bool have = false;
+    if (!have) have = (esp_read_mac(mac, ESP_MAC_WIFI_STA) == ESP_OK);
+    return have ? mac : nullptr;
+}
+
+const char *gz_link_pod_name(void)
+{
+    static char name[POD_NAME_LEN];
+    pod_name_from_mac(name, sizeof(name), gz_link_sta_mac());
+    return name;
+}
+
 void gz_link_send_hello(void)
 {
     posei_msg_t msg;
@@ -159,7 +176,8 @@ void gz_link_send_hello(void)
     msg.magic   = POSEI_MAGIC;
     msg.version = POSEI_VERSION;
     msg.type    = POSEI_TYPE_HELLO;
-    gz_build_hello((posei_hello_t *)msg.payload, ESP.getFreeHeap() / 1024);
+    gz_build_hello((posei_hello_t *)msg.payload, ESP.getFreeHeap() / 1024,
+                   gz_link_sta_mac());
     msg.payload_len = sizeof(posei_hello_t);
     bool ok = gz_link_send(&msg);
 #if GZ_LINK_DIAG

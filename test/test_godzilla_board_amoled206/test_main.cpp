@@ -85,8 +85,9 @@ static void test_scan_labels(void)
 static void test_hello_name(void)
 {
     posei_hello_t h;
-    gz_build_hello(&h, 123);
-    TEST_ASSERT_EQUAL_STRING("GODZILLA206", h.name);
+    static const uint8_t mac[6] = { 0, 0, 0, 0, 0xBE, 0xEF };
+    gz_build_hello(&h, 123, mac);
+    TEST_ASSERT_EQUAL_STRING("POD-BEEF", h.name);   /* board-independent */
     TEST_ASSERT_EQUAL_UINT8(GZ_ROLE, h.role);
     TEST_ASSERT_TRUE(strlen(h.name) < sizeof h.name);
 }

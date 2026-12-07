@@ -86,8 +86,9 @@ static void test_scan_labels(void)
 static void test_hello_name(void)
 {
     posei_hello_t h;
-    gz_build_hello(&h, 1);
-    TEST_ASSERT_EQUAL_STRING("GODZILLA28", h.name);
+    static const uint8_t mac[6] = { 0, 0, 0, 0, 0x0A, 0x2B };
+    gz_build_hello(&h, 1, mac);
+    TEST_ASSERT_EQUAL_STRING("POD-0A2B", h.name);   /* board-independent */
 }
 
 /* Internal RAM (bench boot 2026-12-05: 9 KB free, then a priority alert

@@ -8,7 +8,7 @@ One browser tab holds a USB serial port per board (Web Serial API) and merges ev
 single timeline stamped with the PC's clock. It labels each board from its boot banner, decodes the
 link lines the firmware prints against the ESP-NOW protocol table, matches a hub command to the
 node that logged receiving it, and lists problems under **Issues**. Exports (`.log`, `.json`) mask
-MAC addresses, SSIDs, IP addresses and `C5-XXXX` node names by default with stable aliases.
+MAC addresses, SSIDs, IP addresses and pod names (`POD-XXXX`; `C5-XXXX` from older builds) by default with stable aliases.
 Nothing leaves the browser.
 
 Status: **desk only.** Tested with recorded and simulated lines (`tools/test_link_monitor.mjs`

@@ -29,6 +29,7 @@
 #include "proto.h"
 #include "led_fx.h"
 #include "node_host_eth.h"
+#include "pod_name.h"
 
 static const char *TAG = "c5_node";
 static const uint8_t BROADCAST_MAC[6] = { 0xFF,0xFF,0xFF,0xFF,0xFF,0xFF };
@@ -75,7 +76,7 @@ static void c5_stop_tx_softap_jobs(void)
     wifi_attacker_deauth_stop();
 }
 
-static char s_node_name[12] = "C5-?";
+static char s_node_name[12] = POD_NAME_UNKNOWN;
 
 static void send_hello(void)
 {
@@ -354,10 +355,10 @@ static void on_recv(const esp_now_recv_info_t *info,
 
 void app_main(void)
 {
-    /* Set node name from MAC. */
+    /* On-air name from MAC: "POD-XXXX" (pod_name.h; was "C5-XXXX"). */
     uint8_t mac[6];
     esp_read_mac(mac, ESP_MAC_WIFI_STA);
-    snprintf(s_node_name, sizeof(s_node_name), "C5-%02X%02X", mac[4], mac[5]);
+    pod_name_from_mac(s_node_name, sizeof(s_node_name), mac);
 
     ESP_ERROR_CHECK(nvs_flash_init());
     ESP_ERROR_CHECK(esp_netif_init());

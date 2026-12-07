@@ -645,6 +645,15 @@ void c5_peer_name_copy(int idx, char *out, int max)
     portEXIT_CRITICAL(&s_mux);
 }
 
+uint8_t c5_peer_role(int idx)
+{
+    uint8_t r = 0;
+    portENTER_CRITICAL(&s_mux);
+    if (idx >= 0 && idx < s_peer_n) r = s_peers[idx].role;
+    portEXIT_CRITICAL(&s_mux);
+    return r;
+}
+
 const char *c5_peer_name(int idx)
 {
     if (idx < 0 || idx >= s_peer_n) return "";
@@ -665,6 +674,7 @@ int c5_diag(c5_diag_t *out, int max)
         memset(&d, 0, sizeof(d));
         memcpy(d.name, s_peers[i].name, sizeof(d.name) - 1);
         d.name[sizeof(d.name) - 1] = '\0';
+        d.role            = s_peers[i].role;
         uint32_t age = now - s_peers[i].last_seen;
         d.online          = (age < 30000) ? 1 : 0;
         d.last_seen_age_ms = age;

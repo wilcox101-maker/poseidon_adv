@@ -24,6 +24,17 @@
 #define C5_ROLE_C5            1
 #define C5_ROLE_DETECT_NODE   2
 
+/* Remote nodes are "pods" and all announce as POD-XXXX (c5_node/main/
+ * pod_name.h), so the hub shows the product name from the HELLO role. */
+static inline const char *c5_role_label(uint8_t role)
+{
+    switch (role) {
+    case C5_ROLE_C5:          return "TRIDENT";
+    case C5_ROLE_DETECT_NODE: return "GODZILLA";
+    default:                  return "POD";
+    }
+}
+
 enum {
     C5_TYPE_HELLO              = 1,
 
@@ -190,6 +201,7 @@ struct __attribute__((packed)) c5_hello_t {
  * recv RSSI, ping/pong RTT, and the latest global RESP_STATUS. */
 struct c5_diag_t {
     char     name[12];
+    uint8_t  role;             /* HELLO role: C5_ROLE_* (c5_role_label) */
     uint8_t  online;           /* seen within the 30 s eviction window */
     uint32_t last_seen_age_ms;
     int8_t   rssi;             /* 0 = unknown */
@@ -376,6 +388,7 @@ int      c5_peer_count(void);
 uint32_t c5_last_seen_ms(void);
 const char *c5_peer_name(int idx);
 void c5_peer_name_copy(int idx, char *out, int max);
+uint8_t c5_peer_role(int idx);           /* HELLO role, 0 if idx is stale */
 int  c5_diag(c5_diag_t *out, int max);   /* Phase A per-peer diagnostics */
 
 /* Existing command senders. */

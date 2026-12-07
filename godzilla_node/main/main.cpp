@@ -12,7 +12,7 @@
 #include <esp_heap_caps.h>
 
 #include "gz_link.h"
-#include "gz_hello.h"      /* GZ_HELLO_NAME / GZ_ROLE for the boot log */
+#include "gz_hello.h"      /* GZ_ROLE for the boot log */
 #include "gz_ble_scan.h"   /* task 3b: passive BLE scan → batch → publish */
 #include "gz_wifi_scan.h"  /* task 3c: passive Wi-Fi scan → batch → publish */
 #include "gz_i2c_scan.h"   /* P2a: boot-time I2C bus probe (touch + RTC) */
@@ -89,7 +89,7 @@ void setup()
 
     /* P2a: status screen. Identity first, then the panel + LVGL task. The
      * radios below start either way — headless is still a working node. */
-    gz_stats_set_static(GZ_HELLO_NAME, GZ_LINK_CHANNEL,
+    gz_stats_set_static(gz_link_pod_name(), GZ_LINK_CHANNEL,
                         (uint32_t)(psram / 1024), i2c_found);
 #if GZ_BOARD_HAS_UI
     gz_ui_start();
@@ -116,7 +116,7 @@ void setup()
     Serial.printf("  link: WiFi STA ch%u, ESP-NOW, broadcast peer\n",
                   (unsigned)GZ_LINK_CHANNEL);
     Serial.printf("  HELLO '%s' role=%u every %lu ms\n",
-                  GZ_HELLO_NAME, (unsigned)GZ_ROLE,
+                  gz_link_pod_name(), (unsigned)GZ_ROLE,
                   (unsigned long)GZ_HELLO_PERIOD_MS);
     Serial.printf("  BLE: passive scan, publish every %u ms\n",
                   (unsigned)GZ_BLE_PUBLISH_MS);

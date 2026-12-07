@@ -34,6 +34,9 @@ t('identify banners', () => {
   assert.equal(identify('POSEIDON GODZILLA node — P3: radar').role, 'godzilla');
   assert.equal(identify("  HELLO 'GODZILLA28' role=2 every 5000 ms").name, 'GODZILLA28');
   assert.equal(identify("I (512) c5_node: POSEIDON C5 Node 'C5-1A2B' online").name, 'C5-1A2B');
+  assert.equal(identify("I (512) c5_node: POSEIDON C5 Node 'POD-1A2B' online").name, 'POD-1A2B');
+  const gz = identify("  HELLO 'POD-5980' role=2 every 5000 ms");
+  assert.equal(gz.role, 'godzilla'); assert.equal(gz.name, 'POD-5980');
   assert.equal(identify('I (9000) c5_node: hello #4 ch=1').role, 'trident');
   assert.equal(identify('[link] t=12s hello ok | sends ok=3 fail=0 | ch=1 | heap_int=40000 min=30000 blk=20000').role, 'godzilla');
   assert.equal(identify('  board: ES3C28P').variant, 'ES3C28P');
@@ -147,6 +150,8 @@ t('masking', () => {
   assert.equal(m.mask('got IP 192.168.1.40'), 'got IP IP-1');
   assert.equal(m.mask("karma: cloning 'Cafe Free' on ch 6"), "karma: cloning 'SSID-3' on ch 6");
   assert.equal(m.mask('Trident C5-1A2B'), 'Trident NODE-1');
+  assert.equal(m.mask("HELLO 'POD-5980' role=2"), "HELLO 'NODE-2' role=2");
+  assert.equal(m.mask('again POD-5980'), 'again NODE-2');
   assert.equal(m.mask('SSIDs: 12'), 'SSIDs: 12');
 });
 
