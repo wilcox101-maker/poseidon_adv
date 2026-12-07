@@ -24,6 +24,11 @@ extern lv_obj_t *s_lbl_pwr;
 #if GZ_BOARD_HAS_IMU
 extern lv_obj_t *s_lbl_imu;
 #endif
+#if GZ_BOARD_HAS_SD
+/* Recon line ("Recon off" / "Recon REC 12" ...). Recon's on-screen home since
+ * the radar dial left the ring: a long-press on Status starts / stops it. */
+extern lv_obj_t *s_lbl_rec;
+#endif
 
 /* Build the status label column into `scr` (laid out inside the chrome insets). */
 void gz_ui_status_build(lv_obj_t *scr);

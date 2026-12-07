@@ -2,7 +2,8 @@
  * gz_recon_task.h — microSD card + Recon session writer (P3).
  *
  * One low-priority task owns the SD card (SDMMC 4-bit, pins in gz_board.h). A
- * session is started and stopped from the UI (long-press on the radar); while
+ * session is started and stopped from the UI (long-press on the Status screen;
+ * the legacy radar dial too, behind GZ_UI_RADAR_LEGACY); while
  * one is running the task drains the Recon queue (gz_radar_store) into a CSV
  * file — format in gz_recon.h. Nothing is written unless a session is running,
  * and the card is never formatted.

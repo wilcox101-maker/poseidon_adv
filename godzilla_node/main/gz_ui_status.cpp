@@ -24,6 +24,9 @@ lv_obj_t *s_lbl_pwr;
 #if GZ_BOARD_HAS_IMU
 lv_obj_t *s_lbl_imu;
 #endif
+#if GZ_BOARD_HAS_SD
+lv_obj_t *s_lbl_rec;
+#endif
 
 static lv_obj_t *add_label(lv_obj_t *parent, const lv_font_t *font, uint32_t rgb)
 {
@@ -61,6 +64,9 @@ void gz_ui_status_build(lv_obj_t *scr)
     s_lbl_ble  = add_label(col, &lv_font_montserrat_16, GZ_COL_FOAM);
     s_lbl_wifi = add_label(col, &lv_font_montserrat_16, GZ_COL_FOAM);
     s_lbl_age  = add_label(col, &lv_font_montserrat_16, GZ_COL_FOAM);
+#if GZ_BOARD_HAS_SD
+    s_lbl_rec  = add_label(col, &lv_font_montserrat_16, GZ_COL_FOAM);
+#endif
     s_lbl_mem  = add_label(col, &lv_font_montserrat_14, GZ_COL_DIM);
     s_lbl_hw   = add_label(col, &lv_font_montserrat_14, GZ_COL_DIM);
     s_lbl_touch = add_label(col, &lv_font_montserrat_14, GZ_COL_DIM);
@@ -70,9 +76,14 @@ void gz_ui_status_build(lv_obj_t *scr)
 #if GZ_BOARD_POWER
     s_lbl_pwr   = add_label(col, &lv_font_montserrat_14, GZ_COL_DIM);
 #endif
-    /* Item J: a tap on this screen opens the bench self-test page. */
+    /* Item J: a tap on this screen opens the bench self-test page. On boards
+     * with a TF slot a long-press starts / stops a Recon session. */
     lv_obj_t *hint = add_label(col, &lv_font_montserrat_14, GZ_COL_TEAL);
+#if GZ_BOARD_HAS_SD
+    lv_label_set_text(hint, "tap: self-test | hold: Recon");
+#else
     lv_label_set_text(hint, "tap: self-test");
+#endif
 
     /* Chrome-inset fix: the column is centred, so it only reaches a strip when
      * it is taller than the space between them (the 240x320 ES3C28P). Close
