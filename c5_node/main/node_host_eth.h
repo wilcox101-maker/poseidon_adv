@@ -56,7 +56,7 @@ typedef struct esp_netif_obj esp_netif_t;
  * the radios keep running regardless. */
 int node_host_eth_start(void);
 
-/* True once the Ethernet link is up. Used by the HELLO builder to advertise
+/* True once the Ethernet link is up. Used by the Yo-Ho-Ho builder to advertise
  * POSEI_CAP_ETH. Returns false when Ethernet was never started (autostart off)
  * or the cable is down. */
 bool node_host_eth_link_up(void);
@@ -66,7 +66,7 @@ bool node_host_eth_link_up(void);
  * (not the transient offensive SoftAP). */
 esp_netif_t *node_host_eth_netif(void);
 
-/* Format a short Ethernet status token into out, for the periodic hello line so
+/* Format a short Ethernet status token into out, for the periodic yo-ho-ho line so
  * the state is visible without catching the boot log. One of:
  *   "eth=off"                      bring-up never ran (not a NODE-HOST build)
  *   "eth=down (<err>)"             bring-up failed; <err> is the last error

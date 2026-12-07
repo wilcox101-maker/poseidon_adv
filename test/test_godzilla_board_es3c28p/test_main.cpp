@@ -3,13 +3,13 @@
  * [env:godzilla-es3c28p] builds it. Pins against the lcdwiki table, the
  * capability flags (no RTC / IMU / gauge / mic ADC — and no address macros for
  * them, so code can't reach an absent part), the scan labels, the amp-off
- * level and the HELLO name. */
+ * level and the Yo-Ho-Ho name. */
 #define GZ_BOARD_ES3C28P 1
 #include <unity.h>
 #include <string.h>
 #include "../../godzilla_node/main/gz_board.h"
 #include "../../godzilla_node/main/gz_i2c_scan.h"
-#include "../../godzilla_node/main/gz_hello.h"
+#include "../../godzilla_node/main/gz_yohoho.h"
 #include "../../godzilla_node/main/gz_display.h"
 
 void setUp(void) {}
@@ -83,11 +83,12 @@ static void test_scan_labels(void)
     TEST_ASSERT_EQUAL_STRING("unknown", gz_i2c_expected_device(0x40));   /* mic   */
 }
 
-static void test_hello_name(void)
+static void test_yohoho_name(void)
 {
-    posei_hello_t h;
-    gz_build_hello(&h, 1);
-    TEST_ASSERT_EQUAL_STRING("GODZILLA28", h.name);
+    posei_yohoho_t h;
+    static const uint8_t mac[6] = { 0, 0, 0, 0, 0x0A, 0x2B };
+    gz_build_yohoho(&h, 1, mac);
+    TEST_ASSERT_EQUAL_STRING("POD-0A2B", h.name);   /* board-independent */
 }
 
 /* Internal RAM (bench boot 2026-12-05: 9 KB free, then a priority alert
@@ -111,6 +112,6 @@ int main(int argc, char **argv)
     RUN_TEST(test_lcd_pins);
     RUN_TEST(test_touch_sd_audio);
     RUN_TEST(test_scan_labels);
-    RUN_TEST(test_hello_name);
+    RUN_TEST(test_yohoho_name);
     return UNITY_END();
 }

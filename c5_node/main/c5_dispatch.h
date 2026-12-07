@@ -30,7 +30,7 @@ void c5_dispatch(const uint8_t *src, const posei_msg_t *m);
 const char *c5_node_name(void);
 
 /* Current capability bitfield (POSEI_CAP_*), including POSEI_CAP_ETH when the
- * wired link is up — identical to what HELLO advertises. */
+ * wired link is up — identical to what the Yo-Ho-Ho advertises. */
 uint8_t c5_caps(void);
 
 /* Copy the MAC of the last controller (S3) that sent a command into out[6].

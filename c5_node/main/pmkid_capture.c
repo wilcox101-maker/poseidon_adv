@@ -5,7 +5,7 @@
  * this C5 node can. When POSEIDON sends CMD_PMKID with a target BSSID
  * + 5 GHz channel, we:
  *
- *   1. Disable HELLOs (radio-lock for promisc RX)
+ *   1. Disable Yo-Ho-Hos (radio-lock for promisc RX)
  *   2. Lock to the channel requested
  *   3. Enable promiscuous mode with a WPA2/EAPOL filter
  *   4. Parse EAPOL-Key M1 frames for a PMKID KDE in the key-data
@@ -34,7 +34,7 @@
 
 static const char *TAG = "pmkid";
 
-extern volatile bool g_pause_hello;
+extern volatile bool g_pause_yohoho;
 
 struct pmkid_ctx_t {
     uint8_t  requester[6];
@@ -239,7 +239,7 @@ static void pmkid_task(void *arg)
     }
 
     led_fx_set(LED_MODE_SCAN);
-    g_pause_hello = true;
+    g_pause_yohoho = true;
 
     ESP_LOGI(TAG, "PMKID capture ch=%u dur=%ums bssid=%02x:%02x:%02x:%02x:%02x:%02x",
              ctx->channel, ctx->duration_ms,
@@ -260,11 +260,11 @@ static void pmkid_task(void *arg)
 
     esp_wifi_set_promiscuous(false);
     esp_wifi_set_promiscuous_rx_cb(NULL);
-    /* Restore ch 1 so subsequent HELLOs reach POSEIDON. */
+    /* Restore ch 1 so subsequent Yo-Ho-Hos reach POSEIDON. */
     esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
     s_ctx = NULL;
     led_fx_set(LED_MODE_IDLE);
-    g_pause_hello = false;
+    g_pause_yohoho = false;
 
     free(ctx);
     vTaskDelete(NULL);

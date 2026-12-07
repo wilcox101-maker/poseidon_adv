@@ -29,7 +29,7 @@
 
 static const char *TAG = "apclone";
 
-extern volatile bool g_pause_hello;
+extern volatile bool g_pause_yohoho;
 
 struct apc_ctx_t {
     uint8_t  requester[6];
@@ -68,7 +68,7 @@ static void apc_task(void *arg)
     s_running = true;
 
     led_fx_set(LED_MODE_ATTACK);
-    g_pause_hello = true;
+    g_pause_yohoho = true;
 
     /* Start status while still on ch 1 so POSEIDON hears the ack. */
     esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
@@ -102,7 +102,7 @@ done:
     send_status(ctx->requester, ctx->seq, ctx->channel);
     if (s_ctx == ctx) {
         led_fx_set(LED_MODE_IDLE);
-        g_pause_hello = false;
+        g_pause_yohoho = false;
         s_ctx = NULL;
     }
     s_running = false;

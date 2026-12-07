@@ -36,7 +36,7 @@
 #define POSEI_VERSION 5
 
 enum {
-    POSEI_TYPE_HELLO              = 1,
+    POSEI_TYPE_YOHOHO              = 1,
 
     /* Commands: S3 → C5 (10–29) */
     POSEI_TYPE_CMD_PING           = 10,
@@ -163,8 +163,8 @@ typedef struct __attribute__((packed)) {
     uint8_t  has_5g;
     uint8_t  has_ieee802154;
     uint8_t  caps;    /* POSEI_CAP_* bitfield (0 = legacy node) */
-} posei_hello_t;
-/* HELLO capability bits (posei_hello_t.caps / c5_hello_t.caps). Append-only;
+} posei_yohoho_t;
+/* Yo-Ho-Ho capability bits (posei_yohoho_t.caps / c5_yohoho_t.caps). Append-only;
  * let the hub draw a live sensor map and route per-node offensive commands. */
 #define POSEI_CAP_WIFI24  0x01u  /* 2.4 GHz Wi-Fi radio                      */
 #define POSEI_CAP_WIFI5   0x02u  /* 5 GHz Wi-Fi radio (C5/Trident)           */
@@ -328,7 +328,7 @@ typedef struct __attribute__((packed)) {
 /* ---- wire-size guards (every payload struct must fit one frame) ---- */
 static_assert(sizeof(posei_ap_t)              <= POSEI_PAYLOAD_MAX, "posei_ap_t");
 static_assert(sizeof(posei_zb_t)              <= POSEI_PAYLOAD_MAX, "posei_zb_t");
-static_assert(sizeof(posei_hello_t)           <= POSEI_PAYLOAD_MAX, "posei_hello_t");
+static_assert(sizeof(posei_yohoho_t)           <= POSEI_PAYLOAD_MAX, "posei_yohoho_t");
 static_assert(sizeof(posei_scan_req_t)        <= POSEI_PAYLOAD_MAX, "posei_scan_req_t");
 static_assert(sizeof(posei_deauth_req_t)      <= POSEI_PAYLOAD_MAX, "posei_deauth_req_t");
 static_assert(sizeof(posei_pmkid_req_t)       <= POSEI_PAYLOAD_MAX, "posei_pmkid_req_t");

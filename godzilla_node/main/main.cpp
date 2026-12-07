@@ -1,18 +1,18 @@
 /*
  * main.cpp — GODZILLA node entry.
  *
- * Task 3a: ESP-NOW link + HELLO every 5 s so the Cardputer (S3) registers the
+ * Task 3a: ESP-NOW link + Yo-Ho-Ho every 5 s so the Cardputer (S3) registers the
  * node (C5 -> Diagnostics). Task 3b: continuous passive BLE scan. Task 3c:
  * passive Wi-Fi promiscuous scan hopping 1..13. Both feed gz_batch.h and
  * publish over ESP-NOW on a ~1 s tick.
  *
- * Passive only — nothing transmits except ESP-NOW HELLO/publish.
+ * Passive only — nothing transmits except ESP-NOW Yo-Ho-Ho/publish.
  */
 #include <Arduino.h>
 #include <esp_heap_caps.h>
 
 #include "gz_link.h"
-#include "gz_hello.h"      /* GZ_HELLO_NAME / GZ_ROLE for the boot log */
+#include "gz_yohoho.h"      /* GZ_ROLE for the boot log */
 #include "gz_ble_scan.h"   /* task 3b: passive BLE scan → batch → publish */
 #include "gz_wifi_scan.h"  /* task 3c: passive Wi-Fi scan → batch → publish */
 #include "gz_i2c_scan.h"   /* P2a: boot-time I2C bus probe (touch + RTC) */
@@ -23,13 +23,13 @@
 #include "gz_recon_task.h" /* P3: microSD + Recon session writer */
 #include "gz_board.h"      /* which board: GZ_BOARD_NAME / _HAS_UI / _HAS_SD */
 
-static constexpr uint32_t GZ_HELLO_PERIOD_MS = 5000;
+static constexpr uint32_t GZ_YOHOHO_PERIOD_MS = 5000;
 
 /* malloc() requests at or above this size go to PSRAM first (see setup()). */
 static constexpr size_t GZ_MALLOC_EXTMEM_MIN = 32;
 
 /* This node's id on the fabric; carried in detection batches. The S3 ties it
- * to this node's MAC via the HELLO it hears. */
+ * to this node's MAC via the Yo-Ho-Ho it hears. */
 static constexpr uint8_t GZ_NODE_ID = 2;
 
 void setup()
@@ -89,7 +89,7 @@ void setup()
 
     /* P2a: status screen. Identity first, then the panel + LVGL task. The
      * radios below start either way — headless is still a working node. */
-    gz_stats_set_static(GZ_HELLO_NAME, GZ_LINK_CHANNEL,
+    gz_stats_set_static(gz_link_pod_name(), GZ_LINK_CHANNEL,
                         (uint32_t)(psram / 1024), i2c_found);
 #if GZ_BOARD_HAS_UI
     gz_ui_start();
@@ -106,7 +106,7 @@ void setup()
 #endif
 
     gz_link_init();
-    gz_link_send_hello();        /* announce immediately, like c5_node */
+    gz_link_send_yohoho();        /* announce immediately, like c5_node */
     gz_ble_scan_init(GZ_NODE_ID);
     gz_wifi_scan_init(GZ_NODE_ID);
 
@@ -115,9 +115,9 @@ void setup()
     Serial.printf("  board: %s\n", GZ_BOARD_NAME);
     Serial.printf("  link: WiFi STA ch%u, ESP-NOW, broadcast peer\n",
                   (unsigned)GZ_LINK_CHANNEL);
-    Serial.printf("  HELLO '%s' role=%u every %lu ms\n",
-                  GZ_HELLO_NAME, (unsigned)GZ_ROLE,
-                  (unsigned long)GZ_HELLO_PERIOD_MS);
+    Serial.printf("  Yo-Ho-Ho '%s' role=%u every %lu ms\n",
+                  gz_link_pod_name(), (unsigned)GZ_ROLE,
+                  (unsigned long)GZ_YOHOHO_PERIOD_MS);
     Serial.printf("  BLE: passive scan, publish every %u ms\n",
                   (unsigned)GZ_BLE_PUBLISH_MS);
     Serial.printf("  Wi-Fi: promiscuous mgmt, hop %u..%u @ %u ms, publish every %u ms\n",
@@ -138,11 +138,11 @@ void setup()
 
 void loop()
 {
-    static uint32_t last_hello = 0;
+    static uint32_t last_yohoho = 0;
     uint32_t now = millis();
-    if (now - last_hello >= GZ_HELLO_PERIOD_MS) {
-        last_hello = now;
-        gz_link_send_hello();
+    if (now - last_yohoho >= GZ_YOHOHO_PERIOD_MS) {
+        last_yohoho = now;
+        gz_link_send_yohoho();
     }
     gz_ble_scan_tick();          /* publishes the BLE batch when due */
     gz_wifi_scan_tick();         /* hops channel + publishes the Wi-Fi batch */

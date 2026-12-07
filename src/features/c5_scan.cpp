@@ -39,7 +39,7 @@ static bool c5_saved_add(c5_saved_set &s, const uint8_t key[16]) {
     return true;
 }
 
-/* The C5 pauses its HELLO beacons while mid scan/attack, so right after a
+/* The C5 pauses its Yo-Ho-Ho beacons while mid scan/attack, so right after a
  * deauth its last-seen goes stale and a one-shot online check false-negatives
  * ("no C5 online" when it's right there — hitting Status re-pings and recovers
  * it). This pings the node and waits for a fresh reply for a few seconds before
@@ -243,7 +243,11 @@ void feat_c5_status(void)
             int n = c5_peer_count();
             if (n > 6) n = 6;
             char names[6][16];
-            for (int i = 0; i < n; ++i) c5_peer_name_copy(i, names[i], sizeof(names[i]));
+            uint8_t roles[6];
+            for (int i = 0; i < n; ++i) {
+                c5_peer_name_copy(i, names[i], sizeof(names[i]));
+                roles[i] = c5_peer_role(i);
+            }
             uint32_t age_ms = (n > 0) ? c5_last_seen_ms() : 0;
 
             if ((frame & 7) == 0) Serial.printf("[c5_status] frame=%lu n=%d\n",
@@ -254,14 +258,14 @@ void feat_c5_status(void)
                 last_age_s = 0xFFFFFFFFu;
                 ui_clear_body();
                 d.setTextColor(0xF81F, T_BG);
-                d.setCursor(4, BODY_Y + 2); d.print("C5 NODES");
+                d.setCursor(4, BODY_Y + 2); d.print("PODS");
                 d.drawFastHLine(4, BODY_Y + 12, 80, 0xF81F);
                 if (n == 0) {
                     d.setTextColor(T_BAD, T_BG);
-                    d.setCursor(4, BODY_Y + 24); d.print("NO C5 ONLINE");
+                    d.setCursor(4, BODY_Y + 24); d.print("NO PODS ONLINE");
                     d.setTextColor(T_DIM, T_BG);
-                    d.setCursor(4, BODY_Y + 38); d.print("power on your C5 node.");
-                    d.setCursor(4, BODY_Y + 48); d.print("it broadcasts HELLO every 5s.");
+                    d.setCursor(4, BODY_Y + 38); d.print("power on a pod (TRIDENT C5).");
+                    d.setCursor(4, BODY_Y + 48); d.print("it broadcasts Yo-Ho-Ho every 5s.");
                     d.setCursor(4, BODY_Y + 58); d.print("will auto-connect.");
                 } else {
                     d.setTextColor(T_GOOD, T_BG);
@@ -270,7 +274,9 @@ void feat_c5_status(void)
                     for (int i = 0; i < n; ++i) {
                         d.setTextColor(T_FG, T_BG);
                         d.setCursor(8, BODY_Y + 36 + i * 10);
-                        d.printf("* %s", names[i]);
+                        d.printf("* %-8s", names[i][0] ? names[i] : "POD-?");
+                        d.setTextColor(T_DIM, T_BG);
+                        d.printf("  %s", c5_role_label(roles[i]));
                     }
                 }
             }

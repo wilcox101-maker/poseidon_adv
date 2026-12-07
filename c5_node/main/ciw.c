@@ -30,7 +30,7 @@
 
 static const char *TAG = "ciw";
 
-extern volatile bool g_pause_hello;
+extern volatile bool g_pause_yohoho;
 
 /* Truncated canary strings (<=32 chars) per category — scanner/log robustness
  * test vectors, not working exploits. */
@@ -94,7 +94,7 @@ static void ciw_task(void *arg)
     uint16_t interval = ctx->interval_ms ? ctx->interval_ms : 500;
 
     led_fx_set(LED_MODE_ATTACK);
-    g_pause_hello = true;
+    g_pause_yohoho = true;
 
     ESP_LOGI(TAG, "CIW ch=%u cat=%s(%u) interval=%ums dur=%ums",
              ctx->channel, cat.name, ctx->category, interval, ctx->duration_ms);
@@ -136,7 +136,7 @@ static void ciw_task(void *arg)
     if (s_ctx == ctx) {
         esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
         led_fx_set(LED_MODE_IDLE);
-        g_pause_hello = false;
+        g_pause_yohoho = false;
         s_ctx = NULL;
     }
     s_running = false;

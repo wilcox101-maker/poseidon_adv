@@ -23,6 +23,8 @@ versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 - **GODZILLA ES3C28P installs from bmorcelli Launcher** (bench, Dale, 2026-12-05) — the app-only `godzilla-es3c28p-launcher` BIN (slot layout of `support_files/launcher_8Mb.csv`) installed from SD on a Launcher-equipped unit with no size error. Boot after install and the Waveshare 1.85B Launcher BIN are not covered by this result.
 
 ### Changed
+- **Remote nodes are "pods": on air as `POD-XXXX`** (the owner, 2026-12-07) — the C5 TRIDENT (was `C5-XXXX`) and GODZILLA (was `GODZILLA` / `GODZILLA28` / `GODZILLA206`) both announce `POD-` + the last two bytes of their Wi-Fi STA MAC, from one shared helper (`c5_node/main/pod_name.h`, native-tested). The hub stays `POSEIDON`. The hub's Nodes → Status list is headed **PODS** and shows each pod's product name (TRIDENT / GODZILLA) from its HELLO role; Diagnostics shows it too. The link monitor masks `POD-XXXX` as well as old `C5-XXXX` names. Wire protocol unchanged (name field only). Needs the C5 and GODZILLA reflashed; desk only.
+- **ESP-NOW HELLO renamed "Yo-Ho-Ho"** (the owner, 2026-12-07) — names only, in all ESP-NOW code: `POSEI_TYPE_YOHOHO` / `C5_TYPE_YOHOHO` / `MESH_TYPE_YOHOHO`, `posei_yohoho_t` / `c5_yohoho_t`, `gz_yohoho.h`, log lines (`yo-ho-ho #N ch=C`, `[link] ... yo-ho-ho ok`, `Yo-Ho-Ho 'POD-XXXX' role=`) and on-screen text. Type value 1, struct layout and `POSEI_VERSION` 5 are unchanged, so it is wire-compatible with every flashed v5 hub and node. The link monitor's table is regenerated and its parser reads both the new and the old log wording.
 - **Main menu `5` renamed "C5 nodes" → "Nodes"** — label only; hotkey, description and behaviour unchanged.
 
 ### Fixed

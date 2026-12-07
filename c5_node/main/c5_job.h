@@ -8,9 +8,9 @@
  *   ctx = { requester[6], seq, channel/target, duration, volatile stop }
  *   ISR promiscuous_cb: parse + bounds-check, xQueueSendFromISR(POD)   (IRAM-safe)
  *   drain_task: pop queue, (dedup), set ch1, esp_now_send, restore ch  (task ctx)
- *   task: g_pause_hello=true, set filter+cb+promiscuous, hop/lock loop
+ *   task: g_pause_yohoho=true, set filter+cb+promiscuous, hop/lock loop
  *         until stop/deadline, then teardown (promisc off, cb NULL, ch1,
- *         s_ctx=NULL, g_pause_hello=false, free ctx)
+ *         s_ctx=NULL, g_pause_yohoho=false, free ctx)
  *   start(): restart-race guard — stop old, unregister cb, delay, then spawn
  *   stop():  s_ctx->stop = true
  *

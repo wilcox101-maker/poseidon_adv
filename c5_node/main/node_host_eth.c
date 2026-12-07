@@ -30,7 +30,7 @@
 
 static const char *TAG = "node_host_eth";
 
-/* Link state, published for the HELLO builder (POSEI_CAP_ETH). */
+/* Link state, published for the Yo-Ho-Ho builder (POSEI_CAP_ETH). */
 static volatile bool s_link_up = false;
 
 /* The Ethernet netif, kept so the web UI can read the wired IP and match it
@@ -48,7 +48,7 @@ typedef enum { IPSRC_NONE = 0, IPSRC_DHCP, IPSRC_STATIC } ipsrc_t;
 static volatile ipsrc_t s_ip_source = IPSRC_NONE;
 
 /* Last W5500 VERSIONR byte read by the boot probe, or -1 if not read. Surfaced
- * on the hello line when Ethernet is down, so the version can be read without
+ * on the yo-ho-ho line when Ethernet is down, so the version can be read without
  * catching the boot log (USB serial reconnects too slowly to see boot). */
 static int s_versionr = -1;
 
@@ -267,7 +267,7 @@ int node_host_eth_start(void)
     if (err != ESP_OK) { ESP_LOGE(TAG, "spi_bus_initialize: %s", esp_err_to_name(err)); s_last_err = err; return err; }
 
     /* Read the chip's version register before the driver takes the bus, so a
-     * bring-up failure says which wiring fault it is (and lands on the hello
+     * bring-up failure says which wiring fault it is (and lands on the yo-ho-ho
      * line via s_versionr). */
     w5500_probe_version();
 

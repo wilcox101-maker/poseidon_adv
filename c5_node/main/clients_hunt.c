@@ -27,7 +27,7 @@
 
 static const char *TAG = "clients";
 
-extern volatile bool g_pause_hello;
+extern volatile bool g_pause_yohoho;
 
 /* 5 GHz UNII working set for hop_all. */
 static const uint8_t UNII_CH[] = {
@@ -139,7 +139,7 @@ static void cl_task(void *arg)
     }
 
     led_fx_set(LED_MODE_SCAN);
-    g_pause_hello = true;
+    g_pause_yohoho = true;
 
     s_cur_ch = ctx->hop_all ? UNII_CH[0] : (ctx->channel ? ctx->channel : 1);
 
@@ -170,7 +170,7 @@ static void cl_task(void *arg)
     esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
     s_ctx = NULL;
     led_fx_set(LED_MODE_IDLE);
-    g_pause_hello = false;
+    g_pause_yohoho = false;
 
     free(ctx);
     vTaskDelete(NULL);

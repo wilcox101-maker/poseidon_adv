@@ -37,7 +37,7 @@ void feat_mesh(void)
             if (n == 0) {
                 d.setTextColor(T_DIM, T_BG);
                 d.setCursor(4, BODY_Y + 22);
-                d.print("no peers yet. broadcasting HELLO every 5s.");
+                d.print("no peers yet. Yo-Ho-Ho every 5s.");
                 /* Animate so the wait for the first peer looks alive. */
                 ui_scanning_indicator("meshing", (int)mesh_tx_count());
             } else {

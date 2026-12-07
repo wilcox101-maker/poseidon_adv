@@ -28,7 +28,7 @@
 #define GZ_PARITY(c5, posei) \
     static_assert((int)(c5) == (int)(posei), #c5 " must equal " #posei)
 
-GZ_PARITY(C5_TYPE_HELLO,             POSEI_TYPE_HELLO);
+GZ_PARITY(C5_TYPE_YOHOHO,             POSEI_TYPE_YOHOHO);
 GZ_PARITY(C5_TYPE_CMD_PING,          POSEI_TYPE_CMD_PING);
 GZ_PARITY(C5_TYPE_CMD_SCAN_5G,       POSEI_TYPE_CMD_SCAN_5G);
 GZ_PARITY(C5_TYPE_CMD_SCAN_ZB,       POSEI_TYPE_CMD_SCAN_ZB);
@@ -86,8 +86,8 @@ static_assert((int)C5_VERSION      == (int)POSEI_VERSION,      "wire version (v5
 /* The TIMESET payload must be byte-identical across the two sides. */
 static_assert(sizeof(c5_timeset_t) == sizeof(posei_timeset_t), "timeset payload size");
 
-/* HELLO struct (now carrying caps) must stay byte-identical. */
-static_assert(sizeof(c5_hello_t) == sizeof(posei_hello_t), "hello payload size");
+/* Yo-Ho-Ho struct (now carrying caps) must stay byte-identical. */
+static_assert(sizeof(c5_yohoho_t) == sizeof(posei_yohoho_t), "yo-ho-ho payload size");
 
 void setUp(void) {}
 void tearDown(void) {}

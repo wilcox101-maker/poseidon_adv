@@ -285,13 +285,14 @@ void feat_c5_diag(void)
                 for (int i = 0; i < shown; ++i) {
                     const c5_diag_t &e = nodes[i];
                     int y = BODY_Y + 16 + i * block;
-                    /* line 1: name  caps  online */
+                    /* line 1: name  caps  role  online */
                     d.setTextColor(T_ACCENT, T_BG);
-                    d.setCursor(2, y); d.print(e.name[0] ? e.name : "C5-?");
+                    d.setCursor(2, y); d.print(e.name[0] ? e.name : "POD-?");
                     d.setTextColor(T_DIM, T_BG);
                     d.setCursor(96, y);
                     d.print(e.has_5g ? "5G " : "   ");
                     d.print(e.has_ieee802154 ? "15.4" : "    ");
+                    d.setCursor(140, y); d.print(c5_role_label(e.role));
                     d.setTextColor(e.online ? T_GOOD : T_BAD, T_BG);
                     d.setCursor(190, y); d.print(e.online ? "online" : "OFFLN");
                     /* line 2: rssi  heap  seen */

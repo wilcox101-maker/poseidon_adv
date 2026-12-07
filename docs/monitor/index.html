@@ -132,26 +132,26 @@ footer input[type=text]{flex:1;min-width:200px;font-family:var(--mono)}
       <p>Opens several USB serial ports at once (Web Serial API, Chrome or Edge on desktop), labels each board from its boot banner, and merges every line into one timeline stamped with the PC's clock. Lines the firmware prints about the ESP-NOW link are decoded against the protocol table built from <code>c5_node/main/proto.h</code> and <code>src/c5_cmd.h</code>, and problems are flagged in <b>Issues</b>.</p>
       <h3>What it understands today</h3>
       <ul>
-        <li><b>Trident C5</b>: <code>c5_node: hello #N ch=C</code> (logged every second HELLO, so every 10 s), <code>cmd type=T seq=S from aa:bb:...</code> (the C5 logs every v5 frame it hears, including Godzilla's HELLOs and 60/61 batches), <code>unknown CMD</code>, scan busy and duplicate drops, <code>node_host_eth</code> link, IP and TIMESET lines.</li>
-        <li><b>Godzilla</b>: boot banner, heap line and <code>[link] send FAIL ESP_ERR_...</code> always; built with <code>-DGZ_LINK_DIAG=1</code>, also one <code>[link] ... hello ok|FAIL | sends ok= fail= | ch= | heap_int=</code> line per HELLO and <code>[alert] raise/hide</code>.</li>
+        <li><b>Trident C5</b>: <code>c5_node: yo-ho-ho #N ch=C</code> (logged every second Yo-Ho-Ho, so every 10 s; older builds print <code>hello #N</code>), <code>cmd type=T seq=S from aa:bb:...</code> (S3→C5 commands; builds before #208 also logged Godzilla's Yo-Ho-Hos and 60/61 batches, which current builds drop at debug level), <code>unknown CMD</code>, scan busy and duplicate drops, <code>node_host_eth</code> link, IP and TIMESET lines.</li>
+        <li><b>Godzilla</b>: boot banner, heap line and <code>[link] send FAIL ESP_ERR_...</code> always; built with <code>-DGZ_LINK_DIAG=1</code>, also one <code>[link] ... yo-ho-ho ok|FAIL | sends ok= fail= | ch= | heap_int=</code> line per Yo-Ho-Ho and <code>[alert] raise/hide</code>.</li>
         <li><b>Hub</b>: boot banner, <code>[c5] RESP_STATUS</code>, <code>[c5] HS captured</code>, ESP-NOW version; with <code>-DPOSEIDON_DEBUG_C5</code> also <code>[c5-tx] type= seq=</code> and per-peer <code>rc=</code>, which lets the monitor match each command to the node that logged receiving it.</li>
         <li>Any board: resets and their reason, Guru Meditation, abort, backtraces, brownout, <code>ESP_ERR_*</code>, <code>NO_MEM</code>, ESP-IDF <code>E</code>/<code>W</code> lines.</li>
       </ul>
       <h3>What it flags</h3>
       <ul>
-        <li>A HELLO that comes late: Trident over 25 s between logged HELLOs, Godzilla over 12 s. The hub drops a node after 30 s.</li>
-        <li>HELLO or command traffic on a channel other than 1, a HELLO counter that went backwards (reboot), Godzilla sends that failed between two HELLOs.</li>
+        <li>A Yo-Ho-Ho that comes late: Trident over 25 s between logged Yo-Ho-Hos, Godzilla over 12 s. The hub drops a node after 30 s.</li>
+        <li>Yo-Ho-Ho or command traffic on a channel other than 1, a Yo-Ho-Ho counter that went backwards (reboot), Godzilla sends that failed between two Yo-Ho-Hos.</li>
         <li>A command the hub sent (<code>[c5-tx]</code>) that no connected node logged within 3 s; an unknown command type; a non-zero send <code>rc</code>.</li>
         <li>Crashes, resets other than power-on, low internal heap (under 16 KB free or an 8 KB largest block).</li>
       </ul>
       <h3>Limits</h3>
       <ul>
-        <li>The monitor only sees what the firmware prints. The hub prints nothing on receive today, so hub-side receipt of HELLOs and detections is invisible; a hub feed line is scoped in <code>docs/link-monitor.md</code>.</li>
+        <li>The monitor only sees what the firmware prints. The hub prints nothing on receive today, so hub-side receipt of Yo-Ho-Hos and detections is invisible; a hub feed line is scoped in <code>docs/link-monitor.md</code>.</li>
         <li>Time stamps are the PC's arrival time. USB buffering adds a few milliseconds, so cross-device latency is approximate.</li>
-        <li>Saved logs without time stamps load in file order and are not checked for HELLO gaps unless their lines carry ESP-IDF or <code>t=</code> times.</li>
+        <li>Saved logs without time stamps load in file order and are not checked for Yo-Ho-Ho gaps unless their lines carry ESP-IDF or <code>t=</code> times.</li>
       </ul>
       <h3>Privacy</h3>
-      <p>Everything stays in this browser tab; nothing is uploaded. Exports mask MAC addresses, SSIDs, IP addresses and node names (C5-XXXX) by default, with stable aliases (MAC-1, SSID-2) so correlations survive. Untick <b>Mask exports</b> to keep the originals.</p>
+      <p>Everything stays in this browser tab; nothing is uploaded. Exports mask MAC addresses, SSIDs, IP addresses and pod names (POD-XXXX, and C5-XXXX from older builds) by default, with stable aliases (MAC-1, SSID-2) so correlations survive. Untick <b>Mask exports</b> to keep the originals.</p>
       <h3>Tips</h3>
       <ul>
         <li>Opening a port on some boards resets them; on others use <b>Reset</b> (toggles RTS/DTR like esptool) to see the boot banner that labels the board.</li>
@@ -183,9 +183,9 @@ const PROTO = {
  ],
  "types": {
   "1": {
-   "name": "HELLO",
+   "name": "YOHOHO",
    "dir": "broadcast",
-   "kind": "hello"
+   "kind": "yohoho"
   },
   "10": {
    "name": "CMD_PING",
@@ -461,17 +461,17 @@ const PROTO = {
 <script>
 // BEGIN PARSER (pure: no DOM; exercised by tools/test_link_monitor.mjs)
 const ROLE_INFO = {
-  hub:      {label: 'Hub',      color: '#3fd0c9', helloEvery: 0,     helloGap: 0},
-  godzilla: {label: 'Godzilla', color: '#f0b54a', helloEvery: 5000,  helloGap: 12000},
-  trident:  {label: 'Trident',  color: '#b48cff', helloEvery: 10000, helloGap: 25000},
-  c1:       {label: 'C1',       color: '#7fb6ff', helloEvery: 0,     helloGap: 0},
-  sniffer:  {label: 'Sniffer',  color: '#ff8fb1', helloEvery: 0,     helloGap: 0},
-  other:    {label: 'Device',   color: '#9fb4b9', helloEvery: 0,     helloGap: 0},
+  hub:      {label: 'Hub',      color: '#3fd0c9', yohohoEvery: 0,     yohohoGap: 0},
+  godzilla: {label: 'Godzilla', color: '#f0b54a', yohohoEvery: 5000,  yohohoGap: 12000},
+  trident:  {label: 'Trident',  color: '#b48cff', yohohoEvery: 10000, yohohoGap: 25000},
+  c1:       {label: 'C1',       color: '#7fb6ff', yohohoEvery: 0,     yohohoGap: 0},
+  sniffer:  {label: 'Sniffer',  color: '#ff8fb1', yohohoEvery: 0,     yohohoGap: 0},
+  other:    {label: 'Device',   color: '#9fb4b9', yohohoEvery: 0,     yohohoGap: 0},
 };
 const LINK_CHANNEL = 1;
 const CMD_TIMEOUT_MS = 3000;
 const HEAP_LOW_KB = 16, BLOCK_LOW_KB = 8;
-const CATS = ['hello', 'cmd', 'resp', 'det', 'link', 'alert', 'eth', 'boot', 'crash', 'log'];
+const CATS = ['yohoho', 'cmd', 'resp', 'det', 'link', 'alert', 'eth', 'boot', 'crash', 'log'];
 
 function stripAnsi(s) {
   return s.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/[\r\x00]+/g, '');
@@ -499,7 +499,7 @@ function identify(line) {
   if ((m = line.match(/\[POSEIDON\] (\S+) \(([^)]*)\) boot/))) return {role: 'hub', version: m[1]};
   if ((m = line.match(/\[POSEIDON\] board=\d+ \(([^)]+)\)/))) return {role: 'hub', variant: m[1]};
   if (/POSEIDON GODZILLA node/.test(line)) return {role: 'godzilla'};
-  if ((m = line.match(/HELLO '([^']+)' role=(\d+)/))) return {role: m[2] === '2' ? 'godzilla' : 'trident', name: m[1]};
+  if ((m = line.match(/(?:Yo-Ho-Ho|HELLO) '([^']+)' role=(\d+)/))) return {role: m[2] === '2' ? 'godzilla' : 'trident', name: m[1]};
   if ((m = line.match(/POSEIDON C5 Node '([^']+)' online/))) return {role: 'trident', name: m[1]};
   if (/\b(c5_node|node_host_eth): /.test(line)) return {role: 'trident'};
   if (/^\[(link|alert)\] /.test(line)) return {role: 'godzilla'};
@@ -534,15 +534,15 @@ function classify(line) {
 
   // ---- Trident C5 (ESP-IDF, tag c5_node) ----
   if (tag === 'c5_node') {
-    if ((m = body.match(/^hello #(\d+) ch=(\d+)/))) {
-      ev.cat = 'hello'; ev.dir = 'tx'; ev.type = 1; ev.hello = {n: +m[1], ch: +m[2]};
-      ev.sum = 'HELLO #' + m[1] + ' ch' + m[2];
-      if (+m[2] !== LINK_CHANNEL) { ev.sev = 'warn'; ev.notes.push('HELLO on ch' + m[2] + '; the link is locked to ch' + LINK_CHANNEL); ev.issue = true; }
+    if ((m = body.match(/^(?:yo-ho-ho|hello) #(\d+) ch=(\d+)/))) {
+      ev.cat = 'yohoho'; ev.dir = 'tx'; ev.type = 1; ev.yohoho = {n: +m[1], ch: +m[2]};
+      ev.sum = 'Yo-Ho-Ho #' + m[1] + ' ch' + m[2];
+      if (+m[2] !== LINK_CHANNEL) { ev.sev = 'warn'; ev.notes.push('Yo-Ho-Ho on ch' + m[2] + '; the link is locked to ch' + LINK_CHANNEL); ev.issue = true; }
       return ev;
     }
     if ((m = body.match(/^cmd type=(\d+) seq=(\d+) from ([0-9a-f]{2}:[0-9a-f]{2})/i))) {
       const ti = typeInfo(+m[1]);
-      ev.cat = ti.kind === 'hello' ? 'hello' : (ti.kind === 'other' ? 'cmd' : ti.kind);
+      ev.cat = ti.kind === 'yohoho' ? 'yohoho' : (ti.kind === 'other' ? 'cmd' : ti.kind);
       ev.dir = 'rx'; ev.type = +m[1]; ev.seq = +m[2]; ev.fromPrefix = m[3].toLowerCase();
       ev.sum = 'RX ' + ti.name + ' seq ' + m[2];
       if (!ti.known) { ev.sev = 'err'; ev.notes.push('type ' + m[1] + ' is not in protocol v' + PROTO.version); ev.issue = true; }
@@ -581,13 +581,13 @@ function classify(line) {
   }
 
   // ---- Godzilla diag build ----
-  if ((m = line.match(/^\[link\] t=(\d+)s hello (ok|FAIL) \| sends ok=(\d+) fail=(\d+) \| ch=(\d+) \| heap_int=(\d+) min=(\d+) blk=(\d+)/))) {
-    ev.cat = 'hello'; ev.dir = 'tx'; ev.type = 1; ev.devMs = +m[1] * 1000;
-    ev.hello = {ok: m[2] === 'ok', sendsOk: +m[3], sendsFail: +m[4], ch: +m[5]};
+  if ((m = line.match(/^\[link\] t=(\d+)s (?:yo-ho-ho|hello) (ok|FAIL) \| sends ok=(\d+) fail=(\d+) \| ch=(\d+) \| heap_int=(\d+) min=(\d+) blk=(\d+)/))) {
+    ev.cat = 'yohoho'; ev.dir = 'tx'; ev.type = 1; ev.devMs = +m[1] * 1000;
+    ev.yohoho = {ok: m[2] === 'ok', sendsOk: +m[3], sendsFail: +m[4], ch: +m[5]};
     ev.heap = {free: +m[6], min: +m[7], blk: +m[8]};
-    ev.sum = 'HELLO ' + m[2] + ' ch' + m[5];
-    if (m[2] !== 'ok') { ev.sev = 'err'; ev.issue = true; ev.notes.push('HELLO send failed'); }
-    if (+m[5] !== LINK_CHANNEL) { ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true; ev.notes.push('radio on ch' + m[5] + ' at HELLO time; the link is ch' + LINK_CHANNEL); }
+    ev.sum = 'Yo-Ho-Ho ' + m[2] + ' ch' + m[5];
+    if (m[2] !== 'ok') { ev.sev = 'err'; ev.issue = true; ev.notes.push('Yo-Ho-Ho send failed'); }
+    if (+m[5] !== LINK_CHANNEL) { ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true; ev.notes.push('radio on ch' + m[5] + ' at Yo-Ho-Ho time; the link is ch' + LINK_CHANNEL); }
     heapNotes(ev);
     return ev;
   }
@@ -621,7 +621,7 @@ function classify(line) {
     ev.sum = 'TX ' + ti.name + ' seq ' + m[2];
     ev.notes.push(m[3] + ' peer(s), ch' + m[6]);
     if (!ti.known) { ev.sev = 'err'; ev.issue = true; ev.notes.push('type ' + m[1] + ' is not in protocol v' + PROTO.version); }
-    if (+m[3] === 0) { ev.sev = 'warn'; ev.issue = true; ev.notes.push('no node in the peer table: is the node sending HELLOs on v' + PROTO.version + '?'); }
+    if (+m[3] === 0) { ev.sev = 'warn'; ev.issue = true; ev.notes.push('no node in the peer table: is the node sending Yo-Ho-Hos on v' + PROTO.version + '?'); }
     if (m[4] === '0') { ev.sev = 'err'; ev.issue = true; ev.notes.push('ESP-NOW not started on the hub'); }
     if (+m[6] !== LINK_CHANNEL) { ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true; ev.notes.push('hub radio on ch' + m[6] + '; the link is ch' + LINK_CHANNEL); }
     return ev;
@@ -659,7 +659,7 @@ function heapNotes(ev) {
   if (h.blk !== undefined && kb(h.blk) < BLOCK_LOW_KB) { ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true; ev.notes.push('largest internal block ' + kb(h.blk) + ' KB: ESP-NOW sends may fail with NO_MEM'); }
 }
 
-/* Cross-device state: sources, HELLO cadence, TX→RX matching, issues. */
+/* Cross-device state: sources, Yo-Ho-Ho cadence, TX→RX matching, issues. */
 class Engine {
   constructor() {
     this.sources = new Map();   // id -> source
@@ -674,8 +674,8 @@ class Engine {
   addSource(id, opts = {}) {
     const s = {id, label: opts.label || ('Device ' + id), role: opts.role || 'other', roleFixed: !!opts.role,
       labelFixed: !!opts.labelFixed, name: '', variant: '', version: '', offline: !!opts.offline, live: !opts.offline,
-      macs: new Set(), lines: 0, hellos: 0, errors: 0, warns: 0, noMem: 0, lastHello: null, helloFlagged: false,
-      lastHelloN: null, lastSendsFail: null, heap: null};
+      macs: new Set(), lines: 0, yohohos: 0, errors: 0, warns: 0, noMem: 0, lastYohoho: null, yohohoFlagged: false,
+      lastYohohoN: null, lastSendsFail: null, heap: null};
     this.sources.set(id, s);
     return s;
   }
@@ -708,7 +708,7 @@ class Engine {
     if (ev.sev === 'err') s.errors++;
     if (ev.sev === 'warn') s.warns++;
 
-    if (ev.cat === 'hello' && ev.dir === 'tx') this.onHello(s, ev);
+    if (ev.cat === 'yohoho' && ev.dir === 'tx') this.onYohoho(s, ev);
     if (ev.dir === 'tx' && ev.seq !== undefined && ev.type >= 10 && ev.type <= 29) this.pending.set(ev.type + ':' + ev.seq, ev);
     if (ev.dir === 'rx' && ev.seq !== undefined) this.onRx(s, ev);
 
@@ -719,31 +719,31 @@ class Engine {
   }
   /* Clock for cadence checks: device time when the line carries it, else PC time. */
   clock(s, ev) { return s.offline ? (ev.devMs !== undefined ? ev.devMs : null) : ev.t; }
-  onHello(s, ev) {
-    s.hellos++;
+  onYohoho(s, ev) {
+    s.yohohos++;
     const now = this.clock(s, ev);
-    const gapMax = this.roleOf(s).helloGap;
-    if (now !== null && s.lastHello !== null && gapMax) {
-      const gap = now - s.lastHello;
-      if (gap > gapMax && !s.helloFlagged) {
+    const gapMax = this.roleOf(s).yohohoGap;
+    if (now !== null && s.lastYohoho !== null && gapMax) {
+      const gap = now - s.lastYohoho;
+      if (gap > gapMax && !s.yohohoFlagged) {
         ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true;
-        ev.notes.push('HELLO gap ' + (gap / 1000).toFixed(1) + ' s (expected about ' + this.roleOf(s).helloEvery / 1000 + ' s; the hub drops a node after 30 s)');
+        ev.notes.push('Yo-Ho-Ho gap ' + (gap / 1000).toFixed(1) + ' s (expected about ' + this.roleOf(s).yohohoEvery / 1000 + ' s; the hub drops a node after 30 s)');
       } else if (gap < 0) {
         ev.notes.push('device clock went backwards: reboot?');
       }
     }
-    if (ev.hello && ev.hello.n !== undefined) {
-      if (s.lastHelloN !== null && ev.hello.n < s.lastHelloN) { ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true; ev.notes.push('HELLO counter reset ' + s.lastHelloN + ' → ' + ev.hello.n + ': the C5 rebooted'); }
-      s.lastHelloN = ev.hello.n;
+    if (ev.yohoho && ev.yohoho.n !== undefined) {
+      if (s.lastYohohoN !== null && ev.yohoho.n < s.lastYohohoN) { ev.sev = ev.sev === 'err' ? 'err' : 'warn'; ev.issue = true; ev.notes.push('Yo-Ho-Ho counter reset ' + s.lastYohohoN + ' → ' + ev.yohoho.n + ': the C5 rebooted'); }
+      s.lastYohohoN = ev.yohoho.n;
     }
-    if (ev.hello && ev.hello.sendsFail !== undefined) {
-      if (s.lastSendsFail !== null && ev.hello.sendsFail > s.lastSendsFail) {
-        ev.sev = 'err'; ev.issue = true; ev.notes.push((ev.hello.sendsFail - s.lastSendsFail) + ' ESP-NOW send(s) failed since the last HELLO');
+    if (ev.yohoho && ev.yohoho.sendsFail !== undefined) {
+      if (s.lastSendsFail !== null && ev.yohoho.sendsFail > s.lastSendsFail) {
+        ev.sev = 'err'; ev.issue = true; ev.notes.push((ev.yohoho.sendsFail - s.lastSendsFail) + ' ESP-NOW send(s) failed since the last Yo-Ho-Ho');
       }
-      s.lastSendsFail = ev.hello.sendsFail;
+      s.lastSendsFail = ev.yohoho.sendsFail;
     }
-    if (now !== null) s.lastHello = now;
-    s.helloFlagged = false;
+    if (now !== null) s.lastYohoho = now;
+    s.yohohoFlagged = false;
   }
   onRx(s, ev) {
     const key = ev.type + ':' + ev.seq;
@@ -789,12 +789,12 @@ class Engine {
         'no connected node logged ' + ti.name + ' seq ' + tx.seq + ' within ' + CMD_TIMEOUT_MS / 1000 + ' s', tx.id));
     }
     for (const s of this.sources.values()) {
-      const gapMax = this.roleOf(s).helloGap;
-      if (!s.live || !gapMax || s.lastHello === null || s.helloFlagged) continue;
-      if (now - s.lastHello > gapMax) {
-        s.helloFlagged = true;
-        raised.push(this.synthetic(s.id, now, 'HELLO MISSING', 'warn',
-          'no HELLO logged for ' + ((now - s.lastHello) / 1000).toFixed(0) + ' s (expected every ' + this.roleOf(s).helloEvery / 1000 + ' s; the hub drops a node after 30 s)'));
+      const gapMax = this.roleOf(s).yohohoGap;
+      if (!s.live || !gapMax || s.lastYohoho === null || s.yohohoFlagged) continue;
+      if (now - s.lastYohoho > gapMax) {
+        s.yohohoFlagged = true;
+        raised.push(this.synthetic(s.id, now, 'Yo-Ho-Ho MISSING', 'warn',
+          'no Yo-Ho-Ho logged for ' + ((now - s.lastYohoho) / 1000).toFixed(0) + ' s (expected every ' + this.roleOf(s).yohohoEvery / 1000 + ' s; the hub drops a node after 30 s)'));
       }
     }
     return raised;
@@ -824,7 +824,7 @@ class Masker {
     s = s.replace(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/g, v => (v === '0.0.0.0' ? v : this.alias('IP', v)));
     s = s.replace(/\b(e?ssid\s*(?:[:=]\s*|\s+))('[^']*'|"[^"]*"|[^\s|,]+)/gi, (_, p, v) => p + this.alias('SSID', v.replace(/^['"]|['"]$/g, '')));
     s = s.replace(/\b(apclone|cloning|SoftAP|connected to|AP) '([^']*)'/gi, (_, p, v) => p + " '" + this.alias('SSID', v) + "'");
-    s = s.replace(/\bC5-[0-9A-F]{4}\b/g, v => this.alias('NODE', v));
+    s = s.replace(/\b(?:POD|C5)-[0-9A-F]{4}\b/g, v => this.alias('NODE', v));
     return s;
   }
 }
@@ -916,11 +916,11 @@ function updateCard(s) {
   if (s.version) meta.push(s.version);
   if (s.variant && !s.label.includes(s.variant)) meta.push(s.variant);
   el.querySelector('.meta').textContent = meta.join(' · ');
-  const helloAge = (s.lastHello !== null && s.live) ? ((Date.now() - s.lastHello) / 1000).toFixed(0) + ' s ago' : '–';
+  const yohohoAge = (s.lastYohoho !== null && s.live) ? ((Date.now() - s.lastYohoho) / 1000).toFixed(0) + ' s ago' : '–';
   const heap = s.heap && s.heap.free !== undefined ? Math.round(s.heap.free / 1024) + ' KB' + (s.heap.blk !== undefined ? ' / blk ' + Math.round(s.heap.blk / 1024) : '') : '–';
   el.querySelector('.stats').innerHTML =
-    `<span>lines <b>${s.lines}</b></span><span>HELLOs <b>${s.hellos}</b></span>` +
-    `<span>last HELLO <b>${helloAge}</b></span><span>heap <b>${heap}</b></span>` +
+    `<span>lines <b>${s.lines}</b></span><span>Yo-Ho-Hos <b>${s.yohohos}</b></span>` +
+    `<span>last Yo-Ho-Ho <b>${yohohoAge}</b></span><span>heap <b>${heap}</b></span>` +
     `<span class="${s.errors ? 'sev-err' : ''}">errors <b>${s.errors}</b></span><span class="${s.noMem ? 'sev-err' : ''}">NO_MEM <b>${s.noMem}</b></span>`;
   const reopen = el.querySelector('.reopen');
   if (reopen) reopen.disabled = !!(p && p.open);
@@ -1114,7 +1114,7 @@ function refreshFilters() {
   const fc = $('#fCat'); fc.innerHTML = '';
   for (const k of CATS) {
     const c = document.createElement('span');
-    c.className = 'chip' + (filt.cat.has(k) ? ' off' : ''); c.textContent = k;
+    c.className = 'chip' + (filt.cat.has(k) ? ' off' : ''); c.textContent = k === 'yohoho' ? 'yo-ho-ho' : k;
     c.onclick = () => { filt.cat.has(k) ? filt.cat.delete(k) : filt.cat.add(k); refreshFilters(); rerender(); };
     fc.appendChild(c);
   }
@@ -1160,10 +1160,10 @@ function refreshIssues(force) {
   const roles = Object.entries(PROTO.roles).map(([v, n]) => `<code>${v}</code> = ${esc(n)}`).join(', ');
   $('#proto').innerHTML =
     `<p>ESP-NOW wire protocol <b>v${PROTO.version}</b>, magic <code>0x${PROTO.magic.toString(16).toUpperCase()}</code> ("POSE"), ${PROTO.header_bytes}-byte header, payload up to ${PROTO.payload_max} bytes, channel ${LINK_CHANNEL}. ` +
-    `Generated from <code>${PROTO.sources.join('</code> and <code>')}</code> by <code>tools/gen_monitor_protocol.py</code>; CI fails if this table or the two headers drift apart. HELLO roles: ${roles}.</p>` +
+    `Generated from <code>${PROTO.sources.join('</code> and <code>')}</code> by <code>tools/gen_monitor_protocol.py</code>; CI fails if this table or the two headers drift apart. Yo-Ho-Ho roles: ${roles}.</p>` +
     `<h3>Message types</h3><table><thead><tr><th>Type</th><th>Name</th><th>Kind</th><th>Direction</th><th>Note</th></tr></thead><tbody>${t}</tbody></table>` +
     `<h3>Detection families (types 60/61)</h3><table><thead><tr><th>Value</th><th>Name</th><th>Note</th></tr></thead><tbody>${f}</tbody></table>` +
-    `<h3>HELLO capability bits</h3><table><thead><tr><th>Bit</th><th>Name</th><th>Note</th></tr></thead><tbody>${c}</tbody></table>`;
+    `<h3>Yo-Ho-Ho capability bits</h3><table><thead><tr><th>Bit</th><th>Name</th><th>Note</th></tr></thead><tbody>${c}</tbody></table>`;
 })();
 
 // ---------- tabs ----------
@@ -1230,7 +1230,7 @@ $('#btnExportJson').onclick = () => {
   const out = {
     tool: 'poseidon-link-monitor', exported: new Date().toISOString(), protocol_version: PROTO.version, masked: !!mk,
     devices: [...engine.sources.values()].map(s => ({id: s.id, label: m(s.label), role: s.role, fw: s.version, variant: s.variant, saved_log: s.offline,
-      lines: s.lines, hellos: s.hellos, errors: s.errors, no_mem: s.noMem})),
+      lines: s.lines, yohohos: s.yohohos, errors: s.errors, no_mem: s.noMem})),
     events: exportEvents().map(ev => ({id: ev.id, t: new Date(ev.t).toISOString(), dev: ev.src, cat: ev.cat, sev: ev.sev, type: ev.type,
       type_name: ev.type !== undefined ? typeInfo(ev.type).name : undefined, seq: ev.seq, dir: ev.dir, link: ev.link, summary: m(ev.sum),
       text: m(ev.text), notes: ev.notes.map(m)})),
@@ -1243,7 +1243,7 @@ $('#btnExportJson').onclick = () => {
 $('#btnPause').onclick = () => { paused = !paused; $('#btnPause').textContent = paused ? 'Resume scroll' : 'Pause scroll'; if (!paused) { const tl = $('#timeline'); tl.scrollTop = tl.scrollHeight; } };
 $('#btnClear').onclick = () => {
   engine.events = []; engine.issues = []; engine.pending.clear(); engine.t0 = null;
-  for (const s of engine.sources.values()) Object.assign(s, {lines: 0, hellos: 0, errors: 0, warns: 0, noMem: 0, lastHello: null, helloFlagged: false, lastHelloN: null, lastSendsFail: null});
+  for (const s of engine.sources.values()) Object.assign(s, {lines: 0, yohohos: 0, errors: 0, warns: 0, noMem: 0, lastYohoho: null, yohohoFlagged: false, lastYohohoN: null, lastSendsFail: null});
   rerender(); refreshIssues(true); for (const s of engine.sources.values()) updateCard(s);
 };
 function refreshSendPorts() {

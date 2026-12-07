@@ -7,7 +7,7 @@
  * mesh concept — drop devices around a target, control from one.
  *
  * Protocol v1 (intentionally simple):
- *   every 5s each node broadcasts a HELLO frame (node id, role, heap,
+ *   every 5s each node broadcasts a Yo-Ho-Ho frame (node id, role, heap,
  *   gps fix if any) to the ESP-NOW broadcast address. Nodes maintain
  *   a peer table with last-seen timestamps. Peers not heard from in
  *   30s are evicted.
@@ -19,7 +19,7 @@
 #include <Arduino.h>
 
 #define MESH_MAX_PEERS     8
-#define MESH_HELLO_MS      5000
+#define MESH_YOHOHO_MS      5000
 #define MESH_TIMEOUT_MS    30000
 
 struct mesh_peer_t {
@@ -40,6 +40,6 @@ void mesh_stop(void);
 /* Copy current peer table. Returns count written. */
 int mesh_peers(mesh_peer_t *out, int max);
 
-/* Total HELLOs sent since begin(). */
+/* Total Yo-Ho-Hos sent since begin(). */
 uint32_t mesh_tx_count(void);
 uint32_t mesh_rx_count(void);

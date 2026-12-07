@@ -196,7 +196,7 @@ static void deauth_targeted_task(void *arg)
      * undo, its setup. */
     if (s_ctx == r) {
         esp_wifi_set_promiscuous(false);
-        /* Restore ch 1 so subsequent HELLOs / cmd-acks reach POSEIDON. */
+        /* Restore ch 1 so subsequent Yo-Ho-Hos / cmd-acks reach POSEIDON. */
         esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
         led_fx_set(LED_MODE_IDLE);
         s_ctx = NULL;

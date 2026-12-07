@@ -27,7 +27,7 @@
 
 static const char *TAG = "spectrum";
 
-extern volatile bool g_pause_hello;
+extern volatile bool g_pause_yohoho;
 
 /* Working set: 2.4 GHz 1..13 + a representative 5 GHz spread = 22 channels
  * (<=24 so it fits one batch / the S3's latest-snapshot slot). */
@@ -65,7 +65,7 @@ static void sp_task(void *arg)
     s_ctx = ctx;
 
     led_fx_set(LED_MODE_SCAN);
-    g_pause_hello = true;
+    g_pause_yohoho = true;
 
     ESP_LOGI(TAG, "spectrum sweep (%u ch) dur=%ums", (unsigned)SWEEP_N, ctx->duration_ms);
 
@@ -113,7 +113,7 @@ static void sp_task(void *arg)
     esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
     s_ctx = NULL;
     led_fx_set(LED_MODE_IDLE);
-    g_pause_hello = false;
+    g_pause_yohoho = false;
 
     free(ctx);
     vTaskDelete(NULL);

@@ -1,14 +1,14 @@
 /* Native Unity test for the GODZILLA AMOLED-2.06 board map (port unit 1):
  * godzilla_node/main/gz_board.h with GZ_BOARD_AMOLED206 defined, as
  * [env:godzilla-amoled206] builds it. Pins against the Waveshare wiki table,
- * the capability flags, the boot-scan labels and the HELLO name. The 1.85B
+ * the capability flags, the boot-scan labels and the Yo-Ho-Ho name. The 1.85B
  * map keeps its own test (test_godzilla_board). */
 #define GZ_BOARD_AMOLED206 1
 #include <unity.h>
 #include <string.h>
 #include "../../godzilla_node/main/gz_board.h"
 #include "../../godzilla_node/main/gz_i2c_scan.h"
-#include "../../godzilla_node/main/gz_hello.h"
+#include "../../godzilla_node/main/gz_yohoho.h"
 #include "../../godzilla_node/main/gz_touch.h"   /* FocalTech parser on this board */
 
 void setUp(void) {}
@@ -82,11 +82,12 @@ static void test_scan_labels(void)
     TEST_ASSERT_EQUAL_STRING("unknown", gz_i2c_expected_device(0x55));
 }
 
-static void test_hello_name(void)
+static void test_yohoho_name(void)
 {
-    posei_hello_t h;
-    gz_build_hello(&h, 123);
-    TEST_ASSERT_EQUAL_STRING("GODZILLA206", h.name);
+    posei_yohoho_t h;
+    static const uint8_t mac[6] = { 0, 0, 0, 0, 0xBE, 0xEF };
+    gz_build_yohoho(&h, 123, mac);
+    TEST_ASSERT_EQUAL_STRING("POD-BEEF", h.name);   /* board-independent */
     TEST_ASSERT_EQUAL_UINT8(GZ_ROLE, h.role);
     TEST_ASSERT_TRUE(strlen(h.name) < sizeof h.name);
 }
@@ -117,7 +118,7 @@ int main(int argc, char **argv)
     RUN_TEST(test_i2c_bus_and_parts);
     RUN_TEST(test_sd_spi_and_keys);
     RUN_TEST(test_scan_labels);
-    RUN_TEST(test_hello_name);
+    RUN_TEST(test_yohoho_name);
     RUN_TEST(test_touch_ft3168_clamp);
     return UNITY_END();
 }

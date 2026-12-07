@@ -90,7 +90,7 @@ typedef struct {
     uint32_t wifi_delta, ble_delta, rate_window_ms;
     bool     wifi_any, ble_any;
 
-    /* ESP-NOW link to the S3: a HELLO has been sent (link up) and the age of the
+    /* ESP-NOW link to the S3: a Yo-Ho-Ho has been sent (link up) and the age of the
      * newest detection publish. */
     bool     link_up;
     bool     has_published;

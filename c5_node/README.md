@@ -31,7 +31,7 @@ Types (see `proto.h` for the full set and payload structs):
 
 | Type | Name | Direction | Payload |
 |------|------|-----------|---------|
-| 1    | HELLO            | both  | name, heap, role, caps |
+| 1    | Yo-Ho-Ho            | both  | name, heap, role, caps |
 | 10   | CMD_PING         | S3→C5 | — |
 | 11   | CMD_SCAN_5G      | S3→C5 | duration_ms |
 | 12   | CMD_SCAN_ZB      | S3→C5 | channel or 0xFF for hop |
@@ -76,7 +76,7 @@ idf.py -p /dev/ttyUSB0 flash monitor
 
 Protocol **v5** (ESP-NOW v2 flag day — variable-length frames up to a
 1024-byte payload; requires ESP-IDF >= 5.4 on both chips, which they run).
-Implements HELLO/PING, 5 GHz scan, **5 GHz deauth**, **PMKID capture**, and
+Implements Yo-Ho-Ho/PING, 5 GHz scan, **5 GHz deauth**, **PMKID capture**, and
 **Zigbee / 802.15.4 sniff**, all driven from POSEIDON over ESP-NOW, plus
 2.4 GHz scan and GPS passthrough. Full Tier 1 (probe sniff, deauth detect,
 client hunt, spectrum) and Tier 2 (beacon spam, CIW, AP clone, Karma) command
@@ -104,8 +104,8 @@ shows link/IP, time and its source, capabilities, ESP-NOW peers, uptime, heap an
 firmware, and issues the node's existing commands (`POST /api/cmd?type=…`) through
 the same dispatch the ESP-NOW path uses.
 
-**Finding the IP without the boot log:** on a NODE-HOST build the periodic `hello`
-line carries the wired state, e.g. `hello #N ch=1 eth=up ip=192.168.137.50 (static)`
+**Finding the IP without the boot log:** on a NODE-HOST build the periodic `yo-ho-ho`
+line carries the wired state, e.g. `yo-ho-ho #N ch=1 eth=up ip=192.168.137.50 (static)`
 or `eth=no-link`, so you can read it at any time.
 
 **No router?** Bench builds (`C5_BENCH=1`) fall back to a static address if DHCP

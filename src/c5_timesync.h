@@ -6,12 +6,12 @@
  * The Cardputer already seeds its own wall clock from GPS UTC (gps.cpp). A
  * detection node (GODZILLA on the RTC-less ES3C28P, or any RTC that drifted or
  * was never set) can only publish passively, so the Cardputer pushes it the
- * time as one additive downlink (CMD_TIMESET, c5_cmd.h / proto.h). Nodes HELLO
- * periodically, so the send is driven off HELLOs rather than a timer: on each
- * HELLO we ask "is this peer due a time-set?" — true on its first HELLO once
+ * time as one additive downlink (CMD_TIMESET, c5_cmd.h / proto.h). Nodes Yo-Ho-Ho
+ * periodically, so the send is driven off Yo-Ho-Hos rather than a timer: on each
+ * Yo-Ho-Ho we ask "is this peer due a time-set?" — true on its first Yo-Ho-Ho once
  * our clock is valid (covers a fresh pairing AND a node that joined before the
  * GPS fix), then again only every resync interval (covers soft-clock drift on
- * the RTC-less node without spending airtime on every HELLO).
+ * the RTC-less node without spending airtime on every Yo-Ho-Ho).
  *
  * Passive: CMD_TIMESET is a command the node only RECEIVES; nothing here arms a
  * transmitter. The existing ESP-NOW command path already unicasts to peers.
@@ -28,8 +28,8 @@
 
 /* Re-push the time to a peer at most this often (ms). 30 min bounds the
  * RTC-less soft-clock's drift while keeping the airtime cost one frame per peer
- * per half-hour. Driven off HELLO arrivals, so the real cadence is the slower
- * of this and the node's HELLO period. */
+ * per half-hour. Driven off Yo-Ho-Ho arrivals, so the real cadence is the slower
+ * of this and the node's Yo-Ho-Ho period. */
 #define C5_TIMESET_RESYNC_MS (30u * 60u * 1000u)
 
 /* A wall-clock epoch counts as real (settable onward to a node) only once it is
