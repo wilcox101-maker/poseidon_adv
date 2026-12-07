@@ -16,6 +16,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <lvgl.h>
+#include "gz_alert_log.h"   /* gz_alert_event_t, GZ_ALERT_LOG_MAX */
 
 /* Build the (hidden) overlay on the top layer. Call once from the UI task. */
 void gz_ui_alert_build(void);
@@ -37,3 +38,8 @@ bool gz_ui_alert_take_hunt(void);
 
 /* True while the overlay is visible. */
 bool gz_ui_alert_active(void);
+
+/* Alert history, UI task only: copy up to `max` of the last GZ_ALERT_LOG_MAX
+ * raises, newest first; returns the count. *total (optional) gets the raises
+ * since boot, including any the ring has dropped. RAM only: empty after boot. */
+int gz_ui_alert_history(gz_alert_event_t *out, int max, uint32_t *total);

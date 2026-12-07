@@ -186,6 +186,63 @@ static void test_hit_nearest_live_within_tolerance(void)
                                            20, 160, x, y, 22));
 }
 
+/* "With you for N min" (PUIE eval #10): first_seen_ms marks the start of the
+ * current continuous stay; a gap of a full TTL starts a new one. */
+static void test_with_you_tracks_continuous_presence(void)
+{
+    static gz_radar_table_t t;
+    gz_radar_clear(&t);
+    const uint8_t a[6] = { 0x02, 0x11, 0x22, 0x33, 0x44, 0x55 };
+
+    int i = gz_radar_note(&t, GZ_RADAR_BLE, a, 0, -60, POSEI_DET_FAM_AIRTAG, 1000u);
+    TEST_ASSERT_EQUAL_UINT32(1000u, t.e[i].first_seen_ms);
+    TEST_ASSERT_EQUAL_UINT32(0u, gz_radar_with_you_ms(&t.e[i], 1000u));
+
+    /* Seen every 30 s for 5 min: one stay, first_seen unchanged. */
+    for (uint32_t ms = 31000u; ms <= 301000u; ms += 30000u)
+        gz_radar_note(&t, GZ_RADAR_BLE, a, 0, -60, POSEI_DET_FAM_AIRTAG, ms);
+    TEST_ASSERT_EQUAL_UINT32(1000u, t.e[i].first_seen_ms);
+    TEST_ASSERT_EQUAL_UINT32(300000u, gz_radar_with_you_ms(&t.e[i], 301000u));
+    TEST_ASSERT_EQUAL_UINT32(310000u, gz_radar_with_you_ms(&t.e[i], 311000u));
+
+    /* Unseen for a full TTL: no longer with you. */
+    TEST_ASSERT_EQUAL_UINT32(0u, gz_radar_with_you_ms(&t.e[i], 301000u + GZ_RADAR_TTL_MS));
+
+    /* Back after the gap: a new stay starts, the hit count carries on. */
+    uint32_t back = 301000u + GZ_RADAR_TTL_MS + 5000u;
+    gz_radar_note(&t, GZ_RADAR_BLE, a, 0, -58, POSEI_DET_FAM_AIRTAG, back);
+    TEST_ASSERT_EQUAL_UINT32(back, t.e[i].first_seen_ms);
+    TEST_ASSERT_EQUAL_UINT32(12000u, gz_radar_with_you_ms(&t.e[i], back + 12000u));
+    TEST_ASSERT_EQUAL_UINT16(12, t.e[i].hits);
+
+    /* Just inside the TTL is still the same stay. */
+    uint32_t near = back + GZ_RADAR_TTL_MS - 1u;
+    gz_radar_note(&t, GZ_RADAR_BLE, a, 0, -58, POSEI_DET_FAM_AIRTAG, near);
+    TEST_ASSERT_EQUAL_UINT32(back, t.e[i].first_seen_ms);
+}
+
+static void test_with_you_wrap_safe_and_reset_on_eviction(void)
+{
+    static gz_radar_table_t t;
+    gz_radar_clear(&t);
+    const uint8_t a[6] = { 0x02, 0, 0, 0, 0, 0x01 };
+    const uint32_t t0 = 0xFFFFF000u;                   /* just before millis() wraps */
+    int i = gz_radar_note(&t, GZ_RADAR_BLE, a, 0, -60, POSEI_DET_FAM_TILE, t0);
+    gz_radar_note(&t, GZ_RADAR_BLE, a, 0, -60, POSEI_DET_FAM_TILE, t0 + 20000u);  /* wrapped */
+    TEST_ASSERT_EQUAL_UINT32(t0, t.e[i].first_seen_ms);
+    TEST_ASSERT_EQUAL_UINT32(20000u, gz_radar_with_you_ms(&t.e[i], t0 + 20000u));
+
+    /* Fill the table: a reused (evicted) slot starts its own stay. */
+    gz_radar_clear(&t);
+    for (int k = 0; k < GZ_RADAR_MAX; ++k) {
+        uint8_t b[6] = { 0x02, 0, 0, 0, (uint8_t)(k >> 8), (uint8_t)(k + 1) };
+        gz_radar_note(&t, GZ_RADAR_BLE, b, 0, -70, POSEI_DET_FAM_BLE_GENERIC, 100u + (uint32_t)k);
+    }
+    const uint8_t c[6] = { 0x02, 0xCC, 0, 0, 0, 0x01 };
+    int j = gz_radar_note(&t, GZ_RADAR_BLE, c, 0, -70, POSEI_DET_FAM_TILE, 5000u);
+    TEST_ASSERT_EQUAL_UINT32(5000u, t.e[j].first_seen_ms);
+}
+
 int main(void)
 {
     UNITY_BEGIN();
@@ -200,5 +257,7 @@ int main(void)
     RUN_TEST(test_angle_stable_and_spread);
     RUN_TEST(test_xy_compass);
     RUN_TEST(test_hit_nearest_live_within_tolerance);
+    RUN_TEST(test_with_you_tracks_continuous_presence);
+    RUN_TEST(test_with_you_wrap_safe_and_reset_on_eviction);
     return UNITY_END();
 }

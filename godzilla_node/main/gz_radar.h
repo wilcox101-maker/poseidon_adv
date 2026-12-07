@@ -35,7 +35,7 @@
 
 #include "../../c5_node/main/proto.h"   /* POSEI_DET_FAM_* */
 
-#define GZ_RADAR_MAX          48       /* rows kept (48 x 24 B)            */
+#define GZ_RADAR_MAX          48       /* rows kept (48 x 28 B)            */
 #define GZ_RADAR_TTL_MS       60000u   /* a dot leaves the dial after 60 s */
 #define GZ_RADAR_FADE_MS      30000u   /* ...and dims after 30 s           */
 #define GZ_RADAR_RSSI_STRONG  (-35)    /* at/above: innermost radius       */
@@ -54,6 +54,9 @@ typedef struct {
     uint8_t  family;        /* POSEI_DET_FAM_*, sticky once specific   */
     uint16_t hits;          /* published sightings, saturating         */
     uint32_t last_seen_ms;
+    uint32_t first_seen_ms; /* start of the current continuous presence:
+                             * reset when the row is new or was not live
+                             * (unseen >= GZ_RADAR_TTL_MS) — "with you since" */
     uint32_t log_ms;        /* Recon: when this row was last logged    */
     bool     logged;        /* Recon: logged in the current session    */
 } gz_radar_row_t;
@@ -109,6 +112,10 @@ static inline int gz_radar_note(gz_radar_table_t *t, uint8_t kind,
         t->e[i].hits   = 0;
         t->e[i].logged = false;
         t->e[i].log_ms = 0;
+        t->e[i].first_seen_ms = now_ms;
+    } else if ((uint32_t)(now_ms - t->e[i].last_seen_ms) >= GZ_RADAR_TTL_MS) {
+        /* It left (not live) and came back: a new stay, not one long one. */
+        t->e[i].first_seen_ms = now_ms;
     }
     gz_radar_row_t *r = &t->e[i];
     r->aux  = aux;
@@ -136,6 +143,16 @@ static inline void gz_radar_note_batch(gz_radar_table_t *t, uint8_t kind,
 static inline bool gz_radar_live(const gz_radar_row_t *r, uint32_t now_ms)
 {
     return (uint32_t)(now_ms - r->last_seen_ms) < GZ_RADAR_TTL_MS;
+}
+
+/* How long this device has been with you: ms since the start of its current
+ * continuous presence, or 0 if it is no longer live. A gap of a full radar TTL
+ * (60 s) starts a new stay, so "with you for N min" never spans an absence.
+ * Unsigned subtraction: millis() wrap is safe. */
+static inline uint32_t gz_radar_with_you_ms(const gz_radar_row_t *r, uint32_t now_ms)
+{
+    if ((uint32_t)(now_ms - r->last_seen_ms) >= GZ_RADAR_TTL_MS) return 0u;
+    return (uint32_t)(now_ms - r->first_seen_ms);
 }
 
 /* ---- classification ------------------------------------------------------ */

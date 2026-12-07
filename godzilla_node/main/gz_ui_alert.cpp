@@ -9,6 +9,7 @@
  */
 #include "gz_ui_alert.h"
 #include "gz_alert.h"          /* pure gating + priority + rate-limit helpers */
+#include "gz_alert_log.h"      /* on-device alert history ring */
 #include "gz_radar_store.h"    /* gz_radar_snapshot */
 #include "gz_radar.h"          /* severity, family name, row geometry */
 #include "gz_geom.h"           /* the one geometry source */
@@ -48,6 +49,8 @@ static int       s_track_w;
 static lv_obj_t *s_hunt_btn;       /* HUNT: dismiss + hunt this device    */
 static lv_obj_t *s_hunt_lbl;
 static bool      s_hunt_req;       /* HUNT tapped; gz_ui.cpp goes to Hunt */
+
+static gz_alert_log_t s_log;       /* alert history (UI task only) */
 
 static bool     s_open;
 static uint32_t s_raised_ms;
@@ -245,6 +248,7 @@ static void show(const gz_radar_row_t *r, bool always_on, uint32_t now_ms)
                   (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
 #endif
     populate(r);
+    gz_alert_log_raise(&s_log, r, now_ms);
     s_dev_kind = r->kind;
     memcpy(s_dev_addr, r->addr, 6);
     s_raised_ms = now_ms;
@@ -280,6 +284,8 @@ void gz_ui_alert_tick(uint16_t alert_mask, bool always_on, uint32_t now_ms)
         if (sel >= 0 && rows[sel].kind == s_dev_kind &&
             memcmp(rows[sel].addr, s_dev_addr, 6) == 0) {
             populate(&rows[sel]);
+            gz_alert_log_update(&s_log, rows[sel].kind, rows[sel].addr,
+                                rows[sel].rssi, now_ms);
             lv_obj_set_style_bg_opa(s_panel, always_on ? LV_OPA_70 : LV_OPA_COVER, 0);
         }
         return;
@@ -328,3 +334,10 @@ bool gz_ui_alert_take_hunt(void)
 }
 
 bool gz_ui_alert_active(void) { return s_open; }
+
+int gz_ui_alert_history(gz_alert_event_t *out, int max, uint32_t *total)
+{
+    if (total) *total = s_log.total;
+    if (!out || max <= 0) return 0;
+    return gz_alert_log_copy(&s_log, out, max);
+}
