@@ -36,7 +36,7 @@ build_board() {   # $1 board-define  $2 name  $3 has_rtc
   local DEF="$1" NAME="$2" RTC="$3" OD="$B/o_$2"; mkdir -p "$OD"
   local C="-O0 -w -std=gnu++17 -I$LVGL -I$M $CONF $DEF"
   local OBJS=""
-  for f in gz_ui_chrome gz_ui_list gz_ui_hunt gz_ui_lab gz_ui_status; do
+  for f in gz_ui_chrome gz_ui_list gz_ui_hunt gz_ui_lab gz_ui_status gz_ui_help; do
     g++ $C -c "$M/$f.cpp" -o "$OD/$f.o"; OBJS="$OBJS $OD/$f.o"
   done
   g++ $C -DBOARD_NAME="\"$NAME\"" -c "$HERE/render.cpp" -o "$OD/render.o"

@@ -81,6 +81,14 @@ not a bearing the single-vantage node can derive, so it is being retired. Design
 [`docs/godzilla-list-view-design.md`](../docs/godzilla-list-view-design.md),
 [`docs/godzilla-ui-redesign-design.md`](../docs/godzilla-ui-redesign-design.md).
 
+**First-run gesture card.** On first boot (and once after the upgrade that adds it) a card names the
+gesture set: swipe to step, swipe down for home, tap the top bar for all screens, hold for the
+screen's action and, on the watch boards, swipe up on the watch face. Only its **GOT IT** button dismisses it;
+that sets `GZ_UI_FLAG_HELP_SEEN` in the persisted settings, so it does not come back. A tap elsewhere
+leaves it up, and a priority alert still takes the first tap. Card logic and layout are native-tested
+(`test/test_godzilla_help`). Renders: [ES3C28P](../docs/screens/godzilla/es3c28p-help.png) ·
+[1.85B](../docs/screens/godzilla/185b-help.png) · [AMOLED 2.06](../docs/screens/godzilla/amoled206-help.png).
+
 ## Rules
 
 - **Passive only.** The node transmits ESP-NOW publish/Yo-Ho-Ho frames and nothing else. Any future
