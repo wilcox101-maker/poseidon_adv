@@ -96,3 +96,18 @@ bool gz_clock_now(uint32_t now_ms, gz_datetime_t *out)
 #include "gz_status.h"
 void gz_clock_publish(const gz_watch_clock_t *c) { (void)c; }
 void gz_stats_snapshot(gz_status_t *out) { memset(out, 0, sizeof *out); out->rtc_ok = true; }
+
+/* ---- Settings screen (customiser) ---------------------------------------- */
+/* The customiser persists through gz_face_store (Arduino Preferences on the
+ * device) and live-applies through gz_ui.cpp. Neither exists on the host:
+ * load = factory defaults sanitised for this board, save / apply = no-ops. */
+#include "ui/faces/gz_face_store.h"
+#include "ui/faces/gz_face_caps.h"
+#include "gz_ui.h"
+void gz_face_store_load(gz_ui_settings_t *s)
+{
+    gz_ui_settings_defaults(s);
+    gz_ui_settings_sanitise(s, GZ_FACE_BOARD_CAPS);
+}
+void gz_face_store_save(const gz_ui_settings_t *s) { (void)s; }
+void gz_ui_apply_settings(const gz_ui_settings_t *s) { (void)s; }

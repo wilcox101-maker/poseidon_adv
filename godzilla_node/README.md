@@ -81,6 +81,11 @@ not a bearing the single-vantage node can derive, so it is being retired. Design
 [`docs/godzilla-list-view-design.md`](../docs/godzilla-list-view-design.md),
 [`docs/godzilla-ui-redesign-design.md`](../docs/godzilla-ui-redesign-design.md).
 
+**Settings.** The hub has a gear tile that opens Settings: **Alerts** (turn each alerting family on or
+off; the overlay follows at once) on every board, and **Case finish** for the watch on RTC boards. Done or a
+swipe down goes back. Renders: [ES3C28P](../docs/screens/godzilla/es3c28p-settings.png) ·
+[1.85B](../docs/screens/godzilla/185b-settings.png) · [AMOLED 2.06](../docs/screens/godzilla/amoled206-settings.png).
+
 **First-run gesture card.** On first boot (and once after the upgrade that adds it) a card names the
 gesture set: swipe to step, swipe down for home, tap the top bar for all screens, hold for the
 screen's action and, on the watch boards, swipe up on the watch face. Only its **GOT IT** button dismisses it;

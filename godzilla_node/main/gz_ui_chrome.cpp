@@ -36,6 +36,7 @@ enum { ID_TOP = 0, ID_PREV, ID_HOME, ID_NEXT, ID_HUB };
 static gz_ui_chrome_cb_t s_cb;
 static const char *const *s_names;
 static int       s_count;
+static int       s_ntiles;      /* hub tiles: s_count, + 1 with a Settings tile */
 static int       s_badge_tile = -1;
 
 static lv_obj_t *s_top, *s_bottom, *s_hub;
@@ -130,9 +131,11 @@ static void chrome_event_cb(lv_event_t *e)
         else if (id == ID_HUB) {
             lv_point_t p;
             lv_indev_get_point(lv_indev_active(), &p);
-            int t = gz_nav_hub_hit(s_count, s_hub_box.x, s_hub_box.y, s_hub_box.w,
+            int t = gz_nav_hub_hit(s_ntiles, s_hub_box.x, s_hub_box.y, s_hub_box.w,
                                    s_hub_box.h, HUB_GAP, (int)p.x, (int)p.y);
-            if (t >= 0) {
+            if (t >= s_count) {
+                if (s_cb.settings) s_cb.settings();       /* the gear tile */
+            } else if (t >= 0) {
                 if (s_cb.hub_pick) s_cb.hub_pick(t);
             } else if (p.x < s_hub_box.x || p.y < s_hub_box.y ||
                        p.x >= s_hub_box.x + s_hub_box.w ||
@@ -191,9 +194,9 @@ static void build_hub(lv_obj_t *top, const gz_nav_chrome_t *g,
         s_hub_box.h = GZ_UI_H - g->inset_top - g->inset_bottom - 2 * m;
     }
 
-    for (int i = 0; i < s_count; ++i) {
+    for (int i = 0; i < s_ntiles; ++i) {
         int x, y, w, h;
-        if (!gz_nav_hub_cell(s_count, s_hub_box.x, s_hub_box.y, s_hub_box.w,
+        if (!gz_nav_hub_cell(s_ntiles, s_hub_box.x, s_hub_box.y, s_hub_box.w,
                              s_hub_box.h, HUB_GAP, i, &x, &y, &w, &h)) continue;
         lv_obj_t *t = plain_obj(s_hub);
         lv_obj_set_pos(t, x, y);
@@ -217,9 +220,11 @@ static void build_hub(lv_obj_t *top, const gz_nav_chrome_t *g,
         int ih = lv_font_get_line_height(FONT_ICON);
         int nh = lv_font_get_line_height(FONT_BAR);
         int y0 = (h - ih - 4 - nh) / 2;
-        lv_obj_t *ic = mk_label(t, FONT_ICON, COL_TEAL, icons[i]);
+        bool gear = (i >= s_count);                /* the Settings tile, last */
+        lv_obj_t *ic = mk_label(t, FONT_ICON, gear ? COL_DIM : COL_TEAL,
+                                gear ? LV_SYMBOL_SETTINGS : icons[i]);
         lv_obj_align(ic, LV_ALIGN_TOP_MID, 0, y0);
-        lv_obj_t *nm = mk_label(t, FONT_BAR, COL_FOAM, s_names[i]);
+        lv_obj_t *nm = mk_label(t, FONT_BAR, COL_FOAM, gear ? "Settings" : s_names[i]);
         lv_obj_align(nm, LV_ALIGN_TOP_MID, 0, y0 + ih + 4);
 
         if (i == s_badge_tile) {
@@ -299,6 +304,8 @@ void gz_ui_chrome_build(const char *const *names, const char *const *icons,
     if (count > GZ_NAV_MAX_SCREENS) count = GZ_NAV_MAX_SCREENS;
     s_names = names;
     s_count = count;
+    s_ntiles = count;
+    if (cb->settings && count < GZ_NAV_MAX_SCREENS) s_ntiles = count + 1;
     s_badge_tile = badge_tile;
     s_cb = *cb;
 
