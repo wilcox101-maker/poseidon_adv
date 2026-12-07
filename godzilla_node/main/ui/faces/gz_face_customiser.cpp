@@ -18,6 +18,8 @@
 #include "../../gz_accent.h"   /* the one accent palette (unit 6) */
 #include "../../gz_alerts_page.h"  /* Alerts subpage pure model (row<->bit, count) */
 #include "../../gz_ui.h"           /* gz_ui_apply_settings — live apply (item I) */
+#include "../../gz_cust_rows.h"    /* which rows this board shows (Settings entry) */
+#include "../../gz_board.h"        /* GZ_BOARD_HAS_RTC: the watch, so Finish */
 
 #include <stdio.h>
 
@@ -30,8 +32,18 @@
 /* Accent swatches come from the one shared palette, gz_accent_rgb (unit 6), so
  * the customiser and every face show the same nine colours. */
 
-enum { ROW_FACE = 0, ROW_ACCENT, ROW_FINISH, ROW_BG, ROW_AON, ROW_ALERTS,
-       ROW_SLOT0, ROW_SLOT1, ROW_SLOT2, ROW_SLOT3, ROW_COUNT };
+/* Face / accent / background / always-on / pod rows have no live consumer until
+ * a face dispatcher exists (the watch is always the Classic face), so they stay
+ * off the page by default. 1 restores the full set. */
+#ifndef GZ_CUST_FACE_ROWS
+#define GZ_CUST_FACE_ROWS 0
+#endif
+
+enum { ROW_FACE = GZ_CUST_ROW_FACE, ROW_ACCENT = GZ_CUST_ROW_ACCENT,
+       ROW_FINISH = GZ_CUST_ROW_FINISH, ROW_BG = GZ_CUST_ROW_BG,
+       ROW_AON = GZ_CUST_ROW_AON, ROW_ALERTS = GZ_CUST_ROW_ALERTS,
+       ROW_SLOT0 = GZ_CUST_ROW_SLOT0, ROW_DONE = GZ_CUST_ROW_DONE,
+       ROW_COUNT = GZ_CUST_ROW_COUNT };
 
 /* Case-finish swatch colours — the Classic watch's gold / silver case metal
  * (gz_ui_watch.cpp COL_BRASS_GOLD / COL_BRASS_SILVER), shown as a preview dot. */
@@ -40,9 +52,12 @@ static const uint32_t FINISH_SWATCH[GZ_FINISH_COUNT] = { 0xC9A227, 0xC7CCD4 };
 static gz_ui_settings_t s_set;
 static gz_rect_t        s_box;
 static gz_cust_list_t   s_main_L;      /* main-page row geometry (gz_cust_layout.h) */
-static lv_obj_t        *s_val[ROW_COUNT];
+static lv_obj_t        *s_val[ROW_COUNT];   /* by row id; nullptr when not shown */
 static lv_obj_t        *s_accent_sw;
 static lv_obj_t        *s_finish_sw;
+static uint8_t          s_rows[ROW_COUNT];  /* shown row ids, in page order */
+static int              s_nrows;
+static void           (*s_on_done)(void);
 
 /* ---- Alerts subpage state (one page shown at a time) --------------------- */
 static lv_obj_t        *s_alerts_scr;                      /* full-screen overlay */
@@ -115,6 +130,7 @@ static void row_value(int row, char *out, size_t n)
     case ROW_BG:     snprintf(out, n, "%s", s_set.background == GZ_BG_TEXTURE ? "Texture" : "Black"); break;
     case ROW_AON:    snprintf(out, n, "%s", s_set.always_on ? "On" : "Off");    break;
     case ROW_ALERTS: snprintf(out, n, "%d/%d on", gz_alerts_count_on(s_set.alert_mask), GZ_ALERTS_TOTAL); break;
+    case ROW_DONE:   snprintf(out, n, "%s", "");                                break;
     default:         snprintf(out, n, "%s", comp_name(s_set.slots[row - ROW_SLOT0])); break;
     }
 }
@@ -123,12 +139,15 @@ static void refresh_rows(void)
 {
     char buf[16];
     for (int r = 0; r < ROW_COUNT; ++r) {
+        if (!s_val[r]) continue;
         row_value(r, buf, sizeof buf);
         lv_label_set_text(s_val[r], buf);
     }
-    lv_obj_set_style_bg_color(s_accent_sw, lv_color_hex(gz_accent_rgb(s_set.accent)), 0);
-    uint8_t fin = s_set.finish < GZ_FINISH_COUNT ? s_set.finish : GZ_FINISH_GOLD;
-    lv_obj_set_style_bg_color(s_finish_sw, lv_color_hex(FINISH_SWATCH[fin]), 0);
+    if (s_accent_sw)
+        lv_obj_set_style_bg_color(s_accent_sw, lv_color_hex(gz_accent_rgb(s_set.accent)), 0);
+    uint8_t fin = s_set.finish < GZ_FINISH_COUNT ? s_set.finish : (uint8_t)GZ_FINISH_GOLD;
+    if (s_finish_sw)
+        lv_obj_set_style_bg_color(s_finish_sw, lv_color_hex(FINISH_SWATCH[fin]), 0);
 }
 
 /* ---- Alerts subpage ------------------------------------------------------ */
@@ -251,55 +270,68 @@ void gz_face_customiser_build(lv_obj_t *scr)
     gz_face_store_load(&s_set);                 /* saved + sanitised for this board */
 
     s_box  = gz_safe_box(GZ_UI_W, GZ_UI_H, GZ_UI_ROUND, GZ_UI_S(6));
-    /* Title gets its own line inside the box; the ten rows divide the rest
-     * evenly (gz_cust_layout.h — render review: the title used to overlap the
-     * first row). */
+    /* Only rows with a live consumer on this board (gz_cust_rows.h), then Done.
+     * Title gets its own line inside the box; the rows divide the rest evenly
+     * (gz_cust_layout.h), capped so a short page keeps list-height rows. */
+    s_nrows = gz_cust_main_rows(GZ_BOARD_HAS_RTC != 0, GZ_CUST_FACE_ROWS != 0, s_rows);
     int th  = gz_cust_band_h(lv_font_get_line_height(&lv_font_montserrat_12), GZ_UI_S(4));
-    s_main_L = gz_cust_list(s_box, th, 0, ROW_COUNT);   /* no footer */
+    s_main_L = gz_cust_list(s_box, th, 0, s_nrows);    /* no footer */
+    s_main_L.row_h = gz_cust_cap_row_h(s_main_L.row_h, GZ_UI_S(44));
+    s_main_L.footer_y = s_main_L.rows_y + s_main_L.row_h * s_nrows;
 
     static const char *const NAME[ROW_COUNT] = {
-        "Face", "Accent", "Finish", "Background", "Always-on", "Alerts",
-        "Pod 1", "Pod 2", "Pod 3", "Pod 4",
+        "Face", "Accent", "Case finish", "Background", "Always-on", "Alerts",
+        "Pod 1", "Pod 2", "Pod 3", "Pod 4", "Done",
     };
     int valx = s_box.x + s_box.w / 2;
     int lh14 = lv_font_get_line_height(&lv_font_montserrat_14);
-    for (int r = 0; r < ROW_COUNT; ++r) {
-        int y = gz_cust_row_text_y(&s_main_L, r, lh14);
+    for (int r = 0; r < ROW_COUNT; ++r) s_val[r] = nullptr;
+    s_accent_sw = s_finish_sw = nullptr;
+    int sw = GZ_UI_S(12);
+    for (int i = 0; i < s_nrows; ++i) {
+        int row = s_rows[i];
+        bool done = (row == ROW_DONE);
+        int y = gz_cust_row_text_y(&s_main_L, i, lh14);
         /* row strip */
         lv_obj_t *strip = plain_obj(scr);
         lv_obj_set_size(strip, s_box.w, s_main_L.row_h - 2);
-        lv_obj_set_pos(strip, s_box.x, s_main_L.rows_y + r * s_main_L.row_h + 1);
+        lv_obj_set_pos(strip, s_box.x, s_main_L.rows_y + i * s_main_L.row_h + 1);
         lv_obj_set_style_bg_color(strip, lv_color_hex(COL_ROW), 0);
-        lv_obj_set_style_bg_opa(strip, (r & 1) ? LV_OPA_40 : LV_OPA_20, 0);
+        lv_obj_set_style_bg_opa(strip, (i & 1) ? LV_OPA_40 : LV_OPA_20, 0);
         lv_obj_set_style_radius(strip, 4, 0);
 
-        label_tl(scr, COL_NAME, s_box.x + GZ_UI_S(6), y, NAME[r]);
-        s_val[r] = label_tl(scr, COL_VALUE, valx + GZ_UI_S(16), y, "");
+        if (done) {
+            /* Done: centred, title colour, like the Alerts page's Back. */
+            lv_obj_t *d = label_tl(scr, COL_TITLE, 0, y, LV_SYMBOL_LEFT " Done");
+            lv_obj_align(d, LV_ALIGN_TOP_MID, 0, y);
+            continue;
+        }
+        label_tl(scr, COL_NAME, s_box.x + GZ_UI_S(6), y, NAME[row]);
+        s_val[row] = label_tl(scr, COL_VALUE, valx + GZ_UI_S(16), y, "");
+
+        /* Accent + finish swatches sit just left of their row values. */
+        int sy = s_main_L.rows_y + i * s_main_L.row_h + (s_main_L.row_h - sw) / 2;
+        if (row == ROW_ACCENT || row == ROW_FINISH) {
+            lv_obj_t *o = plain_obj(scr);
+            lv_obj_set_size(o, sw, sw);
+            lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0);
+            lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+            if (row == ROW_FINISH) {
+                lv_obj_set_style_border_width(o, 1, 0);
+                lv_obj_set_style_border_color(o, lv_color_hex(COL_NAME), 0);
+                s_finish_sw = o;
+            } else {
+                s_accent_sw = o;
+            }
+            lv_obj_align(o, LV_ALIGN_TOP_LEFT, valx - GZ_UI_S(2), sy);
+        }
     }
-
-    /* Accent + finish swatches sit just left of their row values. */
-    int sw = GZ_UI_S(12);
-    s_accent_sw = plain_obj(scr);
-    lv_obj_set_size(s_accent_sw, sw, sw);
-    lv_obj_set_style_radius(s_accent_sw, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_opa(s_accent_sw, LV_OPA_COVER, 0);
-    lv_obj_align(s_accent_sw, LV_ALIGN_TOP_LEFT, valx - GZ_UI_S(2),
-                 s_main_L.rows_y + ROW_ACCENT * s_main_L.row_h + (s_main_L.row_h - sw) / 2);
-
-    s_finish_sw = plain_obj(scr);
-    lv_obj_set_size(s_finish_sw, sw, sw);
-    lv_obj_set_style_radius(s_finish_sw, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_opa(s_finish_sw, LV_OPA_COVER, 0);
-    lv_obj_set_style_border_width(s_finish_sw, 1, 0);
-    lv_obj_set_style_border_color(s_finish_sw, lv_color_hex(COL_NAME), 0);
-    lv_obj_align(s_finish_sw, LV_ALIGN_TOP_LEFT, valx - GZ_UI_S(2),
-                 s_main_L.rows_y + ROW_FINISH * s_main_L.row_h + (s_main_L.row_h - sw) / 2);
 
     /* Title band. */
     lv_obj_t *t = lv_label_create(scr);
     lv_obj_set_style_text_font(t, &lv_font_montserrat_12, 0);
     lv_obj_set_style_text_color(t, lv_color_hex(COL_TITLE), 0);
-    lv_label_set_text(t, "CUSTOMISE");
+    lv_label_set_text(t, "SETTINGS");
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, s_box.y);
 
     build_alerts_page(scr);         /* the Alerts subpage overlay (hidden) */
@@ -318,9 +350,11 @@ void gz_face_customiser_tap(int x, int y)
 {
     if (s_on_alerts) { alerts_tap(x, y); return; }   /* subpage owns the taps */
 
-    int row = gz_cust_row_at(&s_main_L, s_box, x, y, ROW_COUNT);
-    if (row < 0) return;
+    int idx = gz_cust_row_at(&s_main_L, s_box, x, y, s_nrows);
+    if (idx < 0) return;
+    int row = s_rows[idx];
 
+    if (row == ROW_DONE)   { if (s_on_done) s_on_done(); return; }  /* leave Settings */
     if (row == ROW_ALERTS) { show_alerts_page(); return; }  /* open, nothing to save */
 
     const uint8_t caps = GZ_FACE_BOARD_CAPS;
@@ -342,6 +376,7 @@ void gz_face_customiser_tap(int x, int y)
         break;
     default: {
         int slot = row - ROW_SLOT0;
+        if (slot < 0 || slot >= GZ_FACE_SLOTS) return;
         s_set.slots[slot] =
             (uint8_t)gz_cust_cycle_comp((gz_comp_id_t)s_set.slots[slot], +1, caps);
         break;
@@ -353,3 +388,12 @@ void gz_face_customiser_tap(int x, int y)
 }
 
 const gz_ui_settings_t *gz_face_customiser_settings(void) { return &s_set; }
+
+void gz_face_customiser_set_on_done(void (*fn)(void)) { s_on_done = fn; }
+
+bool gz_face_customiser_back(void)
+{
+    if (!s_on_alerts) return false;
+    hide_alerts_page();
+    return true;
+}
