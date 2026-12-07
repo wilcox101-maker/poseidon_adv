@@ -7,8 +7,9 @@
  *   - top bar: screen name, one dot per screen (current lit), alert count,
  *     link dot. A tap opens / closes the hub.
  *   - bottom bar: previous, home, next.
- *   - hub: a launcher overlay with one tile per screen; a tap on a tile jumps
- *     there, a tap outside the grid closes it.
+ *   - hub: a launcher overlay with one tile per screen, plus an optional
+ *     Settings (gear) tile; a tap on a tile jumps there, a tap outside the grid
+ *     closes it.
  *
  * This file only draws and reports input. The navigation rules are the pure,
  * host-tested gz_nav.h; gz_ui.cpp owns the gz_nav_t and the screens, and is
@@ -38,6 +39,9 @@ typedef struct {
     void (*hub_toggle)(void);       /* top bar, or a tap outside the grid */
     void (*hub_pick)(int tile);     /* tile index == screen index    */
     void (*gesture)(lv_dir_t dir);  /* a swipe that began on the chrome / hub */
+    void (*settings)(void);         /* optional: adds a gear tile after the
+                                     * screens; tapping it calls this. NULL =
+                                     * no tile. */
 } gz_ui_chrome_cb_t;
 
 /* Where the strips sit on this board and what they cost a screen. Pure
