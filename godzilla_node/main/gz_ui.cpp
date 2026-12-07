@@ -48,6 +48,7 @@
 #include "gz_ui_help.h"      /* nav redesign §3: first-run gesture help card (top layer) */
 #include "gz_help.h"         /* help card: pure show / mark-seen rules */
 #include "ui/faces/gz_face_customiser.h" /* Settings screen (hub gear tile) */
+#include "gz_ui_history.h"   /* Alert log page (hub Log tile) */
 #include "gz_alert.h"        /* chrome alert count: which radar rows are alert-eligible */
 #include "gz_radar_store.h"  /* chrome alert count: radar snapshot */
 #include "ui/faces/gz_face_store.h" /* persisted face settings (finish, alert mask) */
@@ -209,6 +210,9 @@ static bool      s_in_selftest = false;
  * screen like the self-test page: outside the swipe ring, chrome hidden. */
 static lv_obj_t *s_scr_settings = nullptr;
 static bool      s_in_settings  = false;
+/* Alert log (hub Log tile): the same kind of standalone page. */
+static lv_obj_t *s_scr_log = nullptr;
+static bool      s_in_log  = false;
 static void go_to(int idx);                      /* used by settings_close, below */
 static bool      s_touch_seen  = false;   /* at least one tap registered */
 /* Capture-rate baseline: previous frame/advert counts and when they were read,
@@ -496,6 +500,15 @@ static void selftest_close(void)
     chrome_sync_visible(millis());
 }
 
+/* Alert log: back to whichever ring screen was showing when it opened. */
+static void log_close(void)
+{
+    if (!s_in_log) return;
+    s_in_log = false;
+    go_to(s_cur);
+    chrome_sync_visible(millis());
+}
+
 /* Settings: back to whichever ring screen was showing when it opened. */
 static void settings_close(void)
 {
@@ -598,7 +611,7 @@ static void chrome_refresh(uint32_t now)
  * page, off on the watch face outside a peek, on everywhere else. */
 static void chrome_sync_visible(uint32_t now)
 {
-    bool full_page = s_in_selftest || s_in_settings || gz_ui_alert_active();
+    bool full_page = s_in_selftest || s_in_settings || s_in_log || gz_ui_alert_active();
     gz_ui_chrome_set_visible(
         gz_nav_chrome_visible(full_page, s_nav.hub_open, s_cur == GZ_SCR_WATCH,
                               gz_nav_peek_left(now, s_peek_until)));
@@ -637,12 +650,14 @@ static void nav_gesture(lv_dir_t dir)
 /* The priority alert takes the first tap anywhere (its panel is not
  * clickable, so every tap handler asks here first). A tap on the overlay's
  * HUNT button also made that device the hunt target: show Hunt, leaving the
- * self-test page if it was up. */
+ * self-test, Settings or Alert log page if one was up. */
 static bool alert_tap(void)
 {
     if (!gz_ui_alert_tap()) return false;
     if (gz_ui_alert_take_hunt()) {
-        s_in_selftest  = false;
+        s_in_selftest  = false;          /* leave any standalone page */
+        s_in_settings  = false;
+        s_in_log       = false;
         s_nav.hub_open = false;
         go_to(GZ_SCR_HUNT);
         nav_apply(false);            /* hub + chrome in line with the new screen */
@@ -676,10 +691,24 @@ static void chrome_hub_pick(int tile)
     nav_apply(gz_nav_hub_pick(&s_nav, tile));
 }
 
+/* The hub's Log tile: close the hub and open the Alert log over the ring. */
+static void chrome_alert_log(void)
+{
+    if (alert_tap()) return;
+    if (!s_scr_log) return;
+    s_nav.hub_open = false;
+    gz_ui_chrome_hub_show(false);
+    gz_ui_history_refresh(millis());
+    gz_ui_history_show();                 /* newest at the top */
+    s_in_log = true;
+    chrome_sync_visible(millis());
+    lv_screen_load(s_scr_log);
+}
+
 /* The hub's gear tile: close the hub and open Settings over the ring. */
 static void chrome_settings(void)
 {
-    if (gz_ui_alert_tap()) return;
+    if (alert_tap()) return;
     if (!s_scr_settings) return;
     s_nav.hub_open = false;
     gz_ui_chrome_hub_show(false);
@@ -730,6 +759,34 @@ static void screen_event_cb(lv_event_t *e)
         return;
     }
 
+    /* Alert log: tap a row to hunt that device, tap the header to go back;
+     * swipe down / right is Back too. */
+    if (s_in_log) {
+        if (code == LV_EVENT_PRESSED) {
+            s_suppress_click = false;
+        } else if (code == LV_EVENT_GESTURE) {
+            s_suppress_click = true;
+            lv_dir_t dir = lv_indev_get_gesture_dir(lv_indev_active());
+            if (dir == LV_DIR_BOTTOM || dir == LV_DIR_RIGHT) log_close();
+        } else if (code == LV_EVENT_CLICKED) {
+            if (s_suppress_click) return;
+            s_touch_seen = true;
+            if (alert_tap()) return;
+            lv_point_t p;
+            lv_indev_get_point(lv_indev_active(), &p);
+            int i = gz_ui_history_tap(p.x, p.y);
+            if (i == GZ_UI_HISTORY_BACK) { log_close(); return; }
+            gz_alert_event_t ev;
+            if (gz_ui_history_event(i, &ev) &&
+                gz_radar_store_hunt_select(ev.kind, ev.addr)) {
+                s_in_log = false;           /* still in the radar table: hunt it */
+                go_to(GZ_SCR_HUNT);
+                nav_apply(false);
+            }
+        }
+        return;
+    }
+
     /* Settings: taps go to the customiser; swipe down / right is Back (the
      * Alerts subpage first, then out of Settings). Long-press does nothing. */
     if (s_in_settings) {
@@ -744,7 +801,7 @@ static void screen_event_cb(lv_event_t *e)
         } else if (code == LV_EVENT_CLICKED) {
             if (s_suppress_click) return;
             s_touch_seen = true;
-            if (gz_ui_alert_tap()) return;
+            if (alert_tap()) return;
             lv_point_t p;
             lv_indev_get_point(lv_indev_active(), &p);
             gz_face_customiser_tap((int)p.x, (int)p.y);
@@ -861,13 +918,18 @@ static void ui_task(void *arg)
     wire_screen(s_scr_settings);
     gz_face_customiser_build(s_scr_settings);
     gz_face_customiser_set_on_done(settings_close);
+    /* Alert log (hub Log tile): PSPE's RAM ring of the last 20 alerts. */
+    s_scr_log = lv_obj_create(nullptr);
+    wire_screen(s_scr_log);
+    gz_ui_history_build(s_scr_log);
     gz_ui_alert_build();                        /* §4 item 6: overlay on the top layer */
     {   /* Nav chrome + hub, on the top layer above every screen. Built after
          * the alert overlay; the overlay moves itself to the front when it
          * raises, and the chrome hides while it (or the self-test) is up. */
         static const gz_ui_chrome_cb_t cb = { chrome_step, chrome_home,
                                               chrome_hub_toggle, chrome_hub_pick,
-                                              nav_gesture, chrome_settings };
+                                              nav_gesture, chrome_settings,
+                                              chrome_alert_log };
         gz_ui_chrome_build(k_scr_name, k_scr_icon, GZ_SCR_COUNT, GZ_SCR_LIST, &cb);
     }
     {   /* First-run gesture help card (nav redesign §3): above the chrome, shown
@@ -947,6 +1009,7 @@ static void ui_task(void *arg)
 #endif
             /* Only the visible screen; the others catch up when shown. */
             if (s_in_selftest)       refresh_selftest_screen();   /* item J page on top */
+            else if (s_in_log)       gz_ui_history_refresh(now);  /* times / with-you tick */
             else if (!s_in_settings) refresh_current(now);        /* Settings: static page */
 
             /* Hunting: keep the backlight up while the target is being heard
@@ -969,7 +1032,7 @@ static void ui_task(void *arg)
 
             /* Nav chrome: out of the way under a full-screen page (self-test,
              * priority alert), which also closes the hub; else kept current. */
-            bool full_page = s_in_selftest || s_in_settings || gz_ui_alert_active();
+            bool full_page = s_in_selftest || s_in_settings || s_in_log || gz_ui_alert_active();
             if (full_page && s_nav.hub_open) {
                 s_nav.hub_open = false;
                 gz_ui_chrome_hub_show(false);

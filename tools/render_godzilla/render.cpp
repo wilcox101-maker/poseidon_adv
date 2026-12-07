@@ -18,6 +18,7 @@
 #include "gz_ui_help.h"     /* first-run gesture help card (one extra frame) */
 #include "gz_ui_alert.h"    /* priority alert overlay (one extra frame) */
 #include "ui/faces/gz_face_customiser.h"   /* Settings screen (one extra frame) */
+#include "gz_ui_history.h"   /* Alert log page (one extra frame) */
 #if GZ_BOARD_HAS_RTC
 #include "gz_ui_watch.h"
 #endif
@@ -62,6 +63,7 @@ static void cb_hub_toggle(void){}
 static void cb_hub_pick(int t){ (void)t; }
 static void cb_gesture(lv_dir_t d){ (void)d; }
 static void cb_settings(void){}
+static void cb_alert_log(void){}
 
 /* Screen ring, mirroring gz_ui.cpp. */
 enum {
@@ -152,7 +154,7 @@ int main(int argc, char **argv)
 #endif
     gz_ui_status_build(scr[S_STATUS]);
 
-    static const gz_ui_chrome_cb_t cb = { cb_step, cb_home, cb_hub_toggle, cb_hub_pick, cb_gesture, cb_settings };
+    static const gz_ui_chrome_cb_t cb = { cb_step, cb_home, cb_hub_toggle, cb_hub_pick, cb_gesture, cb_settings, cb_alert_log };
     gz_ui_chrome_build(k_name, k_icon, S_COUNT, S_SIGNALS, &cb);
 
     /* Refresh each screen with the sample data, then snapshot it. */
@@ -219,6 +221,24 @@ int main(int argc, char **argv)
         snprintf(path, sizeof path, "%s/%s-settings.ppm", outdir, BOARD_NAME);
         write_ppm(path);
         printf("wrote %s (%dx%d, settings)\n", path, G_W, G_H);
+        gz_ui_chrome_set_visible(true);
+    }
+
+    /* Alert log page, as the hub's Log tile opens it (chrome hidden). */
+    {
+        /* The real alert ring (gz_ui_alert.cpp) holds the event the alert
+         * frame above raised, so this is the page with one entry. */
+        lv_obj_t *log = lv_obj_create(NULL);
+        gz_ui_history_build(log);
+        gz_ui_history_refresh(now + 600000u);
+        gz_ui_chrome_set_visible(false);
+        lv_screen_load(log);
+        lv_tick_inc(100);
+        lv_refr_now(disp);
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s-log.ppm", outdir, BOARD_NAME);
+        write_ppm(path);
+        printf("wrote %s (%dx%d, alert log)\n", path, G_W, G_H);
         gz_ui_chrome_set_visible(true);
     }
 

@@ -16,6 +16,7 @@
 #include "gz_radar_store.h"
 #include "gz_geom.h"
 #include "gz_nav.h"     /* gz_nav_isqrt: chord width on a round panel */
+#include "gz_history_view.h"   /* #10: "with you" time for trackers */
 
 #include <stdio.h>
 #include <string.h>
@@ -289,8 +290,18 @@ void gz_ui_list_refresh(uint32_t now)
         bool pinned = gz_list_is_pin(r, s_pin_kind, s_pin_addr);
         lv_label_set_text_fmt(w->dbm, "%s%d", pinned ? LV_SYMBOL_OK " " : "", (int)r->rssi);
         lv_obj_set_style_text_color(w->dbm, lv_color_hex(tc), 0);
-        gz_list_subtitle(r, buf, sizeof buf);
+        /* #10: a tracker that has stayed with you a minute or more says so,
+         * in amber, in place of its radio detail (always BLE for trackers). */
+        uint32_t with_ms = gz_list_with_you_ms(r, now);
+        if (with_ms) {
+            char d[12];
+            gz_dur_short(with_ms, d, sizeof d);
+            snprintf(buf, sizeof buf, "with you %s", d);
+        } else {
+            gz_list_subtitle(r, buf, sizeof buf);
+        }
         lv_label_set_text(w->sub, buf);
+        lv_obj_set_style_text_color(w->sub, lv_color_hex(with_ms && !faded ? 0xFFB020u : COL_DIM), 0);
 
         int fill = gz_list_bar(r->rssi, BAR_CELLS);
         lv_obj_set_size(w->bar_fill, s_bar_w * fill / BAR_CELLS, 8);
