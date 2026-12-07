@@ -7,8 +7,8 @@
  *   - top bar: screen name, one dot per screen (current lit), alert count,
  *     link dot. A tap opens / closes the hub.
  *   - bottom bar: previous, home, next.
- *   - hub: a launcher overlay with one tile per screen, plus an optional
- *     Settings (gear) tile; a tap on a tile jumps there, a tap outside the grid
+ *   - hub: a launcher overlay with one tile per screen, plus optional
+ *     Log and Settings (gear) tiles; a tap on a tile jumps there, a tap outside the grid
  *     closes it.
  *
  * This file only draws and reports input. The navigation rules are the pure,
@@ -42,6 +42,8 @@ typedef struct {
     void (*settings)(void);         /* optional: adds a gear tile after the
                                      * screens; tapping it calls this. NULL =
                                      * no tile. */
+    void (*alert_log)(void);        /* optional: adds an alert-log tile before
+                                     * Settings. NULL = no tile. */
 } gz_ui_chrome_cb_t;
 
 /* Where the strips sit on this board and what they cost a screen. Pure

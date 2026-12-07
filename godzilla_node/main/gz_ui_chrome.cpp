@@ -35,7 +35,11 @@ enum { ID_TOP = 0, ID_PREV, ID_HOME, ID_NEXT, ID_HUB };
 static gz_ui_chrome_cb_t s_cb;
 static const char *const *s_names;
 static int       s_count;
-static int       s_ntiles;      /* hub tiles: s_count, + 1 with a Settings tile */
+static int       s_ntiles;      /* hub tiles: s_count + s_nextra             */
+/* Extra hub tiles after the screens (not screens: each opens a page). */
+typedef struct { const char *icon, *name; void (*fn)(void); } extra_tile_t;
+static extra_tile_t s_extra[2];
+static int          s_nextra;
 static int       s_badge_tile = -1;
 
 static lv_obj_t *s_top, *s_bottom, *s_hub;
@@ -133,7 +137,8 @@ static void chrome_event_cb(lv_event_t *e)
             int t = gz_nav_hub_hit(s_ntiles, s_hub_box.x, s_hub_box.y, s_hub_box.w,
                                    s_hub_box.h, HUB_GAP, (int)p.x, (int)p.y);
             if (t >= s_count) {
-                if (s_cb.settings) s_cb.settings();       /* the gear tile */
+                int x = t - s_count;                      /* an extra tile */
+                if (x < s_nextra && s_extra[x].fn) s_extra[x].fn();
             } else if (t >= 0) {
                 if (s_cb.hub_pick) s_cb.hub_pick(t);
             } else if (p.x < s_hub_box.x || p.y < s_hub_box.y ||
@@ -219,11 +224,12 @@ static void build_hub(lv_obj_t *top, const gz_nav_chrome_t *g,
         int ih = lv_font_get_line_height(FONT_ICON);
         int nh = lv_font_get_line_height(FONT_BAR);
         int y0 = (h - ih - 4 - nh) / 2;
-        bool gear = (i >= s_count);                /* the Settings tile, last */
-        lv_obj_t *ic = mk_label(t, FONT_ICON, gear ? COL_DIM : COL_TEAL,
-                                gear ? LV_SYMBOL_SETTINGS : icons[i]);
+        bool extra = (i >= s_count);               /* Log / Settings, after the screens */
+        const extra_tile_t *xt = extra ? &s_extra[i - s_count] : nullptr;
+        lv_obj_t *ic = mk_label(t, FONT_ICON, extra ? COL_DIM : COL_TEAL,
+                                extra ? xt->icon : icons[i]);
         lv_obj_align(ic, LV_ALIGN_TOP_MID, 0, y0);
-        lv_obj_t *nm = mk_label(t, FONT_BAR, COL_FOAM, gear ? "Settings" : s_names[i]);
+        lv_obj_t *nm = mk_label(t, FONT_BAR, COL_FOAM, extra ? xt->name : s_names[i]);
         lv_obj_align(nm, LV_ALIGN_TOP_MID, 0, y0 + ih + 4);
 
         if (i == s_badge_tile) {
@@ -295,8 +301,12 @@ void gz_ui_chrome_build(const char *const *names, const char *const *icons,
     if (count > GZ_NAV_MAX_SCREENS) count = GZ_NAV_MAX_SCREENS;
     s_names = names;
     s_count = count;
-    s_ntiles = count;
-    if (cb->settings && count < GZ_NAV_MAX_SCREENS) s_ntiles = count + 1;
+    s_nextra = 0;
+    if (cb->alert_log && count + s_nextra < GZ_NAV_MAX_SCREENS)
+        s_extra[s_nextra++] = (extra_tile_t){ LV_SYMBOL_WARNING, "Log", cb->alert_log };
+    if (cb->settings && count + s_nextra < GZ_NAV_MAX_SCREENS)
+        s_extra[s_nextra++] = (extra_tile_t){ LV_SYMBOL_SETTINGS, "Settings", cb->settings };
+    s_ntiles = count + s_nextra;
     s_badge_tile = badge_tile;
     s_cb = *cb;
 
