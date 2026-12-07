@@ -12,6 +12,7 @@
 #include "gz_radar_store.h"    /* gz_radar_snapshot */
 #include "gz_radar.h"          /* severity, family name, row geometry */
 #include "gz_geom.h"           /* the one geometry source */
+#include "gz_list.h"           /* gz_list_bar: the same strength scale as Signals */
 
 #include <stdio.h>
 #include <Arduino.h>
@@ -40,9 +41,13 @@ static lv_obj_t *s_fam;            /* family name (large)                 */
 static lv_obj_t *s_sev;            /* SURVEILLANCE / TRACKER              */
 static lv_obj_t *s_addr;           /* MAC                                 */
 static lv_obj_t *s_sig;            /* RSSI + channel                      */
-static lv_obj_t *s_hint;           /* "tap to dismiss"                    */
-static lv_obj_t *s_mini;           /* mini radar ring                     */
-static lv_obj_t *s_mini_dot;       /* the one device dot                  */
+static lv_obj_t *s_hint;           /* "tap elsewhere to dismiss"          */
+static lv_obj_t *s_track;          /* strength bar track                  */
+static lv_obj_t *s_fill;           /* strength bar fill (Signals' scale)  */
+static int       s_track_w;
+static lv_obj_t *s_hunt_btn;       /* HUNT: dismiss + hunt this device    */
+static lv_obj_t *s_hunt_lbl;
+static bool      s_hunt_req;       /* HUNT tapped; gz_ui.cpp goes to Hunt */
 
 static bool     s_open;
 static uint32_t s_raised_ms;
@@ -156,22 +161,43 @@ void gz_ui_alert_build(void)
     lv_obj_align(s_sig, LV_ALIGN_TOP_MID, 0, y);
     y += lv_font_get_line_height(&lv_font_montserrat_12) + 2 * gap;
 
-    /* Mini radar: a ring with one dot for the device's hashed bearing. */
-    int mr = GZ_UI_S(34);
-    s_mini = plain_obj(s_panel);
-    lv_obj_set_size(s_mini, 2 * mr, 2 * mr);
-    lv_obj_align(s_mini, LV_ALIGN_TOP_MID, 0, y);
-    lv_obj_set_style_radius(s_mini, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_border_width(s_mini, 2, 0);
-    lv_obj_set_style_border_color(s_mini, lv_color_hex(COL_DIM), 0);
-    lv_obj_set_style_border_opa(s_mini, LV_OPA_COVER, 0);
-    s_mini_dot = plain_obj(s_mini);
-    lv_obj_set_size(s_mini_dot, GZ_UI_S(8), GZ_UI_S(8));
-    lv_obj_set_style_radius(s_mini_dot, LV_RADIUS_CIRCLE, 0);
-    lv_obj_set_style_bg_opa(s_mini_dot, LV_OPA_COVER, 0);
+    /* Strength bar on the Signals list's scale (gz_list_bar). It replaces a
+     * mini-radar whose dot sat at a hashed "bearing": one omni antenna can't
+     * tell direction, so the dial was retired from the list for that reason. */
+    s_track_w = GZ_UI_S(160);
+    if (s_track_w > GZ_UI_W * 3 / 4) s_track_w = GZ_UI_W * 3 / 4;
+    int bh = GZ_UI_S(10); if (bh < 8) bh = 8;
+    s_track = plain_obj(s_panel);
+    lv_obj_set_size(s_track, s_track_w, bh);
+    lv_obj_align(s_track, LV_ALIGN_TOP_MID, 0, y);
+    lv_obj_set_style_radius(s_track, bh / 2, 0);
+    lv_obj_set_style_bg_color(s_track, lv_color_hex(COL_DIM), 0);
+    lv_obj_set_style_bg_opa(s_track, LV_OPA_30, 0);
+    s_fill = plain_obj(s_track);
+    lv_obj_set_pos(s_fill, 0, 0);
+    lv_obj_set_size(s_fill, 0, bh);
+    lv_obj_set_style_radius(s_fill, bh / 2, 0);
+    lv_obj_set_style_bg_opa(s_fill, LV_OPA_COVER, 0);
+    y += bh + 2 * gap;
+
+    /* HUNT button. The panel stays non-clickable (taps reach the screen
+     * handler, which calls gz_ui_alert_tap); the tap point decides HUNT vs
+     * dismiss there, so this is drawn, not wired. */
+    int lh = lv_font_get_line_height(&lv_font_montserrat_14);
+    int btn_h = lh + 14; { int sh = GZ_UI_S(36); if (sh > btn_h) btn_h = sh; }
+    int btn_w = GZ_UI_S(140); if (btn_w < 110) btn_w = 110;
+    s_hunt_btn = plain_obj(s_panel);
+    lv_obj_set_size(s_hunt_btn, btn_w, btn_h);
+    lv_obj_align(s_hunt_btn, LV_ALIGN_TOP_MID, 0, y);
+    lv_obj_set_style_radius(s_hunt_btn, btn_h / 2, 0);
+    lv_obj_set_style_border_width(s_hunt_btn, 2, 0);
+    lv_obj_set_style_border_opa(s_hunt_btn, LV_OPA_COVER, 0);
+    s_hunt_lbl = mk_label(s_hunt_btn, &lv_font_montserrat_14, COL_FOAM);
+    lv_label_set_text(s_hunt_lbl, LV_SYMBOL_EYE_OPEN "  HUNT");
+    lv_obj_center(s_hunt_lbl);
 
     s_hint = mk_label(s_panel, &lv_font_montserrat_12, COL_DIM);
-    lv_label_set_text(s_hint, "tap to dismiss");
+    lv_label_set_text(s_hint, "tap elsewhere to dismiss");
     lv_obj_align(s_hint, LV_ALIGN_BOTTOM_MID, 0, -GZ_UI_S(18));
 }
 
@@ -202,13 +228,12 @@ static void populate(const gz_radar_row_t *r)
         snprintf(buf, sizeof buf, "%d dBm  |  BLE", (int)r->rssi);
     lv_label_set_text(s_sig, buf);
 
-    /* Place the mini-radar dot by the device's stable bearing + RSSI radius. */
-    int mr = GZ_UI_S(34);
-    int rr = gz_radar_radius(r->rssi, GZ_UI_S(6), mr - GZ_UI_S(6));
-    int dx, dy;
-    gz_radar_xy(gz_radar_angle(r->kind, r->addr), rr, mr, mr, &dx, &dy);
-    lv_obj_set_style_bg_color(s_mini_dot, lv_color_hex(col), 0);
-    lv_obj_set_pos(s_mini_dot, dx - GZ_UI_S(4), dy - GZ_UI_S(4));
+    /* Strength bar fill and the HUNT outline in the severity colour. */
+    if (s_fill) {
+        lv_obj_set_width(s_fill, gz_list_bar(r->rssi, s_track_w));
+        lv_obj_set_style_bg_color(s_fill, lv_color_hex(col), 0);
+    }
+    if (s_hunt_btn) lv_obj_set_style_border_color(s_hunt_btn, lv_color_hex(col), 0);
 }
 
 static void show(const gz_radar_row_t *r, bool always_on, uint32_t now_ms)
@@ -274,10 +299,32 @@ void gz_ui_alert_tick(uint16_t alert_mask, bool always_on, uint32_t now_ms)
 bool gz_ui_alert_tap(void)
 {
     if (!s_open) return false;
+    /* A tap on HUNT (with a small margin) also makes this device the hunt
+     * target; anywhere else only dismisses. The point is the active input
+     * device's, valid inside every LVGL event that calls this. */
+    bool hunt = false;
+    lv_indev_t *in = lv_indev_active();
+    if (in && s_hunt_btn) {
+        lv_point_t p;
+        lv_indev_get_point(in, &p);
+        lv_area_t a;
+        lv_obj_get_coords(s_hunt_btn, &a);
+        const int m = 8;
+        hunt = p.x >= a.x1 - m && p.x <= a.x2 + m && p.y >= a.y1 - m && p.y <= a.y2 + m;
+    }
     /* Record the dismiss time so it stays down for the cool-down. */
     rl_record(s_dev_kind, s_dev_addr, lv_tick_get());
     hide();
+    if (hunt && gz_radar_store_hunt_select(s_dev_kind, s_dev_addr))
+        s_hunt_req = true;
     return true;
+}
+
+bool gz_ui_alert_take_hunt(void)
+{
+    bool r = s_hunt_req;
+    s_hunt_req = false;
+    return r;
 }
 
 bool gz_ui_alert_active(void) { return s_open; }
