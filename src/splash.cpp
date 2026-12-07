@@ -5,8 +5,9 @@
  *
  * Rendered into an off-screen M5Canvas (PSRAM) and pushed per frame so it never
  * flickers; two 1.2 s sweep turns (2.4 s), skippable on any key, and gated on
- * ui_motion_enabled(). Falls back to a single settled frame drawn straight to
- * the panel if the off-screen canvas can't be allocated.
+ * ui_motion_enabled(). If the off-screen canvas can't be allocated it falls
+ * back to a plain centred wordmark (kept free of splash_art so the sonar frame
+ * is only ever instantiated for the M5Canvas path — code size).
  */
 #include "app.h"
 #include "ui.h"
@@ -35,10 +36,18 @@ void ui_splash(void)
 
     sfx_boot();  // the SFX queue plays asynchronously
 
-    if (!ui_motion_enabled() || !have_cv) {
-        /* No animation: one settled frame (sweep at 12 o'clock, wordmark done). */
-        if (have_cv) { splash_draw_frame(cv, FRAMES - 1, ver); cv.pushSprite(0, 0); }
-        else         { splash_draw_frame(disp, FRAMES - 1, ver); }
+    if (!have_cv) {
+        /* Plain fallback, no off-screen buffer and no splash_art. */
+        char v[40];
+        snprintf(v, sizeof v, "V%s", ver);
+        disp.fillScreen(T_BG);
+        ui_label((SCR_W - 96) / 2, 48, 96, T_FG, T_BG, "POSEIDON", 2);
+        ui_label((SCR_W - (int)strlen(v) * 6) / 2, 80, (int)strlen(v) * 6, T_DIM, T_BG, v);
+        ui_label(6, 120, 19 * 6, T_DIM, T_BG, "AUTHORIZED USE ONLY");
+    } else if (!ui_motion_enabled()) {
+        /* One settled frame (sweep at 12 o'clock, wordmark done). */
+        splash_draw_frame(cv, FRAMES - 1, ver);
+        cv.pushSprite(0, 0);
     } else {
         const uint32_t start = millis();
         bool skipped = false;
