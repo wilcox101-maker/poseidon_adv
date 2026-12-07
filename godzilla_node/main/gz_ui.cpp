@@ -619,29 +619,45 @@ static void nav_gesture(lv_dir_t dir)
     nav_apply(gz_nav_swipe(&s_nav, sw));
 }
 
+/* The priority alert takes the first tap anywhere (its panel is not
+ * clickable, so every tap handler asks here first). A tap on the overlay's
+ * HUNT button also made that device the hunt target: show Hunt, leaving the
+ * self-test page if it was up. */
+static bool alert_tap(void)
+{
+    if (!gz_ui_alert_tap()) return false;
+    if (gz_ui_alert_take_hunt()) {
+        s_in_selftest  = false;
+        s_nav.hub_open = false;
+        go_to(GZ_SCR_HUNT);
+        nav_apply(false);            /* hub + chrome in line with the new screen */
+    }
+    return true;
+}
+
 /* Chrome callbacks. A tap dismisses the priority alert first, as on a screen. */
 static void chrome_step(int dir)
 {
-    if (gz_ui_alert_tap()) return;
+    if (alert_tap()) return;
     nav_apply(gz_nav_step(&s_nav, dir > 0));
 }
 
 static void chrome_home(void)
 {
-    if (gz_ui_alert_tap()) return;
+    if (alert_tap()) return;
     nav_apply(gz_nav_go_home(&s_nav));
 }
 
 static void chrome_hub_toggle(void)
 {
-    if (gz_ui_alert_tap()) return;
+    if (alert_tap()) return;
     gz_nav_hub_toggle(&s_nav);
     nav_apply(false);
 }
 
 static void chrome_hub_pick(int tile)
 {
-    if (gz_ui_alert_tap()) return;
+    if (alert_tap()) return;
     nav_apply(gz_nav_hub_pick(&s_nav, tile));
 }
 
@@ -651,7 +667,7 @@ static void chrome_hub_pick(int tile)
 static void help_ok(void)
 {
     s_touch_seen = true;
-    if (gz_ui_alert_tap()) return;
+    if (alert_tap()) return;
     gz_ui_help_show(false);
     /* The settings blob is saved whole: set the one bit on what NVS holds now,
      * not on a copy taken at boot, so no other field is rolled back. */
@@ -665,7 +681,7 @@ static void help_ok(void)
 static void help_scrim_tap(void)
 {
     s_touch_seen = true;
-    (void)gz_ui_alert_tap();       /* off the button: the card stays up */
+    (void)alert_tap();       /* off the button: the card stays up */
 }
 
 static void screen_event_cb(lv_event_t *e)
@@ -680,7 +696,7 @@ static void screen_event_cb(lv_event_t *e)
         else if (code == LV_EVENT_CLICKED) {
             if (s_suppress_click) return;
             s_touch_seen = true;
-            if (gz_ui_alert_tap()) return;     /* an alert overlay eats the tap first */
+            if (alert_tap()) return;     /* an alert overlay eats the tap first */
             selftest_close();
         }
         return;
@@ -721,7 +737,7 @@ static void screen_event_cb(lv_event_t *e)
         s_touch_seen = true;               /* item J self-test: a tap has been seen */
         /* A tap dismisses the priority alert overlay first, and never also
          * reaches the screen beneath it. */
-        if (gz_ui_alert_tap()) return;
+        if (alert_tap()) return;
         lv_point_t p;
         lv_indev_get_point(lv_indev_active(), &p);
 #if GZ_UI_RADAR_LEGACY
