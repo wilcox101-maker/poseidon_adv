@@ -111,32 +111,3 @@ void gz_face_store_load(gz_ui_settings_t *s)
 }
 void gz_face_store_save(const gz_ui_settings_t *s) { (void)s; }
 void gz_ui_apply_settings(const gz_ui_settings_t *s) { (void)s; }
-
-/* ---- Alert log page ------------------------------------------------------ */
-/* gz_ui_alert_history lives in gz_ui_alert.cpp on the device (PSPE #220).
- * Host: three synthetic events, newest first. Fake addresses only. */
-#include "gz_alert_log.h"
-int gz_ui_alert_history(gz_alert_event_t *out, int max, uint32_t *total)
-{
-    static const struct { uint8_t fam; int8_t peak; uint32_t ago_s, with_s; uint8_t a5; } k[] = {
-        { POSEI_DET_FAM_AIRTAG,   -52,   40, 1080, 0x09 },
-        { POSEI_DET_FAM_FLOCK,    -42,  600,    0, 0x7A },
-        { POSEI_DET_FAM_SMARTTAG, -71, 2700,  240, 0x3C },
-    };
-    const uint32_t now = 134000u + 3000000u;
-    int n = (int)(sizeof k / sizeof k[0]);
-    if (total) *total = 7;
-    if (!out) return 0;
-    if (n > max) n = max;
-    for (int i = 0; i < n; ++i) {
-        memset(&out[i], 0, sizeof out[i]);
-        const uint8_t a[6] = { 0xC0, 0xFF, 0xEE, 0x00, 0x51, k[i].a5 };
-        memcpy(out[i].addr, a, 6);
-        out[i].kind = GZ_RADAR_BLE;
-        out[i].family = k[i].fam;
-        out[i].peak_rssi = k[i].peak;
-        out[i].raised_ms = now - k[i].ago_s * 1000u;
-        out[i].with_you_ms = k[i].with_s * 1000u;
-    }
-    return n;
-}

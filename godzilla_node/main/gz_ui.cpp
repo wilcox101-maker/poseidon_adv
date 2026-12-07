@@ -650,12 +650,14 @@ static void nav_gesture(lv_dir_t dir)
 /* The priority alert takes the first tap anywhere (its panel is not
  * clickable, so every tap handler asks here first). A tap on the overlay's
  * HUNT button also made that device the hunt target: show Hunt, leaving the
- * self-test page if it was up. */
+ * self-test, Settings or Alert log page if one was up. */
 static bool alert_tap(void)
 {
     if (!gz_ui_alert_tap()) return false;
     if (gz_ui_alert_take_hunt()) {
-        s_in_selftest  = false;
+        s_in_selftest  = false;          /* leave any standalone page */
+        s_in_settings  = false;
+        s_in_log       = false;
         s_nav.hub_open = false;
         go_to(GZ_SCR_HUNT);
         nav_apply(false);            /* hub + chrome in line with the new screen */
@@ -692,7 +694,7 @@ static void chrome_hub_pick(int tile)
 /* The hub's Log tile: close the hub and open the Alert log over the ring. */
 static void chrome_alert_log(void)
 {
-    if (gz_ui_alert_tap()) return;
+    if (alert_tap()) return;
     if (!s_scr_log) return;
     s_nav.hub_open = false;
     gz_ui_chrome_hub_show(false);
@@ -706,7 +708,7 @@ static void chrome_alert_log(void)
 /* The hub's gear tile: close the hub and open Settings over the ring. */
 static void chrome_settings(void)
 {
-    if (gz_ui_alert_tap()) return;
+    if (alert_tap()) return;
     if (!s_scr_settings) return;
     s_nav.hub_open = false;
     gz_ui_chrome_hub_show(false);
@@ -769,7 +771,7 @@ static void screen_event_cb(lv_event_t *e)
         } else if (code == LV_EVENT_CLICKED) {
             if (s_suppress_click) return;
             s_touch_seen = true;
-            if (gz_ui_alert_tap()) return;
+            if (alert_tap()) return;
             lv_point_t p;
             lv_indev_get_point(lv_indev_active(), &p);
             int i = gz_ui_history_tap(p.x, p.y);
@@ -799,7 +801,7 @@ static void screen_event_cb(lv_event_t *e)
         } else if (code == LV_EVENT_CLICKED) {
             if (s_suppress_click) return;
             s_touch_seen = true;
-            if (gz_ui_alert_tap()) return;
+            if (alert_tap()) return;
             lv_point_t p;
             lv_indev_get_point(lv_indev_active(), &p);
             gz_face_customiser_tap((int)p.x, (int)p.y);

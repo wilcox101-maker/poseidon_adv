@@ -226,9 +226,11 @@ int main(int argc, char **argv)
 
     /* Alert log page, as the hub's Log tile opens it (chrome hidden). */
     {
+        /* The real alert ring (gz_ui_alert.cpp) holds the event the alert
+         * frame above raised, so this is the page with one entry. */
         lv_obj_t *log = lv_obj_create(NULL);
         gz_ui_history_build(log);
-        gz_ui_history_refresh(134000u + 3000000u);
+        gz_ui_history_refresh(now + 600000u);
         gz_ui_chrome_set_visible(false);
         lv_screen_load(log);
         lv_tick_inc(100);
