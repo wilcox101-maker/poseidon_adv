@@ -45,6 +45,8 @@
 #include "gz_ui_alert.h"     /* §4 item 6: priority ALERT overlay (top layer) */
 #include "gz_ui_chrome.h"    /* nav redesign P1: persistent chrome + hub (top layer) */
 #include "gz_nav.h"          /* nav redesign P1: pure ring / hub / swipe rules */
+#include "gz_ui_help.h"      /* nav redesign §3: first-run gesture help card (top layer) */
+#include "gz_help.h"         /* help card: pure show / mark-seen rules */
 #include "gz_alert.h"        /* chrome alert count: which radar rows are alert-eligible */
 #include "gz_radar_store.h"  /* chrome alert count: radar snapshot */
 #include "ui/faces/gz_face_store.h" /* persisted face settings (finish, alert mask) */
@@ -643,6 +645,29 @@ static void chrome_hub_pick(int tile)
     nav_apply(gz_nav_hub_pick(&s_nav, tile));
 }
 
+/* First-run gesture help card (nav redesign §3). The card's scrim takes every
+ * touch while it is up, and the alert overlay is not clickable, so the card
+ * hands its taps here and the alert still gets the first one. */
+static void help_ok(void)
+{
+    s_touch_seen = true;
+    if (gz_ui_alert_tap()) return;
+    gz_ui_help_show(false);
+    /* The settings blob is saved whole: set the one bit on what NVS holds now,
+     * not on a copy taken at boot, so no other field is rolled back. */
+    gz_ui_settings_t fs;
+    gz_face_store_load(&fs);
+    fs.ui_flags = gz_help_mark_seen(fs.ui_flags);
+    gz_face_store_save(&fs);
+    s_face_applied.ui_flags = fs.ui_flags;
+}
+
+static void help_scrim_tap(void)
+{
+    s_touch_seen = true;
+    (void)gz_ui_alert_tap();       /* off the button: the card stays up */
+}
+
 static void screen_event_cb(lv_event_t *e)
 {
     lv_event_code_t code = lv_event_get_code(e);
@@ -742,12 +767,14 @@ static void ui_task(void *arg)
     }
     gz_ui_hunt_build(s_scr[GZ_SCR_HUNT]);
     gz_ui_lab_build(s_scr[GZ_SCR_LAB]);
+    bool help_due = false;                      /* first-run gesture card (§3) */
     {   /* Persisted face settings: the case finish (RTC boards) and the alert
          * overlay's per-family mask + always-on, all read once here. */
         gz_ui_settings_t fs;
         gz_face_store_load(&fs);                /* defaults + sanitised for this board */
         s_alert_mask      = fs.alert_mask;
         s_alert_always_on = fs.always_on != 0;
+        help_due          = gz_help_should_show(fs.ui_flags);
 #if GZ_BOARD_HAS_RTC
         gz_ui_watch_set_finish(fs.finish);
 #endif
@@ -770,6 +797,12 @@ static void ui_task(void *arg)
                                               chrome_hub_toggle, chrome_hub_pick,
                                               nav_gesture };
         gz_ui_chrome_build(k_scr_name, k_scr_icon, GZ_SCR_COUNT, GZ_SCR_LIST, &cb);
+    }
+    {   /* First-run gesture help card (nav redesign §3): above the chrome, shown
+         * once per node until its button persists GZ_UI_FLAG_HELP_SEEN. */
+        static const gz_ui_help_cb_t hcb = { help_ok, help_scrim_tap };
+        gz_ui_help_build(GZ_BOARD_HAS_RTC != 0, &hcb);   /* watch line: RTC boards */
+        gz_ui_help_show(help_due);
     }
     refresh_current(millis());
     lv_screen_load(s_scr[s_cur]);

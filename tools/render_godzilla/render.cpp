@@ -15,6 +15,7 @@
 #include "gz_ui_hunt.h"
 #include "gz_ui_lab.h"
 #include "gz_ui_status.h"
+#include "gz_ui_help.h"     /* first-run gesture help card (one extra frame) */
 #if GZ_BOARD_HAS_RTC
 #include "gz_ui_watch.h"
 #endif
@@ -170,6 +171,23 @@ int main(int argc, char **argv)
         snprintf(path, sizeof path, "%s/%s-%s.ppm", outdir, BOARD_NAME, k_file[i]);
         write_ppm(path);
         printf("wrote %s (%dx%d, screen=%s)\n", path, G_W, G_H, k_name[i]);
+    }
+
+    /* First-run gesture help card, over the home screen as at first boot. */
+    static const gz_ui_help_cb_t hcb = { cb_home, cb_home };
+    gz_ui_help_build(GZ_BOARD_HAS_RTC != 0, &hcb);
+    gz_ui_list_refresh(now);
+    lv_screen_load(scr[S_SIGNALS]);
+    gz_ui_chrome_update(S_SIGNALS, 2, GZ_CHROME_LINK_FRESH);
+    gz_ui_help_show(true);
+    lv_tick_inc(100);
+    lv_refr_now(disp);
+    {
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s-help.ppm", outdir, BOARD_NAME);
+        write_ppm(path);
+        printf("wrote %s (%dx%d, help card, shown=%d)\n", path, G_W, G_H,
+               (int)gz_ui_help_active());
     }
     return 0;
 }
