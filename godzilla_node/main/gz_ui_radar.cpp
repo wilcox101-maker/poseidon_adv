@@ -25,6 +25,7 @@
 #include "gz_board.h"   /* first: GZ_BOARD_HAS_SD gates the Recon include */
 #if GZ_BOARD_HAS_SD
 #include "gz_recon_task.h"
+#include "gz_recon_line.h"
 #endif
 #include "gz_geom.h"   /* the one geometry source (#88 §3.2) */
 #include "gz_nav.h"    /* dial radius / footer offset between the chrome strips */
@@ -58,7 +59,6 @@ static int s_rmax = gz_geom_radar_r_max(GZ_UI_W, GZ_UI_H);
 #define R_MAX     s_rmax
 #define HIT_TOL   24            /* finger tolerance, px                 */
 #define SWEEP_STEP_DEG 9        /* per ~250 ms refresh: ~10 s / turn    */
-#define REC_NOTE_MS 4000u       /* how long a failed-start note stays   */
 
 static lv_obj_t *s_dots[GZ_RADAR_MAX];
 static uint8_t   s_dot_sev[GZ_RADAR_MAX];     /* last styled severity, 0xFF = none */
@@ -311,24 +311,13 @@ void gz_ui_radar_refresh(uint32_t now)
     else lv_label_set_text_fmt(s_footer, "%d seen | %d red | %d amber", live, red, amber);
 
 #if GZ_BOARD_HAS_SD
-    /* Recon line: REC while a session runs, a short note if a start failed. */
+    /* Recon line: REC while a session runs, a short note if a start failed
+     * (wording shared with the Status screen via gz_recon_line.h). */
     gz_recon_status_t rs;
     gz_recon_status(&rs);
-    bool fresh = (uint32_t)(now - rs.state_ms) < REC_NOTE_MS;
-    if (rs.state == GZ_RECON_REC) {
-        if (rs.dropped) lv_label_set_text_fmt(s_rec, "REC %lu (%lu lost)",
-                                              (unsigned long)rs.rows, (unsigned long)rs.dropped);
-        else            lv_label_set_text_fmt(s_rec, "REC %lu", (unsigned long)rs.rows);
-    } else if (rs.state == GZ_RECON_NO_CARD && fresh) {
-        lv_label_set_text(s_rec, "no SD card");
-    } else if (rs.state == GZ_RECON_ERROR && fresh) {
-        lv_label_set_text(s_rec, "SD error");
-    } else if (rs.state == GZ_RECON_IDLE && fresh && rs.rows > 0) {
-        lv_label_set_text_fmt(s_rec, "saved %lu %s", (unsigned long)rs.rows,
-                              gz_plural(rs.rows, "row", "rows"));
-    } else {
-        lv_label_set_text(s_rec, "");
-    }
+    char rec[32];
+    gz_recon_line(rec, sizeof rec, &rs, now, "");
+    lv_label_set_text(s_rec, rec);
 
 #endif
 

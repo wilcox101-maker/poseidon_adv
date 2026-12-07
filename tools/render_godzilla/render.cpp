@@ -97,6 +97,9 @@ static void fill_status_sample(void)
     lv_label_set_text(s_lbl_ble,  "BLE  1832 sent | 7 last");
     lv_label_set_text(s_lbl_wifi, "Wi-Fi  964 sent | 4 last");
     lv_label_set_text(s_lbl_age,  "last publish 1s");
+#if GZ_BOARD_HAS_SD
+    lv_label_set_text(s_lbl_rec,  "Recon REC 128");
+#endif
     lv_label_set_text(s_lbl_mem,  "heap 142 KB | PSRAM 2048 KB");
 #if GZ_BOARD_DISPLAY == 1
     lv_label_set_text(s_lbl_hw,   "I2C 2 dev | panel rev 2");

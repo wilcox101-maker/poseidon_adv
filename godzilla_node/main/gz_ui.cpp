@@ -53,7 +53,8 @@
 #include "gz_geom.h"         /* the one geometry source (#88 §3.2) */
 #include "gz_safearea.h"     /* item J self-test: shape-aware safe box */
 #include "gz_rtc.h"          /* item J self-test: read-only RTC read */
-#include "gz_recon_task.h"   /* item J self-test: SD mount state (read-only) */
+#include "gz_recon_task.h"   /* item J self-test: SD mount state; Recon on Status */
+#include "gz_recon_line.h"   /* Recon status wording, shared with the radar */
 #include "gz_wifi_scan.h"    /* item J self-test: captured-frame counter */
 #include "gz_ble_scan.h"     /* item J self-test: captured-advert counter */
 #include "gz_selftest.h"     /* item J: pure verdict / rate / serial model */
@@ -236,6 +237,15 @@ static void refresh_status_screen(void)
     lv_label_set_text_fmt(s_lbl_wifi, "Wi-Fi  %lu sent | %u last",
                           (unsigned long)st.wifi_frames, (unsigned)st.wifi_last_entries);
     lv_label_set_text_fmt(s_lbl_age, "last publish %s", age);
+#if GZ_BOARD_HAS_SD
+    {   /* Recon's home since the radar left the ring: state here, hold to toggle. */
+        gz_recon_status_t rs;
+        gz_recon_status(&rs);
+        char rec[32];
+        gz_recon_line(rec, sizeof rec, &rs, now, "off");
+        lv_label_set_text_fmt(s_lbl_rec, "Recon %s", rec);
+    }
+#endif
     lv_label_set_text_fmt(s_lbl_mem, "heap %u KB | PSRAM %lu KB",
                           (unsigned)(ESP.getFreeHeap() / 1024u),
                           (unsigned long)st.psram_kb);
@@ -661,7 +671,11 @@ static void screen_event_cb(lv_event_t *e)
             nav_gesture(dir);       /* left / right step, down = home, up = peek (watch) */
         }
     } else if (code == LV_EVENT_LONG_PRESSED) {
+#if GZ_BOARD_HAS_SD
+        if (s_cur == GZ_SCR_LAB || s_suppress_click) return;
+#else
         if (s_cur == GZ_SCR_STATUS || s_cur == GZ_SCR_LAB || s_suppress_click) return;
+#endif
         s_suppress_click = true;       /* the release must not also count as a tap */
         lv_point_t lp; lv_indev_get_point(lv_indev_active(), &lp);
 #if GZ_BOARD_HAS_RTC
@@ -669,6 +683,9 @@ static void screen_event_cb(lv_event_t *e)
         else
 #endif
         if (s_cur == GZ_SCR_HUNT)      gz_ui_hunt_long_press();      /* stop hunting */
+#if GZ_BOARD_HAS_SD
+        else if (s_cur == GZ_SCR_STATUS) gz_recon_toggle();   /* Recon start / stop; shows on the next refresh */
+#endif
 #if GZ_UI_RADAR_LEGACY
         else if (gz_ui_radar_long_press()) go_to(GZ_SCR_HUNT);       /* card: hunt it */
 #else
