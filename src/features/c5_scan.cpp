@@ -39,7 +39,7 @@ static bool c5_saved_add(c5_saved_set &s, const uint8_t key[16]) {
     return true;
 }
 
-/* The C5 pauses its HELLO beacons while mid scan/attack, so right after a
+/* The C5 pauses its Yo-Ho-Ho beacons while mid scan/attack, so right after a
  * deauth its last-seen goes stale and a one-shot online check false-negatives
  * ("no C5 online" when it's right there — hitting Status re-pings and recovers
  * it). This pings the node and waits for a fresh reply for a few seconds before
@@ -265,7 +265,7 @@ void feat_c5_status(void)
                     d.setCursor(4, BODY_Y + 24); d.print("NO PODS ONLINE");
                     d.setTextColor(T_DIM, T_BG);
                     d.setCursor(4, BODY_Y + 38); d.print("power on a pod (TRIDENT C5).");
-                    d.setCursor(4, BODY_Y + 48); d.print("it broadcasts HELLO every 5s.");
+                    d.setCursor(4, BODY_Y + 48); d.print("it broadcasts Yo-Ho-Ho every 5s.");
                     d.setCursor(4, BODY_Y + 58); d.print("will auto-connect.");
                 } else {
                     d.setTextColor(T_GOOD, T_BG);

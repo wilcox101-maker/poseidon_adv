@@ -4,11 +4,11 @@
  * Boot sequence:
  *   1. init NVS + WiFi controller in STA+Null mode (ESP-NOW needs this)
  *   2. register ESP-NOW callbacks
- *   3. start HELLO broadcast task (announces us every 5s)
+ *   3. start Yo-Ho-Ho broadcast task (announces us every 5s)
  *   4. dispatch loop: on CMD_* from S3, execute + stream responses
  *
  * The C5's identity is its factory MAC. The S3 auto-discovers us via
- * HELLO with has_5g=1, has_ieee802154=1 flags → knows we can do 5 GHz
+ * Yo-Ho-Ho with has_5g=1, has_ieee802154=1 flags → knows we can do 5 GHz
  * + Zigbee.
  */
 #include <stdio.h>
@@ -78,15 +78,15 @@ static void c5_stop_tx_softap_jobs(void)
 
 static char s_node_name[12] = POD_NAME_UNKNOWN;
 
-static void send_hello(void)
+static void send_yohoho(void)
 {
     posei_msg_t msg;
     memset(&msg, 0, sizeof(msg));
     msg.magic   = POSEI_MAGIC;
     msg.version = POSEI_VERSION;
-    msg.type    = POSEI_TYPE_HELLO;
+    msg.type    = POSEI_TYPE_YOHOHO;
 
-    posei_hello_t *h = (posei_hello_t *)msg.payload;
+    posei_yohoho_t *h = (posei_yohoho_t *)msg.payload;
     strncpy(h->name, s_node_name, sizeof(h->name) - 1);
     h->heap_kb        = esp_get_free_heap_size() / 1024;
     h->role           = 1;  /* c5 node */
@@ -94,7 +94,7 @@ static void send_hello(void)
     h->has_ieee802154 = 1;
     h->caps           = POSEI_CAP_WIFI24 | POSEI_CAP_WIFI5 | POSEI_CAP_BLE | POSEI_CAP_154;
     if (node_host_eth_link_up()) h->caps |= POSEI_CAP_ETH;  /* NODE-HOST wired uplink */
-    msg.payload_len = sizeof(posei_hello_t);
+    msg.payload_len = sizeof(posei_yohoho_t);
 
     /* v5: send header + used payload only (not the full 1 KB struct). */
     proto_send_broadcast(&msg);
@@ -103,19 +103,19 @@ static void send_hello(void)
 /* Suspended during a scan so the WiFi driver can hop channels +
  * switch bands freely. ESP-NOW transmits while scanning will lock
  * the radio to the current channel and starve the scanner. */
-volatile bool g_pause_hello = false;
+volatile bool g_pause_yohoho = false;
 
-static void hello_task(void *_)
+static void yohoho_task(void *_)
 {
     uint32_t n = 0;
     while (1) {
-        if (!g_pause_hello) {
-            send_hello();
+        if (!g_pause_yohoho) {
+            send_yohoho();
             if ((n & 1) == 0) {
                 uint8_t pc = 0;
                 wifi_second_chan_t sc;
                 esp_wifi_get_channel(&pc, &sc);
-                ESP_LOGI(TAG, "hello #%lu ch=%u", (unsigned long)n, pc);
+                ESP_LOGI(TAG, "yo-ho-ho #%lu ch=%u", (unsigned long)n, pc);
             }
             n++;
         }
@@ -130,9 +130,9 @@ static volatile uint16_t s_last_scan_seq = 0xFFFF;
 static void scan_task(void *arg)
 {
     struct scan_req_t *sr = (struct scan_req_t *)arg;
-    g_pause_hello = true;       /* freeze ESP-NOW so scan can hop */
+    g_pause_yohoho = true;       /* freeze ESP-NOW so scan can hop */
     wifi_scanner_run(sr->mac, sr->dur, sr->seq);
-    g_pause_hello = false;
+    g_pause_yohoho = false;
     s_scan_running = false;
     /* Recon finished — flash the completion blip, which auto-returns the LED
      * to idle. Without this the LED would stay stuck in SCAN until a STOP. */
@@ -401,7 +401,7 @@ void app_main(void)
 
     /* Lock the C5 to 2.4 GHz channel 1 so ESP-NOW has a real channel
      * to transmit on. Without this, a not-connected STA in AUTO band
-     * mode sits at channel=0 → esp_wifi_get_channel returns 0 → HELLOs
+     * mode sits at channel=0 → esp_wifi_get_channel returns 0 → Yo-Ho-Hos
      * never reach POSEIDON. POSEIDON defaults to channel 1 when it's
      * also unassociated, so this gives us a shared channel for
      * discovery. Scans override this temporarily while sweeping and
@@ -453,7 +453,7 @@ void app_main(void)
             ESP_LOGW(TAG, "esp_now_get_version() unavailable");
     }
 
-    /* Add broadcast as a peer so we can send HELLOs. */
+    /* Add broadcast as a peer so we can send Yo-Ho-Hos. */
     esp_now_peer_info_t pi = { 0 };
     memcpy(pi.peer_addr, BROADCAST_MAC, 6);
     esp_now_add_peer(&pi);
@@ -462,9 +462,9 @@ void app_main(void)
     led_fx_set(LED_MODE_BOOT);   /* visible confirmation a fresh flash booted */
 
     ESP_LOGI(TAG, "POSEIDON C5 Node '%s' online", s_node_name);
-    /* 4096 (was 3072): send_hello() now stack-allocates a v5 posei_msg_t
+    /* 4096 (was 3072): send_yohoho() now stack-allocates a v5 posei_msg_t
      * (~1 KB with POSEI_PAYLOAD_MAX=1024) instead of the old ~239-byte one. */
-    xTaskCreate(hello_task, "hello", 4096, NULL, 4, NULL);
+    xTaskCreate(yohoho_task, "yo-ho-ho", 4096, NULL, 4, NULL);
 
 #if NODE_HOST_ETH_AUTOSTART
     /* NODE-HOST: opt-in wired Ethernet (W5500) + SNTP. Off by default so a

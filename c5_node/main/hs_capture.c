@@ -8,7 +8,7 @@
  * resulting handshake.
  *
  * Capture path:
- *   1. Pause HELLOs, lock promisc RX to the requested channel.
+ *   1. Pause Yo-Ho-Hos, lock promisc RX to the requested channel.
  *   2. For every EAPOL-Key frame from target BSSID:
  *        - FromDS (AP->STA), key-info ACK-bit set, no MIC  → M1.
  *          Store ANonce + replay counter keyed by (bssid,sta).
@@ -35,7 +35,7 @@
 
 static const char *TAG = "hs";
 
-extern volatile bool g_pause_hello;
+extern volatile bool g_pause_yohoho;
 
 struct hs_ctx_t {
     uint8_t  requester[6];
@@ -297,7 +297,7 @@ static void hs_task(void *arg)
     }
 
     led_fx_set(LED_MODE_SCAN);
-    g_pause_hello = true;
+    g_pause_yohoho = true;
 
     ESP_LOGI(TAG, "HS capture ch=%u dur=%ums bssid=%02x:%02x:%02x:%02x:%02x:%02x",
              ctx->channel, ctx->duration_ms,
@@ -321,7 +321,7 @@ static void hs_task(void *arg)
     esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
     s_ctx = NULL;
     led_fx_set(LED_MODE_IDLE);
-    g_pause_hello = false;
+    g_pause_yohoho = false;
 
     free(ctx);
     vTaskDelete(NULL);

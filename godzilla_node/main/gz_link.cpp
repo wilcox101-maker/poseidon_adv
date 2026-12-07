@@ -1,15 +1,15 @@
 /*
  * gz_link.cpp — GODZILLA node ESP-NOW link (task 3a).
  *
- * Mirrors c5_node's ESP-NOW bring-up and HELLO on the Arduino/pioarduino side:
+ * Mirrors c5_node's ESP-NOW bring-up and Yo-Ho-Ho on the Arduino/pioarduino side:
  * STA mode pinned to the C5 link channel, esp_now_init, a broadcast peer, and
- * a HELLO beacon. ESP-NOW v2 is auto-negotiated on IDF >= 5.4 (this tree runs
+ * a Yo-Ho-Ho beacon. ESP-NOW v2 is auto-negotiated on IDF >= 5.4 (this tree runs
  * 5.5.4), which the v5 wire layout needs for the larger detection batches in
- * 3b/3c; the HELLO itself is tiny and fits either version.
+ * 3b/3c; the Yo-Ho-Ho itself is tiny and fits either version.
  */
 #include <esp_heap_caps.h>
 #include "gz_link.h"
-#include "gz_hello.h"
+#include "gz_yohoho.h"
 #include "gz_timeset.h"   /* CMD_TIMESET epoch validation (pure) */
 
 #include <Arduino.h>
@@ -97,7 +97,7 @@ void gz_link_init(void)
 
 /* ---- link diagnostics (bench: the hub dropped the node, 2026-12-05) -------
  * Serial only, read-only. A failed esp_now_send is printed once per error
- * streak (and every 50th repeat), always. With -DGZ_LINK_DIAG=1 every HELLO
+ * streak (and every 50th repeat), always. With -DGZ_LINK_DIAG=1 every Yo-Ho-Ho
  * also prints one line with the send tally, the scan channel and internal RAM. */
 #ifndef GZ_LINK_DIAG
 #define GZ_LINK_DIAG 0
@@ -169,21 +169,21 @@ const char *gz_link_pod_name(void)
     return name;
 }
 
-void gz_link_send_hello(void)
+void gz_link_send_yohoho(void)
 {
     posei_msg_t msg;
     memset(&msg, 0, sizeof(msg));
     msg.magic   = POSEI_MAGIC;
     msg.version = POSEI_VERSION;
-    msg.type    = POSEI_TYPE_HELLO;
-    gz_build_hello((posei_hello_t *)msg.payload, ESP.getFreeHeap() / 1024,
+    msg.type    = POSEI_TYPE_YOHOHO;
+    gz_build_yohoho((posei_yohoho_t *)msg.payload, ESP.getFreeHeap() / 1024,
                    gz_link_sta_mac());
-    msg.payload_len = sizeof(posei_hello_t);
+    msg.payload_len = sizeof(posei_yohoho_t);
     bool ok = gz_link_send(&msg);
 #if GZ_LINK_DIAG
     uint8_t ch = 0; wifi_second_chan_t sec;
     esp_wifi_get_channel(&ch, &sec);
-    Serial.printf("[link] t=%lus hello %s | sends ok=%lu fail=%lu | ch=%u | heap_int=%u min=%u blk=%u\n",
+    Serial.printf("[link] t=%lus yo-ho-ho %s | sends ok=%lu fail=%lu | ch=%u | heap_int=%u min=%u blk=%u\n",
                   (unsigned long)(millis() / 1000u), ok ? "ok" : "FAIL",
                   (unsigned long)s_diag_ok, (unsigned long)s_diag_fail, (unsigned)ch,
                   (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),

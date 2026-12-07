@@ -2,7 +2,7 @@
  * c5_cmd.cpp — dispatcher for the POSEI v3 ESP-NOW protocol.
  *
  * Owns the ESP-NOW recv callback. Dispatches:
- *   - HELLO → peer table (our own; mesh.cpp keeps its old table too)
+ *   - Yo-Ho-Ho → peer table (our own; mesh.cpp keeps its old table too)
  *   - RESP_AP → append to s_aps ring
  *   - RESP_ZB → append to s_zbs ring
  *   - RESP_PONG → update last_seen
@@ -34,18 +34,18 @@ struct c5_peer_t {
     uint8_t  mac[6];
     char     name[12];
     uint32_t last_seen;
-    uint8_t  role;            /* from HELLO; 1 = C5. Informational — peers are
+    uint8_t  role;            /* from Yo-Ho-Ho; 1 = C5. Informational — peers are
                                  admitted and routed by capability, not role. */
     uint8_t  has_5g;
     uint8_t  has_ieee802154;
-    /* Phase A diagnostics (no protocol change): heap_kb comes from HELLO,
+    /* Phase A diagnostics (no protocol change): heap_kb comes from Yo-Ho-Ho,
      * rssi from the ESP-NOW recv rx_ctrl, rtt from ping/pong timing. */
     uint16_t heap_kb;
     int8_t   rssi;
     uint32_t rtt_ms;
     uint32_t ping_sent_ms;
     /* Time-sync (CMD_TIMESET): when we last pushed the wall clock to this peer,
-     * so we send on its first HELLO after our clock is valid, then re-sync only
+     * so we send on its first Yo-Ho-Ho after our clock is valid, then re-sync only
      * once per C5_TIMESET_RESYNC_MS. See c5_timesync.h. */
     uint32_t timeset_ms;
     bool     timeset_sent;
@@ -161,13 +161,13 @@ static uint16_t send_timeset_unicast(const uint8_t mac[6], uint32_t epoch, int16
     return seq;
 }
 
-static void handle_hello(const uint8_t *mac, const c5_msg_t *m)
+static void handle_yohoho(const uint8_t *mac, const c5_msg_t *m)
 {
-    if (m->payload_len < (int)sizeof(c5_hello_t)) return;
-    const c5_hello_t *h = (const c5_hello_t *)m->payload;
+    if (m->payload_len < (int)sizeof(c5_yohoho_t)) return;
+    const c5_yohoho_t *h = (const c5_yohoho_t *)m->payload;
     /* phase1-infra: admit by capability, not by role. The old `role != 1`
      * gate hard-coded "must be a C5" and rejected every other board type. A
-     * valid v5 HELLO already means a POSEIDON node offering to participate
+     * valid v5 Yo-Ho-Ho already means a POSEIDON node offering to participate
      * (on_recv gated magic/version/type); we track whatever it advertises and
      * store its radios, so a C6 (2.4+15.4), C3 (2.4-only) or S3+PSRAM node can
      * join the same bus. A peer that lacks a radio simply drops any command it
@@ -201,7 +201,7 @@ static void handle_hello(const uint8_t *mac, const c5_msg_t *m)
     if (idx >= 0 && !esp_now_is_peer_exist(mac)) ensure_peer(mac);
 
     /* Time-sync: once our wall clock is real, push CMD_TIMESET to this peer on
-     * its first HELLO and then at most once per resync window. Covers a fresh
+     * its first Yo-Ho-Ho and then at most once per resync window. Covers a fresh
      * pairing and a node that joined before the GPS fix, without a timer. */
     if (idx >= 0) {
         uint32_t epoch; int16_t tz;
@@ -423,7 +423,7 @@ static void on_recv(const uint8_t *mac, const uint8_t *data, int len)
 
     ensure_peer(mac);
     /* ANY valid frame proves the C5 is alive. Refresh last_seen here so a node
-     * busy streaming RESP_AP / RESP_STATUS / RESP_HS (with HELLOs paused during
+     * busy streaming RESP_AP / RESP_STATUS / RESP_HS (with Yo-Ho-Hos paused during
      * capture or squeezed by its TX queue mid-attack) is not evicted mid-scan —
      * that was the "drops after a bit, go to Status to re-sync" bug. Guarded
      * like the PONG path since the RX callback races evict_locked compaction. */
@@ -433,7 +433,7 @@ static void on_recv(const uint8_t *mac, const uint8_t *data, int len)
                       if (rssi_now) s_peers[_li].rssi = rssi_now; } }
     portEXIT_CRITICAL(&s_mux);
     switch (m->type) {
-    case C5_TYPE_HELLO:      handle_hello(mac, m); break;
+    case C5_TYPE_YOHOHO:      handle_yohoho(mac, m); break;
     case C5_TYPE_RESP_AP:    handle_resp_ap(m);    break;
     case C5_TYPE_RESP_ZB:    handle_resp_zb(m);    break;
     case C5_TYPE_RESP_PONG: {
@@ -486,7 +486,7 @@ bool c5_begin(void)
 
     /* Pin to channel 1 so ESP-NOW RX matches the C5's broadcast channel.
      * A prior WiFi scan / attack can leave the driver on any channel 1-13;
-     * without forcing the lock we'd silently miss HELLOs from the C5.
+     * without forcing the lock we'd silently miss Yo-Ho-Hos from the C5.
      * C5 also pins to channel 1 on boot. Always re-apply even if already
      * started — entering the C5 menu from another WiFi feature needs this.
      *
@@ -548,7 +548,7 @@ bool c5_begin(void)
             Serial.println("[c5] esp_now_get_version() unavailable");
     }
 
-    /* Broadcast peer for sending HELLOs if we want. */
+    /* Broadcast peer for sending Yo-Ho-Hos if we want. */
     if (!esp_now_is_peer_exist(BROADCAST_MAC)) {
         esp_now_peer_info_t pi = {};
         memcpy(pi.peer_addr, BROADCAST_MAC, 6);
@@ -705,7 +705,7 @@ static uint16_t send_simple_cmd(uint8_t type, const uint8_t *extra, int extra_le
         m.payload_len = extra_len;
     }
     /* Snapshot peer MACs under lock so we don't iterate concurrently
-     * with handle_hello adding/removing peers. */
+     * with handle_yohoho adding/removing peers. */
     uint8_t macs[MAX_PEERS][6];
     int count;
     portENTER_CRITICAL(&s_mux);
@@ -732,7 +732,7 @@ static uint16_t send_simple_cmd(uint8_t type, const uint8_t *extra, int extra_le
                   (int)mode_now, (unsigned)prim_ch);
 #endif
 
-    /* phase1-infra: role->capability ADMISSION is done — handle_hello no
+    /* phase1-infra: role->capability ADMISSION is done — handle_yohoho no
      * longer requires role==1, so any advertised board joins and its radios
      * are stored in s_peers[].has_5g / has_ieee802154. What remains, as an
      * airtime OPTIMIZATION (not correctness — an incapable peer already drops
@@ -809,7 +809,7 @@ uint16_t c5_cmd_hs(const uint8_t bssid[6], uint8_t channel, uint16_t duration_ms
     return send_simple_cmd(C5_TYPE_CMD_HS, (uint8_t *)&r, sizeof(r));
 }
 
-/* Manual time-sync. The HELLO path keeps nodes in time automatically; these let
+/* Manual time-sync. The Yo-Ho-Ho path keeps nodes in time automatically; these let
  * a menu action or a clock-set hook push immediately. Both no-op (return 0)
  * until our own wall clock is valid. */
 uint16_t c5_cmd_timeset_peer(const uint8_t mac[6])

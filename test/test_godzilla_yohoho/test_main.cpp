@@ -1,25 +1,25 @@
-/* Native Unity tests for the GODZILLA HELLO builder,
- * godzilla_node/main/gz_hello.h. The builder is pure (proto.h + string.h), so
+/* Native Unity tests for the GODZILLA Yo-Ho-Ho builder,
+ * godzilla_node/main/gz_yohoho.h. The builder is pure (proto.h + string.h), so
  * it runs on the host. These pin the node's advertised identity so a refactor
  * can't silently make GODZILLA announce itself as a C5 or claim radios it
  * doesn't have:
  *   - name is the pod name "POD-XXXX" from the MAC (pod_name.h) and
- *     NUL-terminated within posei_hello_t.name,
+ *     NUL-terminated within posei_yohoho_t.name,
  *   - role is GZ_ROLE and never 1 (the C5's role),
  *   - has_5g and has_ieee802154 are 0 (S3, 2.4 GHz only, no 802.15.4),
  *   - the caller's heap reading is carried through verbatim. */
 #include <unity.h>
 #include <string.h>
-#include "../../godzilla_node/main/gz_hello.h"
+#include "../../godzilla_node/main/gz_yohoho.h"
 
 void setUp(void) {}
 void tearDown(void) {}
 
-static void test_hello_identity(void)
+static void test_yohoho_identity(void)
 {
     static const uint8_t mac[6] = { 0x24, 0x6F, 0x28, 0xAA, 0x59, 0x80 };
-    posei_hello_t h;
-    gz_build_hello(&h, 123, mac);
+    posei_yohoho_t h;
+    gz_build_yohoho(&h, 123, mac);
     TEST_ASSERT_EQUAL_STRING("POD-5980", h.name);
     TEST_ASSERT_EQUAL_UINT8(GZ_ROLE, h.role);
     TEST_ASSERT_NOT_EQUAL(1, h.role);              /* never the C5's role */
@@ -30,11 +30,11 @@ static void test_hello_identity(void)
 }
 
 /* Even from dirty memory the name must come back a valid, bounded C string. */
-static void test_hello_name_nul_terminated(void)
+static void test_yohoho_name_nul_terminated(void)
 {
-    posei_hello_t h;
+    posei_yohoho_t h;
     memset(&h, 0xAA, sizeof(h));
-    gz_build_hello(&h, 0, NULL);   /* MAC unreadable -> "POD-?" */
+    gz_build_yohoho(&h, 0, NULL);   /* MAC unreadable -> "POD-?" */
     TEST_ASSERT_EQUAL_STRING("POD-?", h.name);
     TEST_ASSERT_TRUE(strlen(h.name) < sizeof(h.name));
     TEST_ASSERT_EQUAL_CHAR('\0', h.name[sizeof(h.name) - 1]);
@@ -43,7 +43,7 @@ static void test_hello_name_nul_terminated(void)
 int main(void)
 {
     UNITY_BEGIN();
-    RUN_TEST(test_hello_identity);
-    RUN_TEST(test_hello_name_nul_terminated);
+    RUN_TEST(test_yohoho_identity);
+    RUN_TEST(test_yohoho_name_nul_terminated);
     return UNITY_END();
 }

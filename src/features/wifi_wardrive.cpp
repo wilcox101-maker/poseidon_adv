@@ -963,7 +963,7 @@ void feat_wifi_wardrive(void)
         bool c5_online = c5_any_online();
         if (c5_online) c5_detected = true;
         if (c5_discovery_active && !c5_detected && now >= c5_discovery_deadline) {
-            /* A C5 broadcasts HELLO every 5 s. If a full interval plus margin
+            /* A C5 broadcasts Yo-Ho-Ho every 5 s. If a full interval plus margin
              * passes without one, release ESP-NOW's heap for local capture. */
             c5_stop();
             c5_discovery_active = false;

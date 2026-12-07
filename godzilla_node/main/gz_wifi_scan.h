@@ -9,7 +9,7 @@
  * over ESP-NOW (gz_link.h), which returns to the C5 link channel for the send.
  *
  * Passive only: capture is receive-only; the only transmit is the ESP-NOW
- * publish/HELLO. Nothing is sent from the promiscuous callback.
+ * publish/Yo-Ho-Ho. Nothing is sent from the promiscuous callback.
  */
 #pragma once
 

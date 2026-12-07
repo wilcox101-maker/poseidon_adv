@@ -2,7 +2,7 @@
  * probe_sniffer.c — T1.1 passive probe-request logger for the C5.
  *
  * Clones the hs_capture.c lifecycle (context / ISR→queue→drain split /
- * restart-race guard / g_pause_hello / restore-to-ch1) and swaps the
+ * restart-race guard / g_pause_yohoho / restore-to-ch1) and swaps the
  * capture body for a probe-request parse. One RESP_PROBE per probe.
  *
  * Request: posei_probe_sniff_req_t { channel; duration_ms }.
@@ -27,7 +27,7 @@
 
 static const char *TAG = "probe";
 
-extern volatile bool g_pause_hello;
+extern volatile bool g_pause_yohoho;
 
 struct probe_ctx_t {
     uint8_t  requester[6];
@@ -137,7 +137,7 @@ static void probe_task(void *arg)
     }
 
     led_fx_set(LED_MODE_SCAN);
-    g_pause_hello = true;
+    g_pause_yohoho = true;
 
     bool hop = (ctx->channel == 0);
     s_cur_ch = hop ? 1 : ctx->channel;
@@ -173,7 +173,7 @@ static void probe_task(void *arg)
     esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
     s_ctx = NULL;
     led_fx_set(LED_MODE_IDLE);
-    g_pause_hello = false;
+    g_pause_yohoho = false;
 
     free(ctx);
     vTaskDelete(NULL);

@@ -15,7 +15,7 @@ Wire contract: [`docs/godzilla-detection-publish-contract.md`](../docs/godzilla-
 |---|---|
 | `main/gz_batch.h` — detection batching core | done, native-tested (`test/test_godzilla_batch`) |
 | `[env:godzilla]` + `main/main.cpp` skeleton | done, builds in CI (`build.yml` matrix) |
-| ESP-NOW link + HELLO (`main/gz_link.*`, `main/gz_hello.h`) | task 3a — STA ch1, broadcast peer, HELLO every 5 s; HELLO builder native-tested (`test/test_godzilla_hello`) |
+| ESP-NOW link + Yo-Ho-Ho (`main/gz_link.*`, `main/gz_yohoho.h`) | task 3a — STA ch1, broadcast peer, Yo-Ho-Ho every 5 s; Yo-Ho-Ho builder native-tested (`test/test_godzilla_yohoho`) |
 | Passive BLE scan → batch → publish (`main/gz_ble_scan.*`) | task 3b — continuous NimBLE passive scan → `det_classify_ble` → `gz_batch.h`, broadcast every ~1 s; publish-timing predicate native-tested (`test/test_godzilla_publish_due`) |
 | Passive Wi-Fi scan → batch → publish (`main/gz_wifi_scan.*`) | task 3c — promiscuous mgmt capture hopping 1..13 → `flock_frame_classify` → `gz_batch.h`, broadcast every ~1 s (returns to ch1 to send); hop step native-tested (`test/test_godzilla_wifi_hop`) |
 | Board pin map (`main/gz_board.h` → `main/gz_board_185b.h`) | task 2a — cited 1.85B pins (LCD/touch/RTC), collision-guarded, native-tested (`test/test_godzilla_board`) |
@@ -25,8 +25,8 @@ Wire contract: [`docs/godzilla-detection-publish-contract.md`](../docs/godzilla-
 | Pocket watch (`main/gz_watch.h`, `main/gz_ui_watch.*`) | P2c — brass-and-ivory watch face from LVGL primitives: Roman numerals (IIII), ticking second hand, software clock resynced from the PCF85063 about once a minute. Long-press sets the time (tap upper half hour +1, lower half minute +1, long-press writes the RTC, 15 s idle cancels). Swipe ring radar → hunt → watch → status. Model native-tested (`test/test_godzilla_watch`) |
 | Recon log (`main/gz_recon.h`, `main/gz_recon_task.*`, `main/gz_clock.*`) | P3 — microSD (SDMMC 4-bit) session log. Long-press the radar to start or stop; detections are written to `/recon/<year>/<MMDDHHMM>.CSV`, one row on first sight and then at most every 30 s per device. Never formats the card. Policy, queue, paths and CSV native-tested (`test/test_godzilla_recon`) |
 | Hunt view (`main/gz_hunt.h`, `main/gz_ui_hunt.*`) | P3 — RSSI trace for one contact. Tap a radar dot, hold its card: the Hunt screen shows family, address, radio, latest RSSI, a stronger / weaker / steady trend and the last 60 readings (~1 min); "lost" after the 60 s TTL, hold to stop. Fed in the radar store's critical section from the published batches. A strength meter, not a direction finder. Ring, trend, lost state and trace geometry native-tested (`test/test_godzilla_hunt`) |
-| Second board — AMOLED-2.06 (`main/gz_board.h`, `main/gz_board_amoled206.h`, `[env:godzilla-amoled206]`) | Port unit 1 — board chosen at build time (`-DGZ_BOARD_AMOLED206`); 1.85B map unchanged in `gz_board_185b.h`. Full UI (radar / hunt / watch / status, FT3168 touch, AMOLED idle dim) and Recon on the SPI TF slot (`main/gz_sd.h`); per `docs/proposals/2026-11-19-godzilla-amoled206-port.md`. HELLO name `GODZILLA206`. Map native-tested (`test/test_godzilla_board_amoled206`) |
-| Third board — ES3C28P (`main/gz_board_es3c28p.h`, `[env:godzilla-es3c28p]`) | 2.8" ESP32-S3 Display (lcdwiki), `-DGZ_BOARD_ES3C28P`. SDMMC TF + Recon on; full UI on the ILI9341V + FT6336G (radar / hunt / status — no watch without an RTC). No RTC / IMU / PMIC — compiled out by `GZ_BOARD_HAS_*`; amp held off at boot. HELLO `GODZILLA28`. Map native-tested (`test/test_godzilla_board_es3c28p`) |
+| Second board — AMOLED-2.06 (`main/gz_board.h`, `main/gz_board_amoled206.h`, `[env:godzilla-amoled206]`) | Port unit 1 — board chosen at build time (`-DGZ_BOARD_AMOLED206`); 1.85B map unchanged in `gz_board_185b.h`. Full UI (radar / hunt / watch / status, FT3168 touch, AMOLED idle dim) and Recon on the SPI TF slot (`main/gz_sd.h`); per `docs/proposals/2026-11-19-godzilla-amoled206-port.md`. Yo-Ho-Ho name `GODZILLA206`. Map native-tested (`test/test_godzilla_board_amoled206`) |
+| Third board — ES3C28P (`main/gz_board_es3c28p.h`, `[env:godzilla-es3c28p]`) | 2.8" ESP32-S3 Display (lcdwiki), `-DGZ_BOARD_ES3C28P`. SDMMC TF + Recon on; full UI on the ILI9341V + FT6336G (radar / hunt / status — no watch without an RTC). No RTC / IMU / PMIC — compiled out by `GZ_BOARD_HAS_*`; amp held off at boot. Yo-Ho-Ho `GODZILLA28`. Map native-tested (`test/test_godzilla_board_es3c28p`) |
 | FocalTech touch (`main/gz_touch_ft.h`) | FT3168 (2.06) + FT6336G (ES3C28P): one read-only parser + INT-gated driver behind `gz_touch.h`, selected by `GZ_BOARD_TOUCH_FT`; non-fatal if the controller is missing. Native-tested (`test/test_godzilla_touch_ft`) |
 | UI geometry (`main/gz_geom.h`) | One source for every screen size: radial parts scale with `min(W,H)/2`, top-anchored layouts centre with clamped widths. Identical values on the 1.85B; fits the 2.06 and ES3C28P. Native-tested (`test/test_godzilla_geom`) |
 | IMU (`main/gz_imu.h`) | QMI8658, read-only, behind `GZ_BOARD_HAS_IMU` (1.85B + 2.06; compiled out on the ES3C28P). Boot WHO_AM_I 0x05; status line still/moving + orientation with hysteresis. Native-tested (`test/test_godzilla_imu`) |
@@ -83,7 +83,7 @@ not a bearing the single-vantage node can derive, so it is being retired. Design
 
 ## Rules
 
-- **Passive only.** The node transmits ESP-NOW publish/HELLO frames and nothing else. Any future
+- **Passive only.** The node transmits ESP-NOW publish/Yo-Ho-Ho frames and nothing else. Any future
   transmitter stays behind Poseidon's master TX-arm gate ([`docs/tx-arm.md`](../docs/tx-arm.md)).
 - The wire header stays v5; the C5 node's on-air format is not touched by anything in this directory.
 

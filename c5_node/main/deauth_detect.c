@@ -2,7 +2,7 @@
  * deauth_detect.c — T1.2 passive deauth/disassoc detector for the C5.
  *
  * Same sniffer skeleton as probe_sniffer.c (ISR→queue→drain, restart-race
- * guard, g_pause_hello, restore-to-ch1). Emits one RESP_DEAUTH_HIT per
+ * guard, g_pause_yohoho, restore-to-ch1). Emits one RESP_DEAUTH_HIT per
  * observed deauth (subtype 0xC0) or disassoc (0xA0) management frame. No
  * dedup — a storm is exactly what the operator wants to see.
  *
@@ -23,7 +23,7 @@
 
 static const char *TAG = "deauthd";
 
-extern volatile bool g_pause_hello;
+extern volatile bool g_pause_yohoho;
 
 struct dd_ctx_t {
     uint8_t  requester[6];
@@ -98,7 +98,7 @@ static void dd_task(void *arg)
     }
 
     led_fx_set(LED_MODE_SCAN);
-    g_pause_hello = true;
+    g_pause_yohoho = true;
 
     bool hop = (ctx->channel == 0);
     s_cur_ch = hop ? 1 : ctx->channel;
@@ -129,7 +129,7 @@ static void dd_task(void *arg)
     esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
     s_ctx = NULL;
     led_fx_set(LED_MODE_IDLE);
-    g_pause_hello = false;
+    g_pause_yohoho = false;
 
     free(ctx);
     vTaskDelete(NULL);

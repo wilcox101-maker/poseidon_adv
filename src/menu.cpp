@@ -333,7 +333,7 @@ static const menu_node_t MENU_WIFI[] = {
 
 static const menu_node_t MENU_MESH[] = {
     { 's', "Status", "Live peer table + broadcast", nullptr, feat_mesh,
-      "ESP-NOW presence beacon + peer table. Broadcasts a HELLO frame every 5s "
+      "ESP-NOW presence beacon + peer table. Broadcasts a Yo-Ho-Ho frame every 5s "
       "with name/heap/GPS. Eviction after 30s silence. The enabler for the "
       "C5 drop-node C2 concept when those boards arrive." },
     { 0, nullptr, nullptr, nullptr, nullptr, nullptr },
@@ -341,7 +341,7 @@ static const menu_node_t MENU_MESH[] = {
 
 static const menu_node_t MENU_C5[] = {
     { 's', "Status", "Show connected C5 nodes", nullptr, feat_c5_status,
-      "Live peer table of C5 nodes. Auto-connects via ESP-NOW HELLO. P pings "
+      "Live peer table of C5 nodes. Auto-connects via ESP-NOW Yo-Ho-Ho. P pings "
       "every peer, S broadcasts STOP to halt any running scan. Status dot in "
       "the corner is green when any C5 is online, red when none are." },
     { '5', "Scan 5G+2G", "Remote dual-band WiFi scan", nullptr, feat_c5_scan_5g,

@@ -2,10 +2,10 @@
  * gz_link.h — GODZILLA node ESP-NOW link.
  *
  * Task 3a: bring up the ESP-NOW link to the Cardputer (S3) and announce this
- * node with a HELLO, the same presence beacon c5_node sends. STA mode on the
- * C5 link channel (1), a broadcast peer, and HELLO on a 5 s cadence.
+ * node with a Yo-Ho-Ho, the same presence beacon c5_node sends. STA mode on the
+ * C5 link channel (1), a broadcast peer, and Yo-Ho-Ho on a 5 s cadence.
  *
- * Passive only: the link transmits ESP-NOW HELLO (here) and, from 3b, batched
+ * Passive only: the link transmits ESP-NOW Yo-Ho-Ho (here) and, from 3b, batched
  * detection publishes — nothing else. It arms no transmitter and takes no
  * commands in P1 (fire-and-forget: the S3 sends no ack for 60/61).
  */
@@ -25,11 +25,11 @@ void gz_link_init(void);
  * (posei_wire_len). Returns true on esp_now_send() == ESP_OK. */
 bool gz_link_send(const posei_msg_t *m);
 
-/* Build this node's HELLO (gz_hello.h) and broadcast it. */
-void gz_link_send_hello(void);
+/* Build this node's Yo-Ho-Ho (gz_yohoho.h) and broadcast it. */
+void gz_link_send_yohoho(void);
 
 /* This node's on-air pod name, "POD-XXXX" from its Wi-Fi STA MAC (read once,
- * cached). Valid before gz_link_init(); used for HELLO, the status screen and
+ * cached). Valid before gz_link_init(); used for Yo-Ho-Ho, the status screen and
  * the boot log. */
 const char *gz_link_pod_name(void);
 

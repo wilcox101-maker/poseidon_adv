@@ -64,7 +64,7 @@ def direction(t):
 
 def kind(t):
     if t == 1:
-        return "hello"
+        return "yohoho"
     if 10 <= t <= 29:
         return "cmd"
     if 40 <= t <= 49:

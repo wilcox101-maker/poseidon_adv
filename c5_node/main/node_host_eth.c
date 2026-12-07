@@ -28,7 +28,7 @@
 
 static const char *TAG = "node_host_eth";
 
-/* Link state, published for the HELLO builder (POSEI_CAP_ETH). */
+/* Link state, published for the Yo-Ho-Ho builder (POSEI_CAP_ETH). */
 static volatile bool s_link_up = false;
 
 bool node_host_eth_link_up(void) { return s_link_up; }

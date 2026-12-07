@@ -2,7 +2,7 @@
  * c5_cmd — POSEIDON-side C5 remote-radio client.
  *
  * Sits on top of the existing ESP-NOW mesh. When a C5 node is seen
- * (HELLO with role=1 / has_5g=1), we auto-add it to the peer table
+ * (Yo-Ho-Ho with role=1 / has_5g=1), we auto-add it to the peer table
  * and expose an API for the UI to send commands and collect streamed
  * responses.
  *
@@ -18,14 +18,14 @@
 #define C5_MAGIC   0x504F5345
 #define C5_VERSION 5
 
-/* HELLO roles. 1 = C5/TRIDENT command node. 2 = GODZILLA passive detection
+/* Yo-Ho-Ho roles. 1 = C5/TRIDENT command node. 2 = GODZILLA passive detection
  * node: it publishes types 60/61 and takes no commands, so it is listed in
  * Diagnostics but never counted as "a C5 online" nor sent commands. */
 #define C5_ROLE_C5            1
 #define C5_ROLE_DETECT_NODE   2
 
 /* Remote nodes are "pods" and all announce as POD-XXXX (c5_node/main/
- * pod_name.h), so the hub shows the product name from the HELLO role. */
+ * pod_name.h), so the hub shows the product name from the Yo-Ho-Ho role. */
 static inline const char *c5_role_label(uint8_t role)
 {
     switch (role) {
@@ -36,7 +36,7 @@ static inline const char *c5_role_label(uint8_t role)
 }
 
 enum {
-    C5_TYPE_HELLO              = 1,
+    C5_TYPE_YOHOHO              = 1,
 
     /* Commands: S3 → C5 (10–29) */
     C5_TYPE_CMD_PING           = 10,
@@ -187,7 +187,7 @@ struct __attribute__((packed)) c5_zb_t {
     uint8_t  seq;
 };
 
-struct __attribute__((packed)) c5_hello_t {
+struct __attribute__((packed)) c5_yohoho_t {
     char     name[12];
     uint32_t heap_kb;
     uint8_t  role;
@@ -197,11 +197,11 @@ struct __attribute__((packed)) c5_hello_t {
 };
 
 /* Phase A diagnostics snapshot (S3-local; not a wire struct). Filled by
- * c5_diag() from data already received — HELLO (name/heap/caps), the ESP-NOW
+ * c5_diag() from data already received — Yo-Ho-Ho (name/heap/caps), the ESP-NOW
  * recv RSSI, ping/pong RTT, and the latest global RESP_STATUS. */
 struct c5_diag_t {
     char     name[12];
-    uint8_t  role;             /* HELLO role: C5_ROLE_* (c5_role_label) */
+    uint8_t  role;             /* Yo-Ho-Ho role: C5_ROLE_* (c5_role_label) */
     uint8_t  online;           /* seen within the 30 s eviction window */
     uint32_t last_seen_age_ms;
     int8_t   rssi;             /* 0 = unknown */
@@ -304,7 +304,7 @@ struct __attribute__((packed)) c5_timeset_t {
  * the _Static_asserts in c5_node/main/proto.h so drift breaks the build. ---- */
 static_assert(sizeof(c5_ap_t)              <= C5_PAYLOAD_MAX, "c5_ap_t");
 static_assert(sizeof(c5_zb_t)              <= C5_PAYLOAD_MAX, "c5_zb_t");
-static_assert(sizeof(c5_hello_t)           <= C5_PAYLOAD_MAX, "c5_hello_t");
+static_assert(sizeof(c5_yohoho_t)           <= C5_PAYLOAD_MAX, "c5_yohoho_t");
 static_assert(sizeof(c5_pmkid_t)           <= C5_PAYLOAD_MAX, "c5_pmkid_t");
 static_assert(sizeof(c5_clients_req_t)     <= C5_PAYLOAD_MAX, "c5_clients_req_t");
 static_assert(sizeof(c5_sta_t)             <= C5_PAYLOAD_MAX, "c5_sta_t");
@@ -388,7 +388,7 @@ int      c5_peer_count(void);
 uint32_t c5_last_seen_ms(void);
 const char *c5_peer_name(int idx);
 void c5_peer_name_copy(int idx, char *out, int max);
-uint8_t c5_peer_role(int idx);           /* HELLO role, 0 if idx is stale */
+uint8_t c5_peer_role(int idx);           /* Yo-Ho-Ho role, 0 if idx is stale */
 int  c5_diag(c5_diag_t *out, int max);   /* Phase A per-peer diagnostics */
 
 /* Existing command senders. */
@@ -402,7 +402,7 @@ uint16_t c5_cmd_pmkid(const uint8_t bssid[6], uint8_t channel, uint16_t duration
 uint16_t c5_cmd_hs(const uint8_t bssid[6], uint8_t channel, uint16_t duration_ms);
 
 /* Time-sync (CMD_TIMESET). The S3 pushes its GPS-seeded wall clock to nodes
- * automatically on their HELLOs (see c5_cmd.cpp / c5_timesync.h); these force
+ * automatically on their Yo-Ho-Hos (see c5_cmd.cpp / c5_timesync.h); these force
  * an immediate push and no-op (return 0) until that clock is valid.
  *   _peer → one node by MAC (returns the frame seq);
  *   _all  → every known peer, detection nodes included (returns peer count). */

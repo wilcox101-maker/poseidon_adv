@@ -10,11 +10,11 @@
 
 #define MESH_MAGIC   0x504F5345   /* "POSE" */
 #define MESH_VERSION 1
-#define MESH_TYPE_HELLO 1
+#define MESH_TYPE_YOHOHO 1
 
 static const uint8_t BROADCAST_MAC[6] = { 0xFF,0xFF,0xFF,0xFF,0xFF,0xFF };
 
-struct __attribute__((packed)) hello_frame_t {
+struct __attribute__((packed)) yohoho_frame_t {
     uint32_t magic;
     uint8_t  version;
     uint8_t  type;
@@ -33,7 +33,7 @@ static mesh_peer_t s_peers[MESH_MAX_PEERS];
 static int      s_peer_count = 0;
 static uint32_t s_tx = 0;
 static uint32_t s_rx = 0;
-static uint32_t s_last_hello = 0;
+static uint32_t s_last_yohoho = 0;
 
 /* net-003: s_peers + s_peer_count are touched by three contexts:
  *   - on_recv (ESP-NOW callback, lwip task context)
@@ -67,10 +67,10 @@ static void on_recv(const uint8_t *mac, const uint8_t *data, int len)
 {
 #endif
     s_rx++;
-    if (len < (int)sizeof(hello_frame_t)) return;
-    const hello_frame_t *h = (const hello_frame_t *)data;
+    if (len < (int)sizeof(yohoho_frame_t)) return;
+    const yohoho_frame_t *h = (const yohoho_frame_t *)data;
     if (h->magic != MESH_MAGIC || h->version != MESH_VERSION) return;
-    if (h->type != MESH_TYPE_HELLO) return;
+    if (h->type != MESH_TYPE_YOHOHO) return;
 
     portENTER_CRITICAL(&s_mux);
     int idx = find_peer(mac);
@@ -95,12 +95,12 @@ static void on_recv(const uint8_t *mac, const uint8_t *data, int len)
     portEXIT_CRITICAL(&s_mux);
 }
 
-static void send_hello(void)
+static void send_yohoho(void)
 {
-    hello_frame_t h = {
+    yohoho_frame_t h = {
         .magic   = MESH_MAGIC,
         .version = MESH_VERSION,
-        .type    = MESH_TYPE_HELLO,
+        .type    = MESH_TYPE_YOHOHO,
         .role    = 0,
         .name    = {0},
         .heap_kb = esp_get_free_heap_size() / 1024,
@@ -127,9 +127,9 @@ static void mesh_task(void *)
 {
     while (s_up) {
         uint32_t now = millis();
-        if (now - s_last_hello >= MESH_HELLO_MS) {
-            s_last_hello = now;
-            send_hello();
+        if (now - s_last_yohoho >= MESH_YOHOHO_MS) {
+            s_last_yohoho = now;
+            send_yohoho();
         }
         /* Evict stale peers. */
         portENTER_CRITICAL(&s_mux);

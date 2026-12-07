@@ -1,7 +1,7 @@
 /* Native Unity tests for the pod on-air name, c5_node/main/pod_name.h, shared
- * by the C5 TRIDENT (c5_node/main/main.c) and GODZILLA (gz_hello.h):
+ * by the C5 TRIDENT (c5_node/main/main.c) and GODZILLA (gz_yohoho.h):
  *   - "POD-" + last two MAC bytes, upper-case hex, 8 chars,
- *   - fits posei_hello_t.name (12 bytes) with its NUL,
+ *   - fits posei_yohoho_t.name (12 bytes) with its NUL,
  *   - a NULL MAC gives "POD-?", a short buffer stays NUL-terminated. */
 #include <unity.h>
 #include <string.h>
@@ -28,9 +28,9 @@ static void test_upper_hex_and_zero_pad(void)
     TEST_ASSERT_EQUAL_STRING("POD-0ABC", out);
 }
 
-static void test_fits_hello_name(void)
+static void test_fits_yohoho_name(void)
 {
-    posei_hello_t h;
+    posei_yohoho_t h;
     TEST_ASSERT_TRUE(POD_NAME_LEN <= sizeof h.name);
     static const uint8_t mac[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
     memset(&h, 0xAA, sizeof h);
@@ -57,7 +57,7 @@ int main(void)
     UNITY_BEGIN();
     RUN_TEST(test_format);
     RUN_TEST(test_upper_hex_and_zero_pad);
-    RUN_TEST(test_fits_hello_name);
+    RUN_TEST(test_fits_yohoho_name);
     RUN_TEST(test_null_mac_and_short_buffer);
     return UNITY_END();
 }

@@ -34,7 +34,7 @@
 
 static const char *TAG = "beacon";
 
-extern volatile bool g_pause_hello;
+extern volatile bool g_pause_yohoho;
 
 /* Built-in meme SSIDs (mode 0). Original joke strings / puns only — no song
  * lyrics or other copyrighted text. */
@@ -131,7 +131,7 @@ static void bspam_task(void *arg)
     }
 
     led_fx_set(LED_MODE_ATTACK);
-    g_pause_hello = true;
+    g_pause_yohoho = true;
 
     ESP_LOGI(TAG, "beacon spam ch=%u mode=%u ssids=%d dur=%ums",
              ctx->channel, ctx->mode, n, ctx->duration_ms);
@@ -172,7 +172,7 @@ done:
     if (s_ctx == ctx) {
         esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
         led_fx_set(LED_MODE_IDLE);
-        g_pause_hello = false;
+        g_pause_yohoho = false;
         s_ctx = NULL;
     }
     s_running = false;

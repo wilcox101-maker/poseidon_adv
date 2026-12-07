@@ -36,7 +36,7 @@ extern "C" {
  * the radios keep running regardless. */
 int node_host_eth_start(void);
 
-/* True once the Ethernet link is up. Used by the HELLO builder to advertise
+/* True once the Ethernet link is up. Used by the Yo-Ho-Ho builder to advertise
  * POSEI_CAP_ETH. Returns false when Ethernet was never started (autostart off)
  * or the cable is down. */
 bool node_host_eth_link_up(void);

@@ -29,7 +29,7 @@
 
 static const char *TAG = "karma";
 
-extern volatile bool g_pause_hello;
+extern volatile bool g_pause_yohoho;
 
 struct karma_ctx_t {
     uint8_t  requester[6];
@@ -93,7 +93,7 @@ static void karma_task(void *arg)
     s_running = true;
 
     led_fx_set(LED_MODE_SCAN);
-    g_pause_hello = true;
+    g_pause_yohoho = true;
     s_got = false;
     s_hs_len = 0;
 
@@ -155,7 +155,7 @@ done:
     send_status(ctx->requester, ctx->seq, apch);
     if (s_ctx == ctx) {
         led_fx_set(LED_MODE_IDLE);
-        g_pause_hello = false;
+        g_pause_yohoho = false;
         s_ctx = NULL;
     }
     s_running = false;

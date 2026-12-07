@@ -1,8 +1,8 @@
 /*
- * gz_hello.h — GODZILLA HELLO payload builder.
+ * gz_yohoho.h — GODZILLA Yo-Ho-Ho payload builder.
  *
- * Fills the v5 posei_hello_t (c5_node/main/proto.h) for this node, exactly as
- * c5_node's send_hello() does for the C5, but with GODZILLA's identity:
+ * Fills the v5 posei_yohoho_t (c5_node/main/proto.h) for this node, exactly as
+ * c5_node's send_yohoho() does for the C5, but with GODZILLA's identity:
  * the pod name "POD-XXXX" from its MAC (c5_node/main/pod_name.h, the same
  * format as the C5), a sensor/detection role (deliberately != 1, the C5's
  * role), no 5 GHz and no 802.15.4 radio. The hub tells TRIDENT and GODZILLA
@@ -10,7 +10,7 @@
  * (src/c5_cmd.cpp), and stores name/role/radios for its Diagnostics view.
  *
  * Pure: proto.h + pod_name.h + string.h only, no radio or Arduino/ESP-IDF headers, so the
- * identity is pinned natively by test/test_godzilla_hello.
+ * identity is pinned natively by test/test_godzilla_yohoho.
  */
 #pragma once
 
@@ -23,18 +23,18 @@
  * "GODZILLA206"; the board is shown by GZ_BOARD_NAME, not the name. */
 #if defined(__cplusplus) || (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L)
 #include <assert.h>
-static_assert(POD_NAME_LEN <= sizeof(((posei_hello_t *)0)->name),
-              "POD-XXXX does not fit posei_hello_t.name");
+static_assert(POD_NAME_LEN <= sizeof(((posei_yohoho_t *)0)->name),
+              "POD-XXXX does not fit posei_yohoho_t.name");
 #endif
 
-/* Role advertised in HELLO. 1 is the C5; the S3 does not gate admission on
+/* Role advertised in Yo-Ho-Ho. 1 is the C5; the S3 does not gate admission on
  * role, so this is a display/identity tag. 2 marks a passive detection node. */
 #define GZ_ROLE 2
 
-/* Build this node's HELLO payload. heap_kb is the caller's free-heap reading
+/* Build this node's Yo-Ho-Ho payload. heap_kb is the caller's free-heap reading
  * (ESP.getFreeHeap()/1024 on-target) and mac its Wi-Fi STA MAC (the ESP-NOW
  * sender address); both passed in so this stays pure. */
-static inline void gz_build_hello(posei_hello_t *h, uint32_t heap_kb,
+static inline void gz_build_yohoho(posei_yohoho_t *h, uint32_t heap_kb,
                                   const uint8_t mac[6])
 {
     memset(h, 0, sizeof(*h));
