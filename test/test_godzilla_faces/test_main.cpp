@@ -167,6 +167,7 @@ static void test_codec_round_trips(void)
     in.slots[3]   = GZ_COMP_DECODE;
     in.finish     = GZ_FINISH_SILVER;   /* v2: the case-finish byte round-trips */
     in.alert_mask = 0x2A;               /* v3: the alert mask round-trips       */
+    in.ui_flags   = GZ_UI_FLAG_HELP_SEEN;   /* v4: one-shot flags round-trip    */
 
     uint8_t blob[GZ_SETTINGS_WIRE_LEN];
     int n = gz_ui_settings_encode(&in, blob);
@@ -216,32 +217,85 @@ static void test_codec_rejects_bad_blobs_to_defaults(void)
     TEST_ASSERT_EQUAL_MEMORY(&def, &out, sizeof def);
 }
 
-/* ---- 3b. v3 codec (finish + alert mask) + older-blob fall-back ----------- */
-static void test_codec_v3_layout(void)
+/* ---- 3b. v4 codec (finish + alert mask + ui_flags) + v3 migration -------- */
+static void test_codec_v4_layout(void)
 {
-    /* v3 is a 12-byte blob at version 3: finish at [10], alert mask at [11]. */
-    TEST_ASSERT_EQUAL_INT(3u, GZ_SETTINGS_VERSION);
-    TEST_ASSERT_EQUAL_INT(6 + GZ_FACE_SLOTS + 2, GZ_SETTINGS_WIRE_LEN);
+    /* v4 is a 13-byte blob at version 4: finish [10], alert mask [11],
+     * ui_flags [12]. */
+    TEST_ASSERT_EQUAL_INT(4u, GZ_SETTINGS_VERSION);
+    TEST_ASSERT_EQUAL_INT(6 + GZ_FACE_SLOTS + 3, GZ_SETTINGS_WIRE_LEN);
+    TEST_ASSERT_EQUAL_INT(6 + GZ_FACE_SLOTS + 2, GZ_SETTINGS_V3_WIRE_LEN);
 
     gz_ui_settings_t in, out;
     gz_ui_settings_defaults(&in);
+    TEST_ASSERT_EQUAL_INT(0, in.ui_flags);                 /* factory: card unseen */
     in.finish     = GZ_FINISH_SILVER;
     in.alert_mask = 0x15;
+    in.ui_flags   = GZ_UI_FLAG_HELP_SEEN;
     uint8_t blob[GZ_SETTINGS_WIRE_LEN];
     int n = gz_ui_settings_encode(&in, blob);
-    TEST_ASSERT_EQUAL_INT(3u, blob[1]);                             /* version byte */
+    TEST_ASSERT_EQUAL_INT(4u, blob[1]);                             /* version byte */
     TEST_ASSERT_EQUAL_INT(GZ_FINISH_SILVER, blob[6 + GZ_FACE_SLOTS]);     /* finish */
-    TEST_ASSERT_EQUAL_INT(0x15, blob[6 + GZ_FACE_SLOTS + 1]);       /* alert mask last */
+    TEST_ASSERT_EQUAL_INT(0x15, blob[6 + GZ_FACE_SLOTS + 1]);       /* alert mask */
+    TEST_ASSERT_EQUAL_INT(GZ_UI_FLAG_HELP_SEEN, blob[6 + GZ_FACE_SLOTS + 2]);  /* flags last */
     TEST_ASSERT_TRUE(gz_ui_settings_decode(blob, n, &out));
     TEST_ASSERT_EQUAL_INT(GZ_FINISH_SILVER, out.finish);
     TEST_ASSERT_EQUAL_INT(0x15, out.alert_mask);
+    TEST_ASSERT_EQUAL_INT(GZ_UI_FLAG_HELP_SEEN, out.ui_flags);
+}
+
+static void test_codec_migrates_v3_blob(void)
+{
+    /* A real v3 (12-byte) blob, as every shipped node holds: every field is
+     * kept and ui_flags comes back 0, so an upgrade never resets settings and
+     * the first-run card shows once. */
+    const int V3_LEN = GZ_SETTINGS_V3_WIRE_LEN;
+    uint8_t v3[V3_LEN];
+    v3[0] = GZ_SETTINGS_MAGIC; v3[1] = 3u;
+    v3[2] = GZ_FACE_COMMAND; v3[3] = 5; v3[4] = GZ_BG_TEXTURE; v3[5] = 1;
+    v3[6] = GZ_COMP_IMU; v3[7] = GZ_COMP_BATTERY; v3[8] = GZ_COMP_RECON; v3[9] = GZ_COMP_DECODE;
+    v3[10] = GZ_FINISH_SILVER; v3[11] = 0x2A;
+
+    gz_ui_settings_t out;
+    memset(&out, 0xA5, sizeof out);
+    TEST_ASSERT_TRUE(gz_ui_settings_decode(v3, V3_LEN, &out));
+    TEST_ASSERT_EQUAL_INT(GZ_FACE_COMMAND, out.face);
+    TEST_ASSERT_EQUAL_INT(5, out.accent);
+    TEST_ASSERT_EQUAL_INT(GZ_BG_TEXTURE, out.background);
+    TEST_ASSERT_EQUAL_INT(1, out.always_on);
+    TEST_ASSERT_EQUAL_INT(GZ_COMP_IMU, out.slots[0]);
+    TEST_ASSERT_EQUAL_INT(GZ_COMP_DECODE, out.slots[3]);
+    TEST_ASSERT_EQUAL_INT(GZ_FINISH_SILVER, out.finish);
+    TEST_ASSERT_EQUAL_INT(0x2A, out.alert_mask);
+    TEST_ASSERT_EQUAL_INT(0, out.ui_flags);
+
+    /* Re-saved, it comes back as a v4 blob with the same fields. */
+    uint8_t blob[GZ_SETTINGS_WIRE_LEN];
+    gz_ui_settings_t again;
+    TEST_ASSERT_EQUAL_INT(GZ_SETTINGS_WIRE_LEN, gz_ui_settings_encode(&out, blob));
+    TEST_ASSERT_EQUAL_INT(4u, blob[1]);
+    TEST_ASSERT_TRUE(gz_ui_settings_decode(blob, GZ_SETTINGS_WIRE_LEN, &again));
+    TEST_ASSERT_EQUAL_MEMORY(&out, &again, sizeof out);
+
+    /* Version and length must agree: a v3 byte at v4 length, or a v4 byte at
+     * v3 length, is not a real blob -> defaults. */
+    gz_ui_settings_t def;
+    gz_ui_settings_defaults(&def);
+    uint8_t mixed[GZ_SETTINGS_WIRE_LEN];
+    memcpy(mixed, blob, sizeof blob);
+    mixed[1] = 3u;
+    TEST_ASSERT_FALSE(gz_ui_settings_decode(mixed, GZ_SETTINGS_WIRE_LEN, &out));
+    TEST_ASSERT_EQUAL_MEMORY(&def, &out, sizeof def);
+    v3[1] = 4u;
+    TEST_ASSERT_FALSE(gz_ui_settings_decode(v3, V3_LEN, &out));
+    TEST_ASSERT_EQUAL_MEMORY(&def, &out, sizeof def);
 }
 
 static void test_codec_old_blobs_decode_to_defaults(void)
 {
-    /* Real v1 (10-byte) and v2 (11-byte) blobs: both differ from v3 in version
-     * byte AND length, so decode rejects each and falls back to defaults — the
-     * existing short/old-blob path, unchanged. */
+    /* Real v1 (10-byte) and v2 (11-byte) blobs: neither is the current nor the
+     * migrated (v3) shape, so decode rejects each and falls back to defaults —
+     * the existing short/old-blob path, unchanged. */
     gz_ui_settings_t def, out;
     gz_ui_settings_defaults(&def);
 
@@ -269,9 +323,11 @@ static void test_sanitise_clamps_finish_and_mask(void)
     gz_ui_settings_defaults(&s);
     s.finish = 200;                                           /* out of range */
     s.alert_mask = 0xFF;                                      /* undefined high bit set */
+    s.ui_flags   = 0xFF;                                      /* a newer blob's unknown bits */
     gz_ui_settings_sanitise(&s, CAPS_185B);
     TEST_ASSERT_EQUAL_INT(GZ_FINISH_GOLD, s.finish);
     TEST_ASSERT_EQUAL_INT(GZ_FACE_ALERT_MASK_ALL, s.alert_mask);   /* bit 7 dropped */
+    TEST_ASSERT_EQUAL_INT(GZ_UI_FLAG_HELP_SEEN, s.ui_flags);       /* only known bits kept */
     /* a valid finish + partial mask survive */
     s.finish = GZ_FINISH_SILVER;
     s.alert_mask = 0x09;
@@ -294,7 +350,8 @@ int main(int, char **)
     RUN_TEST(test_codec_round_trips);
     RUN_TEST(test_codec_defaults_round_trip);
     RUN_TEST(test_codec_rejects_bad_blobs_to_defaults);
-    RUN_TEST(test_codec_v3_layout);
+    RUN_TEST(test_codec_v4_layout);
+    RUN_TEST(test_codec_migrates_v3_blob);
     RUN_TEST(test_codec_old_blobs_decode_to_defaults);
     RUN_TEST(test_sanitise_clamps_finish_and_mask);
     return UNITY_END();

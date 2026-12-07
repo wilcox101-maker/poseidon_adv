@@ -17,11 +17,15 @@ void gz_face_store_load(gz_ui_settings_t *s)
 
     Preferences prefs;
     if (prefs.begin(GZ_FACE_NS, /*readOnly=*/true)) {
+        /* Sized for the current (largest) blob. A stored blob that is shorter
+         * (the v3 layout shipped nodes hold) still reads, with n = its own
+         * length; a longer one makes getBytes return 0. decode() then decides:
+         * current -> loaded, v3 -> migrated (ui_flags = 0), anything else ->
+         * defaults kept. So an upgrade never resets the user's settings. */
         uint8_t blob[GZ_SETTINGS_WIRE_LEN];
         size_t n = prefs.getBytes(GZ_FACE_KEY, blob, sizeof blob);
         prefs.end();
-        /* decode rejects anything that isn't exactly our blob -> keeps defaults */
-        if (n == (size_t)GZ_SETTINGS_WIRE_LEN)
+        if (n > 0 && n <= sizeof blob)
             gz_ui_settings_decode(blob, (int)n, s);
     }
 
