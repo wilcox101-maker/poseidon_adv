@@ -3,295 +3,534 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>POSEIDON Flasher — Cardputer + TRIDENT C5 + GODZILLA</title>
-<meta name="description" content="Browser web-serial flasher for POSEIDON (M5Stack Cardputer-Adv / ESP32-S3) and TRIDENT (ESP32-C5). Built on esptool-js 0.6.x so the C5 flashes too.">
+<title>The Dock — POSEIDON ADV firmware flasher</title>
+<meta name="description" content="The Dock: browser Web Serial flasher for POSEIDON ADV — the M5Stack Cardputer-Adv (ESP32-S3), the TRIDENT C5 pod (ESP32-C5) and the GODZILLA ES3C28P pod.">
+<meta name="theme-color" content="#07090c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2307090c'/%3E%3Cpath d='M3 3h2v4h2V2h2v5h2V3h2v6h-4v5H7V9H3z' fill='%235fd6ec'/%3E%3C/svg%3E">
 <!--
-  Direct esptool-js flasher.
+  THE DOCK — restyle of the POSEIDON web flasher (BRAND look 3C, depth-gauge progress).
 
-  Why not esp-web-tools? The <esp-web-install-button> wrapper pins esptool-js
-  0.5.7, which has a confirmed ESP32-C5 flash-detection bug ("Flash ID: 0 /
-  Failed to initialize"). The fix is in esptool-js >=0.6.0 (2026-03-26) but no
-  esp-web-tools release bundles it yet (esp-web-tools#687). So we drive
-  esptool-js directly and pin >=0.6, which flashes BOTH the ESP32-S3 Cardputer
-  and the ESP32-C5 TRIDENT from one page.
+  Flashing path is unchanged from the previous page: esptool-js driven directly,
+  pinned to 0.6.0. esp-web-tools is NOT used: its <esp-web-install-button> pins
+  esptool-js 0.5.7, which has a confirmed ESP32-C5 flash-detect bug ("Flash ID: 0 /
+  Failed to initialize"), fixed only in esptool-js >= 0.6.0 (esp-web-tools#687).
+  Driving esptool-js directly also gives us writeFlash's progress callback, which
+  feeds the depth gauge.
 
-  If a future esptool-js bumps the major and breaks the API, change ESPTOOL_VER
-  below back to a known-good 0.6.x exact version (e.g. 0.6.0).
+  Art: tokens, the 5x7 / 7x9 cell fonts and the node colours come from the README
+  banner generator (tools/banner.py, BRAND reference template). No web fonts, no
+  images: every glyph is a square cell in inline SVG; body text is system monospace.
+
+  Demo: open this page with #demo to run a fake dive (nothing is flashed, no serial
+  port is opened). For design review only.
 -->
 <style>
   :root{
-    --bg:#07060d; --fg:#e8e6ff; --accent:#00ffff; --accent2:#ff00ff;
-    --dim:#4a4860; --card:#0d0c19; --border:#1a1830;
-    --ok:#5effc8; --bad:#ff5e5e; --warn:#ffc060;
+    /* banner tokens (tools/banner.py T{}) */
+    --bezel:#07090c; --bezel-line:#26313c; --panel:#0b1016; --panel-in:#0d131a;
+    --line:#1d2833; --grid:#121a22;
+    --ticker-bg:#061626; --ticker-line:#1b4766; --ticker-dot:#0a2236; --ticker-text:#3fd0ff;
+    --strap:#d4dbe3; --dim:#8b97a4; --amber:#ffb224; --green:#3ddc4a; --red:#e2453c;
+    --cyan:#3fd0ff; --sea-top:#06283d; --sea-mid:#03141f; --sea-deep:#010609;
+    --node:#3fd0ff;          /* set per selected node */
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);
-    font-family:ui-monospace,"JetBrains Mono","Cascadia Code",monospace;min-height:100vh}
-  body{padding:32px 20px;display:flex;flex-direction:column;align-items:center;gap:20px}
-  a{color:var(--accent2);text-decoration:none}
-  .sub{color:var(--dim);font-size:12px;letter-spacing:2px;text-transform:uppercase}
-  h1{margin:0;font-size:28px;letter-spacing:4px;color:var(--accent);text-shadow:0 0 12px rgba(0,255,255,.4)}
-  .panel{background:var(--card);border:1px solid var(--border);border-radius:10px;
-    padding:22px;max-width:760px;width:100%;display:flex;flex-direction:column;gap:16px}
-  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-  label{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}
-  select,button{font-family:inherit;font-size:14px;border-radius:6px;padding:10px 14px;
-    background:var(--bg);color:var(--fg);border:1px solid var(--border)}
-  select{min-width:230px}
-  button{cursor:pointer;border-color:var(--accent);color:var(--accent);transition:.15s}
-  button:hover:not(:disabled){background:var(--accent);color:var(--bg)}
-  button.go{border-color:var(--accent2);color:var(--accent2)}
-  button.go:hover:not(:disabled){background:var(--accent2);color:var(--bg)}
-  button:disabled{opacity:.35;cursor:not-allowed}
-  .plan{font-size:12px;color:var(--fg);opacity:.8;background:rgba(0,0,0,.35);
-    border:1px solid var(--border);border-radius:6px;padding:10px 12px;white-space:pre-wrap}
-  .bar{height:10px;background:#000;border:1px solid var(--border);border-radius:999px;overflow:hidden}
-  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
-  #log{background:#000;border:1px solid var(--border);border-radius:6px;padding:12px;
-    font-size:12px;line-height:1.5;height:220px;overflow:auto;white-space:pre-wrap;color:var(--ok)}
-  .status{font-size:13px}
-  .status.warn{color:var(--warn)} .status.bad{color:var(--bad)} .status.ok{color:var(--ok)}
-  details{max-width:760px;width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px}
-  summary{cursor:pointer;color:var(--accent2);font-size:13px}
-  details pre{background:rgba(0,0,0,.4);border-radius:4px;padding:8px;overflow-x:auto;font-size:12px}
-  code{background:rgba(0,0,0,.4);padding:1px 5px;border-radius:3px;color:var(--accent)}
-  footer{font-size:11px;color:var(--dim);text-align:center;max-width:620px;line-height:1.6;margin-top:8px}
-  .nojs{color:var(--bad)}
+  html,body{margin:0;background:var(--bezel);color:var(--strap);font-family:var(--mono);font-size:14px;line-height:1.5}
+  body{min-height:100vh;padding:24px 16px 32px;
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:24px 24px;background-position:-1px -1px}
+  a{color:var(--cyan)} a:hover{color:#b4f0ff}
+  .dock{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-  /* ===== Mobile optimization (added 2026-06-18) — scoped; desktop untouched ===== */
-  @media (max-width:768px){
-    body{padding:20px 14px;gap:16px}
-    .panel{padding:18px}
-    .row{gap:10px}
-    select{min-width:0;width:100%}
-    select,button{min-height:44px;width:100%}    /* full-width, ≥44px tap targets */
-    .row button{flex:1 1 auto}
-    h1{font-size:24px;letter-spacing:3px}
-    #log{height:180px}
+  /* frame */
+  .frame{background:var(--panel);border:3px solid var(--bezel-line);border-radius:18px;padding:14px;
+    box-shadow:0 0 0 1px #000 inset,0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:14px;
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:24px 24px}
+
+  /* LED ticker */
+  .ticker{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    background-color:var(--ticker-bg);border:1px solid var(--ticker-line);border-radius:4px;padding:10px 14px;
+    background-image:radial-gradient(var(--ticker-dot) 1px,transparent 1.2px);background-size:4px 4px}
+  .ticker svg{height:13px;width:auto;display:block;flex:none;overflow:visible}
+  .ticker .mid{flex:1;display:flex;justify-content:center}
+
+  /* masthead */
+  .mast{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 4px}
+  .mast svg.word{width:min(560px,92%);height:auto;display:block}
+  .mast .strap{margin:0;color:var(--strap);letter-spacing:.32em;font-size:12px;text-transform:uppercase;text-align:center}
+
+  /* node picker */
+  .picker{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0;padding:0;border:0}
+  .picker legend{width:100%;text-align:center;color:var(--dim);font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}
+  .chip{--c:var(--cyan);font:inherit;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;
+    display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:3px;cursor:pointer;
+    color:var(--c);background:color-mix(in srgb,var(--c) 6%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);
+    transition:background .15s,box-shadow .15s}
+  .chip::before{content:"";width:8px;height:8px;background:var(--c);flex:none}
+  .chip:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
+  .chip[aria-checked="true"]{background:color-mix(in srgb,var(--c) 18%,transparent);border-color:var(--c);
+    box-shadow:0 0 0 1px var(--c) inset,0 0 14px color-mix(in srgb,var(--c) 45%,transparent)}
+  .chip small{font-weight:400;opacity:.75;letter-spacing:.06em}
+  .chip:focus-visible,.dive:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #b4f0ff;outline-offset:2px}
+
+  /* console + gauge */
+  .bay{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;align-items:stretch}
+  .panel{background:var(--panel-in);border:1px solid var(--line);border-radius:4px;padding:16px}
+  .console{display:flex;flex-direction:column;gap:12px}
+  .opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:12px;color:var(--dim)}
+  .opts label{display:inline-flex;align-items:center;gap:8px}
+  select{font:inherit;color:var(--strap);background:var(--bezel);border:1px solid var(--line);border-radius:3px;padding:6px 8px}
+  input[type=checkbox]{accent-color:var(--node)}
+  .plan{margin:0;font-size:12px;color:var(--strap);background:rgba(0,0,0,.35);border:1px solid var(--line);
+    border-radius:3px;padding:10px 12px;white-space:pre-wrap}
+  .dive{font:inherit;font-weight:800;font-size:22px;letter-spacing:.5em;text-indent:.5em;cursor:pointer;
+    padding:18px;border-radius:4px;color:#021019;border:0;
+    background:linear-gradient(180deg,#b4f0ff,#5fd6ec 55%,#17a79a);
+    box-shadow:0 6px 0 #0d4d57,0 0 24px rgba(63,208,255,.35);transition:transform .1s,box-shadow .1s,filter .15s}
+  .dive:hover:not(:disabled){filter:brightness(1.08)}
+  .dive:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #0d4d57,0 0 18px rgba(63,208,255,.3)}
+  .dive:disabled{cursor:not-allowed;filter:grayscale(.85) brightness(.55);box-shadow:0 6px 0 #1a2129}
+  .status{font-size:13px;min-height:1.5em;color:var(--strap)}
+  .status.ok{color:var(--green)} .status.warn{color:var(--amber)} .status.bad{color:var(--red)}
+  #log{margin:0;background:#000;border:1px solid var(--line);border-radius:3px;padding:10px 12px;
+    font:12px/1.5 var(--mono);color:var(--green);height:230px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+
+  /* depth gauge */
+  .gauge{display:flex;flex-direction:column;gap:12px}
+  .gauge h2{margin:0;font-size:11px;letter-spacing:.2em;color:var(--dim);font-weight:400;text-transform:uppercase}
+  .meter{display:flex;align-items:baseline;justify-content:space-between}
+  .meter svg{height:34px;width:auto}
+  .column{position:relative;display:grid;grid-template-columns:58px 1fr;gap:10px;height:340px}
+  .shaft{position:relative;border:1px solid #1c5c78;border-radius:3px;overflow:hidden;
+    background:linear-gradient(180deg,var(--sea-top),var(--sea-mid) 55%,var(--sea-deep))}
+  .shaft .fill{position:absolute;left:0;right:0;top:0;height:0;
+    background:linear-gradient(180deg,rgba(63,208,255,.10),rgba(63,208,255,.28));border-bottom:2px solid var(--node);
+    box-shadow:0 2px 12px var(--node);transition:height .45s ease-out}
+  .shaft .ticks{position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 16px,rgba(127,231,255,.12) 16px 17px)}
+  .bubbles{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+  .diving .bubbles{opacity:1}
+  .bubbles i{position:absolute;bottom:-10px;width:6px;height:6px;border:1px solid rgba(127,231,255,.6);animation:rise 4.5s linear infinite}
+  .bubbles i:nth-child(1){left:14%;animation-delay:-.4s}
+  .bubbles i:nth-child(2){left:52%;width:4px;height:4px;animation-delay:-1.9s}
+  .bubbles i:nth-child(3){left:30%;width:8px;height:8px;animation-delay:-3.1s}
+  .bubbles i:nth-child(4){left:72%;animation-delay:-2.4s}
+  .bubbles i:nth-child(5){left:42%;width:4px;height:4px;animation-delay:-.9s}
+  @keyframes rise{from{transform:translateY(0);opacity:.85}to{transform:translateY(-360px);opacity:0}}
+  .stops{list-style:none;margin:0;padding:0;position:relative}
+  .stops li{position:absolute;left:0;right:0;transform:translateY(-50%);font-size:11px;letter-spacing:.06em;
+    color:var(--dim);display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+  .stops li::before{content:"";position:absolute;left:-10px;top:50%;width:7px;height:1px;background:currentColor}
+  .stops li b{font-weight:400}
+  .stops li.done{color:var(--strap)} .stops li.now{color:var(--node);font-weight:700}
+  .stops li.fail{color:var(--red)}
+  .strip{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:16px}
+  .strip i{display:block;background:var(--c);opacity:.14;transition:opacity .2s}
+  .strip i.on{opacity:1;box-shadow:0 0 6px var(--c)}
+
+  /* lower panels */
+  details{background:var(--panel);border:1px solid var(--bezel-line);border-radius:10px;padding:12px 16px;font-size:12px}
+  summary{cursor:pointer;color:var(--cyan);letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+  details pre{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:3px;padding:8px;overflow-x:auto}
+  details li{margin:2px 0}
+  code{color:#b4f0ff}
+  footer{text-align:center;color:var(--dim);font-size:11px;line-height:1.7;padding:6px 8px}
+  footer b{color:var(--amber);font-weight:700}
+  .warnbox{border:1px solid var(--red);color:var(--red);border-radius:3px;padding:10px 12px;font-size:12px}
+
+  @media (max-width:820px){
+    body{padding:14px 10px 24px}
+    .bay{grid-template-columns:1fr}
+    .column{height:320px}
+    .ticker{flex-wrap:wrap;justify-content:center}
+    .ticker .mid{order:-1;flex-basis:100%}
+    .chip{flex:1 1 100%;justify-content:center;min-height:44px}
+    .dive{min-height:56px}
+    select{min-height:40px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .bubbles{display:none}
   }
 </style>
 </head>
 <body>
+<main class="dock">
+  <div class="frame">
+    <div class="ticker" aria-hidden="true">
+      <svg id="tk-l"></svg>
+      <div class="mid"><svg id="tk-c"></svg></div>
+      <svg id="tk-r"></svg>
+    </div>
 
-<div class="sub">POSEIDON SUITE</div>
-<h1>FIRMWARE FLASHER</h1>
-<div class="sub">Chrome / Edge / Opera — uses Web Serial · <span style="color:var(--ok)">build: uint8-fix</span></div>
+    <header class="mast">
+      <h1 class="sr">The Dock — POSEIDON ADV firmware flasher</h1>
+      <svg class="word" id="word" role="img" aria-label="The Dock"></svg>
+      <p class="strap">POSEIDON ADV · firmware flasher</p>
+    </header>
 
-<div class="panel">
-  <div id="unsupported" class="status bad" hidden>
-    This browser has no Web&nbsp;Serial API. Use desktop Chrome, Edge, or Opera
-    (not Firefox/Safari, and not mobile). Then reload.
-  </div>
+    <fieldset class="picker" role="radiogroup" aria-label="What to flash">
+      <legend>Choose what to flash</legend>
+      <button type="button" class="chip" role="radio" data-target="s3"   style="--c:#3ddc4a">S3 Cardputer <small>ESP32-S3</small></button>
+      <button type="button" class="chip" role="radio" data-target="c5"   style="--c:#ff9a1f">C5 Trident <small>pod · ESP32-C5</small></button>
+      <button type="button" class="chip" role="radio" data-target="gz28" style="--c:#3b8cff">Godzilla ES3C28P <small>pod · ESP32-S3</small></button>
+    </fieldset>
 
-  <div class="row">
-    <label for="target">Target</label>
-    <select id="target">
-      <option value="s3" selected>POSEIDON — M5Stack Cardputer-Adv (ESP32-S3)</option>
-      <option value="c5">TRIDENT — C5 Satellite (ESP32-C5)</option>
-      <option value="gz28">GODZILLA — 2.8" ES3C28P detection node (ESP32-S3)</option>
-    </select>
-    <label for="baud">Baud</label>
-    <select id="baud">
-      <option value="921600">921600</option>
-      <option value="460800" selected>460800</option>
-      <option value="230400">230400</option>
-      <option value="115200">115200</option>
-    </select>
-  </div>
-
-  <div class="row">
-    <label><input type="checkbox" id="erase"> Erase entire flash first (clean install)</label>
-  </div>
-  <div class="row">
-    <label><input type="checkbox" id="nocompress"> Uncompressed write — slower, but survives native-USB (try this if a compressed write dies partway)</label>
-  </div>
-
-  <div id="plan" class="plan"></div>
-
-  <div class="row">
-    <button id="connect">① Connect</button>
-    <button id="program" class="go" disabled>② Flash firmware</button>
-    <button id="disconnect" disabled>Disconnect</button>
-  </div>
-
-  <div class="bar"><i id="progress"></i></div>
-  <div id="status" class="status">Idle — pick a target and click Connect.</div>
-  <pre id="log">[ready]
+    <div class="bay" id="bay">
+      <section class="panel console" aria-label="Flash controls">
+        <div id="unsupported" class="warnbox" hidden>
+          This browser has no Web Serial. Use desktop Chrome or Edge (not Firefox, Safari or mobile), then reload.
+        </div>
+        <div class="opts">
+          <label>Baud
+            <select id="baud">
+              <option value="921600">921600</option>
+              <option value="460800" selected>460800</option>
+              <option value="230400">230400</option>
+              <option value="115200">115200</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="erase"> Erase whole flash first</label>
+          <label><input type="checkbox" id="nocompress"> Uncompressed write <span style="opacity:.7">(slower; try if a write dies partway)</span></label>
+        </div>
+        <pre id="plan" class="plan"></pre>
+        <button type="button" id="dive" class="dive">DIVE</button>
+        <div id="status" class="status" role="status" aria-live="polite">On the surface. Pick a board, then DIVE.</div>
+        <pre id="log" aria-label="Flash log">[ready]
 </pre>
-</div>
+      </section>
 
-<details>
-  <summary>Manual fallback (no JS / different browser / CLI)</summary>
-  <p style="font-size:12px;line-height:1.6">Use the official Espressif web flasher
-  <a href="https://espressif.github.io/esptool-js/" target="_blank">espressif.github.io/esptool-js</a>
-  (also Web Serial, already on esptool-js&nbsp;0.6.x), or Python <code>esptool</code>. Files live under
-  <a href="bin/">bin/</a>.</p>
-  <p style="font-size:12px"><b>Cardputer-Adv (ESP32-S3)</b> — single image at <code>0x0</code>:</p>
-  <pre>esptool --chip esp32s3 -p &lt;PORT&gt; --baud 460800 write_flash 0x0 bin/cardputer/poseidon-factory.bin</pre>
-  <p style="font-size:12px"><b>TRIDENT (ESP32-C5)</b> — three parts:</p>
-  <pre>esptool --chip esp32c5 -p &lt;PORT&gt; --baud 460800 write_flash \
+      <aside class="panel gauge" id="gauge" aria-label="Progress, shown as dive depth">
+        <div class="meter">
+          <h2>Depth</h2>
+          <svg id="meter" role="img" aria-label="0 metres"></svg>
+        </div>
+        <div class="column">
+          <div class="shaft"><div class="ticks"></div><div class="fill" id="fill"></div>
+            <div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <ol class="stops" id="stops"></ol>
+        </div>
+        <div class="strip" id="strip" aria-hidden="true"></div>
+      </aside>
+    </div>
+  </div>
+
+  <details>
+    <summary>Recovery — if it won't boot after flashing</summary>
+    <p>A bad or interrupted flash is <b>not</b> a brick. The ESP32-S3 and ESP32-C5 both have a ROM download mode
+    that software cannot erase, so you can always flash again from this page. If the board shows a black screen,
+    boot-loops or won't connect:</p>
+    <ol>
+      <li>Hold the board's <b>BOOT</b> button.</li>
+      <li>Tap <b>RESET</b> once (or unplug and replug USB) while still holding BOOT.</li>
+      <li>Release BOOT. The board is now in download mode and appears as a serial port.</li>
+      <li>Tick <b>Erase whole flash first</b>, press <b>DIVE</b>, pick the port.</li>
+    </ol>
+    <p>Erase-then-flash from download mode recovers from any software-level failure, including a write at the wrong
+    offset or a mismatched partition table.</p>
+  </details>
+
+  <details>
+    <summary>Manual fallback — other browser or command line</summary>
+    <p>Use Espressif's web flasher <a href="https://espressif.github.io/esptool-js/" target="_blank" rel="noopener">espressif.github.io/esptool-js</a>
+    or Python <code>esptool</code>. The images are under <a href="bin/">bin/</a>.</p>
+    <p><b>Cardputer-Adv (ESP32-S3)</b> — one image at <code>0x0</code>:</p>
+    <pre>esptool --chip esp32s3 -p &lt;PORT&gt; --baud 460800 write_flash 0x0 bin/cardputer/poseidon-factory.bin</pre>
+    <p><b>TRIDENT (ESP32-C5)</b> — three parts:</p>
+    <pre>esptool --chip esp32c5 -p &lt;PORT&gt; --baud 460800 write_flash \
   --flash_mode dio --flash_freq 80m --flash_size 4MB \
   0x2000   bin/trident-c5/bootloader.bin \
   0x8000   bin/trident-c5/partition-table.bin \
   0x10000  bin/trident-c5/poseidon_c5_node.bin</pre>
-  <p style="font-size:11px;color:var(--dim)">Port looks like <code>COM&lt;n&gt;</code> (Windows) or <code>/dev/ttyACM0</code> (Linux/macOS).</p>
-</details>
+    <p><b>GODZILLA ES3C28P (ESP32-S3)</b> — one image at <code>0x0</code>:</p>
+    <pre>esptool --chip esp32s3 -p &lt;PORT&gt; --baud 460800 write_flash --flash_size 16MB 0x0 bin/godzilla-es3c28p/godzilla-es3c28p-factory.bin</pre>
+    <p style="color:var(--dim)">The port is <code>COM&lt;n&gt;</code> on Windows or <code>/dev/ttyACM0</code> on Linux and macOS.</p>
+  </details>
 
-<details open>
-  <summary>Recovery — if it won't boot after flashing</summary>
-  <p style="font-size:12px;line-height:1.6">A bad or interrupted flash is <b>not</b> a brick. Every ESP32-S3 and
-  ESP32-C5 has a ROM download mode burned into silicon that software cannot erase, so you can always
-  re-flash from this page. If the board boots to a black screen, loops, or refuses to connect:</p>
-  <ol style="font-size:12px;line-height:1.7;padding-left:1.2em">
-    <li>Hold the board's <b>BOOT</b> button down.</li>
-    <li>Tap <b>RESET</b> once (or unplug and replug USB) while still holding BOOT.</li>
-    <li>Release BOOT — the board is now in download mode and shows up as a serial port.</li>
-    <li>Tick <b>Erase entire flash first</b> above, click <b>① Connect</b>, pick the port, then <b>② Flash firmware</b>.</li>
-  </ol>
-  <p style="font-size:11px;color:var(--dim)">An erase-then-flash from download mode recovers from any
-  software-level failure, including a wrong-offset write or a mismatched partition table. Worst case, you just re-flash. 🔱</p>
-</details>
-
-<footer>
-  <p><b>Authorized use only.</b> POSEIDON transmits on regulated bands and simulates networks —
-  operate only on hardware and networks you own or are explicitly permitted to test.</p>
-  <p>Source: <a href="https://github.com/wilcox101-maker/poseidon_adv">wilcox101-maker/poseidon_adv</a> ·
-  Built on <a href="https://github.com/espressif/esptool-js" target="_blank">esptool-js</a></p>
-</footer>
+  <footer>
+    <p><b>Authorized use only.</b> Flash and operate POSEIDON only on equipment you own or have written permission to
+    test, and check your local RF rules before transmitting.</p>
+    <p>MIT licence · fork of <a href="https://github.com/Evil0ctopus/poseidon_adv">Evil0ctopus's Poseidon</a> ·
+    source <a href="https://github.com/wilcox101-maker/poseidon_adv">wilcox101-maker/poseidon_adv</a> ·
+    built on <a href="https://github.com/espressif/esptool-js">esptool-js</a></p>
+  </footer>
+</main>
 
 <script type="module">
-// Pin esptool-js exactly (0.6.0 = the C5 flash-detect fix, and the only 0.6.x).
-// Exact pin so a future release can't silently change flashing behavior.
-const ESPTOOL_VER = "0.6.0";
-let ESPLoader, Transport;
-try {
-  ({ ESPLoader, Transport } = await import(`https://cdn.jsdelivr.net/npm/esptool-js@${ESPTOOL_VER}/bundle.js`));
-} catch (e) {
-  document.getElementById("status").className = "status bad";
-  document.getElementById("status").textContent = "Failed to load esptool-js from CDN — check your connection. " + e;
+/* ------------------------------------------------------------------ cell fonts
+ * Ported from tools/banner.py (BRAND). 5x7 for small text, 7x9 bold for the
+ * wordmark (letters missing from the bold set are widened from the 5x7 glyph,
+ * exactly as banner.py's bold_rows() does). */
+const F = {
+ A:".###.|#...#|#...#|#####|#...#|#...#|#...#", B:"####.|#...#|#...#|####.|#...#|#...#|####.",
+ C:".###.|#...#|#....|#....|#....|#...#|.###.", D:"####.|#...#|#...#|#...#|#...#|#...#|####.",
+ E:"#####|#....|#....|####.|#....|#....|#####", F:"#####|#....|#....|####.|#....|#....|#....",
+ G:".###.|#...#|#....|#.###|#...#|#...#|.####", H:"#...#|#...#|#...#|#####|#...#|#...#|#...#",
+ I:".###.|..#..|..#..|..#..|..#..|..#..|.###.", J:"..###|...#.|...#.|...#.|...#.|#..#.|.##..",
+ K:"#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#", L:"#....|#....|#....|#....|#....|#....|#####",
+ M:"#...#|##.##|#.#.#|#.#.#|#...#|#...#|#...#", N:"#...#|#...#|##..#|#.#.#|#..##|#...#|#...#",
+ O:".###.|#...#|#...#|#...#|#...#|#...#|.###.", P:"####.|#...#|#...#|####.|#....|#....|#....",
+ Q:".###.|#...#|#...#|#...#|#.#.#|#..#.|.##.#", R:"####.|#...#|#...#|####.|#.#..|#..#.|#...#",
+ S:".####|#....|#....|.###.|....#|....#|####.", T:"#####|..#..|..#..|..#..|..#..|..#..|..#..",
+ U:"#...#|#...#|#...#|#...#|#...#|#...#|.###.", V:"#...#|#...#|#...#|#...#|#...#|.#.#.|..#..",
+ W:"#...#|#...#|#...#|#.#.#|#.#.#|#.#.#|.#.#.", X:"#...#|#...#|.#.#.|..#..|.#.#.|#...#|#...#",
+ Y:"#...#|#...#|.#.#.|..#..|..#..|..#..|..#..", Z:"#####|....#|...#.|..#..|.#...|#....|#####",
+ "0":".###.|#...#|#..##|#.#.#|##..#|#...#|.###.", "1":"..#..|.##..|..#..|..#..|..#..|..#..|.###.",
+ "2":".###.|#...#|....#|...#.|..#..|.#...|#####", "3":"#####|...#.|..#..|...#.|....#|#...#|.###.",
+ "4":"...#.|..##.|.#.#.|#..#.|#####|...#.|...#.", "5":"#####|#....|####.|....#|....#|#...#|.###.",
+ "6":"..##.|.#...|#....|####.|#...#|#...#|.###.", "7":"#####|....#|...#.|..#..|.#...|.#...|.#...",
+ "8":".###.|#...#|#...#|.###.|#...#|#...#|.###.", "9":".###.|#...#|#...#|.####|....#|...#.|.##..",
+ " ":".....|.....|.....|.....|.....|.....|.....", "-":".....|.....|.....|.###.|.....|.....|.....",
+ ".":".....|.....|.....|.....|.....|.....|..#..", "•":".....|.....|.##..|.##..|.....|.....|.....",
+ "?":".###.|#...#|....#|...#.|..#..|.....|..#..",
+};
+const BOLD = {
+ O:".#####.|##...##|##...##|##...##|##...##|##...##|##...##|##...##|.#####.",
+ E:"#######|##.....|##.....|##.....|######.|##.....|##.....|##.....|#######",
+ D:"#####..|##..##.|##...##|##...##|##...##|##...##|##...##|##..##.|#####..",
+ T:"#######|..###..|..###..|..###..|..###..|..###..|..###..|..###..|..###..",
+ " ":".......|.......|.......|.......|.......|.......|.......|.......|.......",
+};
+const glyph = ch => (F[ch] || F["?"]).split("|");
+function boldRows(ch){
+  if (BOLD[ch]) return BOLD[ch].split("|");
+  const rows = [];
+  glyph(ch).forEach((row, i) => {
+    let w = "";
+    for (let c = 0; c < 5; c++) w += (row[c] === "#" || (c > 0 && row[c-1] === "#")) ? "#" : ".";
+    w += (row[4] === "#" ? "#" : ".") + ".";
+    rows.push(w); if (i === 1 || i === 5) rows.push(w);
+  });
+  return rows;
+}
+const n2 = v => Math.round(v * 100) / 100;
+function cellPath(s, pw, ph, bold){
+  let d = ""; const step = bold ? 8 : 6;
+  [...s.toUpperCase()].forEach((ch, i) => {
+    (bold ? boldRows(ch) : glyph(ch)).forEach((row, r) => {
+      [...row].forEach((v, c) => { if (v === "#") d += `M${n2((i*step+c)*pw)} ${n2(r*ph)}h${pw}v${ph}h-${pw}z`; });
+    });
+  });
+  return d;
+}
+const cellW = (s, bold) => [...s].length * (bold ? 8 : 6) - 1;
+const SVGNS = "http://www.w3.org/2000/svg";
+/* Draw small 5x7 text into an <svg>, with the banner's soft halo. */
+function drawSmall(svg, s, color, p = 3){
+  const w = cellW(s) * p, h = 7 * p;
+  svg.setAttribute("viewBox", `-2 -2 ${w + 4} ${h + 4}`);
+  svg.setAttribute("width", w + 4); svg.setAttribute("height", h + 4);
+  const d = cellPath(s, p, p, false);
+  svg.innerHTML = `<defs><filter id="h${svg.id}" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>` +
+    `<path d="${d}" fill="${color}" filter="url(#h${svg.id})" opacity=".7"/><path d="${d}" fill="${color}"/>`;
+}
+/* Bold 7x9 wordmark: extrusion, top-to-bottom gradient, LED scanlines (banner.py). */
+function drawWord(svg, s){
+  const pw = 10, ph = 14, w = cellW(s, true) * pw + 6, h = 9 * ph + 6;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  const d = cellPath(s, pw, ph, true);
+  svg.innerHTML =
+    `<defs><linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4f0ff"/>` +
+    `<stop offset=".55" stop-color="#5fd6ec"/><stop offset="1" stop-color="#17a79a"/></linearGradient>` +
+    `<pattern id="pl5" width="5" height="7" patternUnits="userSpaceOnUse"><path d="M5 0H0V7" fill="none" stroke="#071018" stroke-width="1.2" stroke-opacity=".9"/></pattern></defs>` +
+    `<path d="${d}" fill="#36424e" transform="translate(6 6)"/><path d="${d}" fill="url(#gw)"/>` +
+    `<rect width="${w}" height="${h}" fill="url(#pl5)"/>`;
 }
 
-// Flash plans. Paths are relative to this page (docs/flash/). Offsets match the manifests.
+/* ------------------------------------------------------------------ targets
+ * Paths are relative to this page (docs/flash/). Offsets/geometry are the
+ * bench-proven values from the previous page — do not "simplify" them.
+ * `ver` is what the served image itself reports (checked with `strings` on
+ * 2026-12-07), not the release number: the Cardputer image says 0.9.2 and the
+ * C5 image says v0.9.1-64. Update `ver` whenever the images in bin/ change. */
 const TARGETS = {
   s3: {
-    chip: "ESP32-S3",
-    label: "POSEIDON · Cardputer-Adv",
-    // Pin flash size to the Cardputer's real 8MB. "keep" was resolving to ~2MB,
-    // so the write died the instant it crossed 0x200000 (~73% of the image) —
-    // the SAME failure class the C5 hit at 1MB (fixed by pinning 4MB). Mode/freq
-    // are correct in the factory image header, so keep those.
-    flashSize: "8MB", flashMode: "keep", flashFreq: "keep",
+    chip: "ESP32-S3", name: "S3 Cardputer", color: "#3ddc4a", ver: "0.9.2",
+    // Pin 8MB: "keep" mis-resolved to ~2MB and the write died crossing 0x200000.
+    flashSize: "8MB", flashMode: "keep", flashFreq: "keep", baud: null,
     parts: [{ url: "bin/cardputer/poseidon-factory.bin", offset: 0x0 }],
   },
-  gz28: {
-    chip: "ESP32-S3",
-    label: "GODZILLA \u00b7 ES3C28P node",
-    // ES3C28P node env is a 16MB layout (default_16MB.csv); pin the size so
-    // "keep" can't mis-resolve it the way it did on the Cardputer. Factory
-    // image header carries mode/freq. App-install via M5Launcher is the proven
-    // path; this full 0x0 factory flash is new (bench pass pending).
-    flashSize: "16MB", flashMode: "keep", flashFreq: "keep",
-    parts: [{ url: "bin/godzilla-es3c28p/godzilla-es3c28p-factory.bin", offset: 0x0 }],
-  },
   c5: {
-    chip: "ESP32-C5",
-    label: "TRIDENT · C5 satellite",
-    // C5 stub flash-detect fails ("Flash ID: 0"); "keep" then defaults to ~1 MB
-    // and the write dies crossing 0x100000. Pin geometry to the known-good
-    // `esptool --flash_size 4MB --flash_mode dio --flash_freq 80m`.
-    flashSize: "4MB", flashMode: "dio", flashFreq: "80m",
+    chip: "ESP32-C5", name: "C5 Trident", color: "#ff9a1f", ver: "0.9.1-64",
+    // C5 stub flash-detect fails ("Flash ID: 0") and "keep" falls back to ~1MB;
+    // pin the known-good esptool geometry. C5 USB-serial is flaky above 115200.
+    flashSize: "4MB", flashMode: "dio", flashFreq: "80m", baud: "115200",
     parts: [
       { url: "bin/trident-c5/bootloader.bin",       offset: 0x2000  },
       { url: "bin/trident-c5/partition-table.bin",  offset: 0x8000  },
       { url: "bin/trident-c5/poseidon_c5_node.bin", offset: 0x10000 },
     ],
   },
+  gz28: {
+    chip: "ESP32-S3", name: "Godzilla ES3C28P", color: "#3b8cff", ver: "0.9.3",
+    // 16MB layout (default_16MB.csv); pin so "keep" can't mis-resolve it.
+    flashSize: "16MB", flashMode: "keep", flashFreq: "keep", baud: null,
+    parts: [{ url: "bin/godzilla-es3c28p/godzilla-es3c28p-factory.bin", offset: 0x0 }],
+  },
 };
 
-const $ = (id) => document.getElementById(id);
-const logEl = $("log"), statusEl = $("status"), progEl = $("progress");
-const targetSel = $("target"), baudSel = $("baud"), eraseCb = $("erase");
-const connectBtn = $("connect"), programBtn = $("program"), disconnectBtn = $("disconnect");
+/* ------------------------------------------------------------------ depth gauge */
+const STOPS = [
+  { key: "surface",   label: "Surface",   m: 0    },
+  { key: "connected", label: "Connected", m: 200  },
+  { key: "writing",   label: "Writing",   m: 1000 },
+  { key: "verify",    label: "Verify",    m: 3000 },
+  { key: "docked",    label: "Docked",    m: 4000 },
+];
+const MAX_M = 4000;
+const $ = id => document.getElementById(id);
+const bay = $("bay"), fill = $("fill"), meter = $("meter"), stopsEl = $("stops"), stripEl = $("strip");
 
-let transport = null, esploader = null, connectedChip = null;
+STOPS.forEach(s => {
+  const li = document.createElement("li");
+  li.dataset.key = s.key;
+  li.style.top = `${(s.m / MAX_M) * 100}%`;
+  li.innerHTML = `<b>${s.label}</b><span>${s.m} m</span>`;
+  stopsEl.appendChild(li);
+});
+for (let i = 0; i < 24; i++){
+  const t = i / 23, mix = (a, b) => Math.round(a + (b - a) * t);
+  const c = `rgb(${mix(0x3d,0xff)},${mix(0xdc,0xb2)},${mix(0x4a,0x24)})`;   // banner green -> amber
+  const seg = document.createElement("i"); seg.style.setProperty("--c", c); stripEl.appendChild(seg);
+}
+
+let depth = 0;
+function setDepth(m, stopKey, failed = false){
+  depth = Math.max(0, Math.min(MAX_M, Math.round(m)));
+  fill.style.height = `${(depth / MAX_M) * 100}%`;
+  const txt = String(depth).padStart(4, "0") + " M";
+  drawSmall(meter, txt, getComputedStyle(document.documentElement).getPropertyValue("--node").trim() || "#3fd0ff", 4);
+  meter.setAttribute("aria-label", `${depth} metres`);
+  const idx = STOPS.findIndex(s => s.key === stopKey);
+  [...stopsEl.children].forEach((li, i) => {
+    li.className = i < idx ? "done" : i === idx ? (failed ? "fail" : "now") : "";
+  });
+  const lit = Math.round(24 * depth / MAX_M);
+  [...stripEl.children].forEach((seg, i) => seg.classList.toggle("on", i < lit));
+}
+/* Writing spans 1000 m -> 3000 m. p is 0..1 across all files. */
+function setPct(p){ setDepth(1000 + 2000 * Math.max(0, Math.min(1, p)), "writing"); }
+
+/* ------------------------------------------------------------------ page state */
+const logEl = $("log"), statusEl = $("status"), planEl = $("plan");
+const baudSel = $("baud"), eraseCb = $("erase"), nocompCb = $("nocompress"), diveBtn = $("dive");
+const DEMO = location.hash === "#demo";
+let current = "s3";
 
 function log(line){ logEl.textContent += line + "\n"; logEl.scrollTop = logEl.scrollHeight; }
-function setStatus(msg, cls){ statusEl.textContent = msg; statusEl.className = "status" + (cls ? " " + cls : ""); }
-function hex(n){ return "0x" + n.toString(16); }
+function setStatus(msg, cls = ""){ statusEl.textContent = msg; statusEl.className = "status" + (cls ? " " + cls : ""); }
+const hex = n => "0x" + n.toString(16);
 
-const terminal = {
-  clean(){ logEl.textContent = ""; },
-  writeLine(d){ log(d); },
-  write(d){ logEl.textContent += d; logEl.scrollTop = logEl.scrollHeight; },
-};
-
+function selectTarget(key){
+  current = key;
+  const t = TARGETS[key];
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-checked", String(c.dataset.target === key)));
+  document.documentElement.style.setProperty("--node", t.color);
+  if (t.baud) baudSel.value = t.baud;
+  drawSmall($("tk-r"), "V" + t.ver, "#3fd0ff");
+  renderPlan();
+  if (!busy) setDepth(0, "surface");
+}
 function renderPlan(){
-  const t = TARGETS[targetSel.value];
+  const t = TARGETS[current];
   const lines = t.parts.map(p => `  ${hex(p.offset).padEnd(9)} ${p.url.split("/").pop()}`).join("\n");
-  $("plan").textContent = `Chip: ${t.chip}\nWrite:\n${lines}` +
-    (eraseCb.checked ? "\nErase: full chip erase before write" : "");
+  planEl.textContent = `${t.name} · ${t.chip} · image v${t.ver}\nWrite:\n${lines}` +
+    (eraseCb.checked ? "\nErase: whole chip before writing" : "");
 }
-// The C5's USB-serial is unreliable above 115200 during long writes, so drop
-// the baud when TRIDENT is picked; the S3 Cardputer is fine at the fast default.
-function syncBaudToTarget(){ if (targetSel.value === "c5") baudSel.value = "115200"; }
-targetSel.addEventListener("change", () => { syncBaudToTarget(); renderPlan(); });
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => { if (!busy) selectTarget(c.dataset.target); }));
+// Arrow keys move between chips (radiogroup pattern).
+document.querySelector(".picker").addEventListener("keydown", e => {
+  const keys = Object.keys(TARGETS), i = keys.indexOf(current);
+  const step = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : (e.key === "ArrowLeft" || e.key === "ArrowUp") ? -1 : 0;
+  if (!step || busy) return;
+  e.preventDefault();
+  const next = keys[(i + step + keys.length) % keys.length];
+  selectTarget(next); document.querySelector(`.chip[data-target="${next}"]`).focus();
+});
 eraseCb.addEventListener("change", renderPlan);
-syncBaudToTarget();
-renderPlan();
 
-if (!("serial" in navigator)) {
-  $("unsupported").hidden = false;
-  connectBtn.disabled = true;
+drawSmall($("tk-l"), "AUTHORIZED USE ONLY", "#3fd0ff");
+drawSmall($("tk-c"), "THE DOCK", "#3fd0ff");
+drawWord($("word"), "THE DOCK");
+
+/* ------------------------------------------------------------------ esptool-js */
+const ESPTOOL_VER = "0.6.0";   // exact pin: 0.6.0 carries the ESP32-C5 flash-detect fix
+let ESPLoader = null, Transport = null;
+if (!DEMO){
+  try {
+    ({ ESPLoader, Transport } = await import(`https://cdn.jsdelivr.net/npm/esptool-js@${ESPTOOL_VER}/bundle.js`));
+  } catch (e) {
+    setStatus("Couldn't load esptool-js from the CDN. Check your connection and reload. " + e, "bad");
+  }
 }
+
+let busy = false;
+if (!DEMO && !("serial" in navigator)){ $("unsupported").hidden = false; diveBtn.disabled = true; }
+selectTarget("s3");
+if (DEMO){ setStatus("DEMO — nothing is flashed and no port is opened. Press DIVE.", "warn"); log("[demo mode]"); }
 
 async function fetchBytes(url){
   const res = await fetch(url);
   if (!res.ok) throw new Error(`fetch ${url} -> HTTP ${res.status}`);
-  // esptool-js 0.6.x wants `data` as a Uint8Array. The old binary-string form
-  // made esptool UTF-8-expand bytes >= 0x80 during compression, so the stub
-  // inflated more than declared -> ESP_TOO_MUCH_DATA (status 201) mid-write.
+  // esptool-js 0.6.x needs a Uint8Array; a binary string got UTF-8-expanded and
+  // overflowed the stub mid-write (ESP_TOO_MUCH_DATA, status 201).
   return new Uint8Array(await res.arrayBuffer());
 }
 
-connectBtn.addEventListener("click", async () => {
-  if (!ESPLoader) { setStatus("esptool-js not loaded.", "bad"); return; }
+function lock(on){
+  busy = on; diveBtn.disabled = on;
+  bay.classList.toggle("diving", on);
+  document.querySelectorAll(".chip,#baud,#erase,#nocompress").forEach(el => el.disabled = on);
+}
+
+async function demoDive(){
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  lock(true); logEl.textContent = "[demo mode]\n";
+  setDepth(0, "surface"); await sleep(300);
+  setDepth(200, "connected"); setStatus("DEMO — connected (pretend).", "ok"); log("Detected: " + TARGETS[current].chip + " (demo)");
+  await sleep(700);
+  for (let p = 0; p <= 1.0001; p += 0.02){ setPct(p); setStatus(`DEMO — writing ${Math.round(p*100)}%`, "warn"); await sleep(60); }
+  setDepth(3000, "verify"); setStatus("DEMO — verifying.", "warn"); await sleep(700);
+  setDepth(4000, "docked"); setStatus("DEMO — docked. Nothing was flashed.", "ok"); log("Docked (demo).");
+  lock(false);
+}
+
+diveBtn.addEventListener("click", async () => {
+  if (DEMO) return demoDive();
+  if (!ESPLoader){ setStatus("esptool-js isn't loaded — reload the page.", "bad"); return; }
+  const t = TARGETS[current];
+  let transport = null, esploader = null, stage = "surface";
+  lock(true);
+  logEl.textContent = "";
+  setDepth(0, "surface");
   try {
-    connectBtn.disabled = true;
-    setStatus("Requesting serial port…");
+    setStatus("Pick the serial port…");
     const port = await navigator.serial.requestPort();
     transport = new Transport(port, true);
     esploader = new ESPLoader({
-      transport,
-      baudrate: parseInt(baudSel.value, 10),
-      terminal,
+      transport, baudrate: parseInt(baudSel.value, 10),
+      terminal: {
+        clean(){ logEl.textContent = ""; },
+        writeLine(d){ log(d); },
+        write(d){ logEl.textContent += d; logEl.scrollTop = logEl.scrollHeight; },
+      },
     });
-    setStatus("Connecting / detecting chip…");
-    // esptool-js exposes main() (older builds: main_fn()).
+    setStatus("Connecting and detecting the chip…");
     const mainFn = (esploader.main || esploader.main_fn).bind(esploader);
     const chipDesc = await mainFn();
-    connectedChip = (esploader.chip && esploader.chip.CHIP_NAME) ? esploader.chip.CHIP_NAME : String(chipDesc);
-    log(`Detected: ${connectedChip}`);
-    setStatus(`Connected: ${connectedChip}`, "ok");
-    programBtn.disabled = false;
-    disconnectBtn.disabled = false;
-  } catch (e) {
-    log("ERROR: " + (e && e.message ? e.message : e));
-    setStatus("Connect failed — replug the device and try again. On the C5, hold its BOOT button while plugging in.", "bad");
-    connectBtn.disabled = false;
-    try { await transport?.disconnect(); } catch {}
-    transport = esploader = null;
-  }
-});
+    const chip = (esploader.chip && esploader.chip.CHIP_NAME) ? esploader.chip.CHIP_NAME : String(chipDesc);
+    log(`Detected: ${chip}`);
+    stage = "connected"; setDepth(200, stage); setStatus(`Connected: ${chip}`, "ok");
 
-programBtn.addEventListener("click", async () => {
-  const t = TARGETS[targetSel.value];
-  // Guard against flashing the wrong image to the wrong chip.
-  if (connectedChip && !connectedChip.toUpperCase().includes(t.chip.replace("ESP32-",""))) {
-    const ok = confirm(`Connected chip is "${connectedChip}" but the selected target expects ${t.chip}.\nFlash anyway?`);
-    if (!ok) return;
-  }
-  try {
-    programBtn.disabled = true; connectBtn.disabled = true; disconnectBtn.disabled = true;
+    // Guard against writing the wrong image to the wrong chip.
+    if (!chip.toUpperCase().includes(t.chip.replace("ESP32-", ""))){
+      if (!confirm(`The connected chip is "${chip}", but ${t.name} needs ${t.chip}.\nFlash anyway?`)){
+        throw new Error("cancelled: chip does not match the selected board");
+      }
+    }
+
     setStatus(`Loading ${t.parts.length} file(s)…`);
     const fileArray = [];
     for (const p of t.parts){
@@ -299,48 +538,38 @@ programBtn.addEventListener("click", async () => {
       log(`Loaded ${p.url.split("/").pop()} (${bytes.length.toLocaleString()} bytes) -> ${hex(p.offset)}`);
       fileArray.push({ data: bytes, address: p.offset });
     }
-    setStatus("Flashing… do not unplug.", "warn");
+    // Weight progress by file size so the gauge moves evenly across parts.
+    const sizes = fileArray.map(f => f.data.length), total = sizes.reduce((a, b) => a + b, 0);
+    const before = sizes.map((_, i) => sizes.slice(0, i).reduce((a, b) => a + b, 0));
+
+    stage = "writing"; setPct(0); setStatus("Writing — don't unplug.", "warn");
     await esploader.writeFlash({
-      fileArray,
-      flashSize: t.flashSize,
-      flashMode: t.flashMode,
-      flashFreq: t.flashFreq,
-      eraseAll: eraseCb.checked,
-      compress: !$("nocompress").checked,
-      reportProgress: (fileIndex, written, total) => {
-        const pct = Math.round((written / total) * 100);
-        progEl.style.width = pct + "%";
-        setStatus(`Flashing file ${fileIndex + 1}/${fileArray.length} — ${pct}%`, "warn");
+      fileArray, flashSize: t.flashSize, flashMode: t.flashMode, flashFreq: t.flashFreq,
+      eraseAll: eraseCb.checked, compress: !nocompCb.checked,
+      reportProgress: (fileIndex, written, fileTotal) => {
+        const frac = fileTotal ? written / fileTotal : 0;
+        const p = (before[fileIndex] + frac * sizes[fileIndex]) / total;
+        setPct(p);
+        setStatus(`Writing file ${fileIndex + 1}/${fileArray.length} — ${Math.round(p * 100)}%`, "warn");
       },
     });
-    progEl.style.width = "100%";
-    log("Flash complete.");
-    setStatus("✅ Done. Resetting…", "ok");
-    try { fetch("/__diag?ok=1&target=" + targetSel.value + "&chip=" + encodeURIComponent(connectedChip||"")); } catch {}
+    // writeFlash checks each file's MD5 against the chip before it resolves.
+    stage = "verify"; setDepth(3000, stage); setStatus("Verified. Resetting the board…", "warn");
+    log("Write complete; MD5 verified.");
     try { await esploader.hardReset(); } catch { log("(auto-reset unavailable — unplug and replug to boot)"); }
+    stage = "docked"; setDepth(4000, stage); setStatus("Docked. The board is running its new firmware.", "ok");
   } catch (e) {
-    const em = (e && e.message ? e.message : String(e));
-    log("ERROR: " + em);
-    /* Local diagnostic: report the exact error to the dev server via a GET it
-     * logs, so the failure can be seen without copy-paste. Harmless 404 off
-     * localhost; removed before ship. */
-    try { fetch("/__diag?fail=1&target=" + targetSel.value + "&chip=" + encodeURIComponent(connectedChip||"") +
-                "&baud=" + baudSel.value + "&nc=" + ($("nocompress").checked?1:0) +
-                "&msg=" + encodeURIComponent(em)); } catch {}
-    setStatus("Flash failed — see log. Try a lower baud (115200) or full erase, and replug.", "bad");
+    const msg = (e && e.message) ? e.message : String(e);
+    log("ERROR: " + msg);
+    setDepth(depth, stage, true);
+    if (/No port selected|cancelled/i.test(msg)) setStatus("Stopped before writing. Nothing was changed.", "warn");
+    else if (stage === "surface") setStatus("Couldn't connect. Replug the board and try again; on the C5, hold BOOT while plugging in.", "bad");
+    else setStatus("Flash failed — see the log. Try 115200 baud, Uncompressed write or Erase whole flash, then DIVE again.", "bad");
   } finally {
-    programBtn.disabled = false; disconnectBtn.disabled = false;
+    try { await transport?.disconnect(); } catch {}
+    lock(false);
   }
 });
-
-disconnectBtn.addEventListener("click", async () => {
-  try { await transport?.disconnect(); } catch {}
-  transport = esploader = connectedChip = null;
-  programBtn.disabled = true; disconnectBtn.disabled = true; connectBtn.disabled = false;
-  setStatus("Disconnected.", "");
-  progEl.style.width = "0";
-});
 </script>
-
 </body>
 </html>
