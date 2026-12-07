@@ -1,67 +1,63 @@
+/*
+ * splash.cpp — Poseidon ADV boot splash. The "Sonar sweep" reveal (style 5B,
+ * Dale's pick 2026-12-04); art + motion spec by BRAND, drawing code in
+ * splash_art.h (shared with tools/render_splash for host previews).
+ *
+ * Rendered into an off-screen M5Canvas (PSRAM) and pushed per frame so it never
+ * flickers; two 1.2 s sweep turns (2.4 s), skippable on any key, and gated on
+ * ui_motion_enabled(). Falls back to a single settled frame drawn straight to
+ * the panel if the off-screen canvas can't be allocated.
+ */
 #include "app.h"
 #include "ui.h"
 #include "input.h"
 #include "sfx.h"
 #include "version.h"
-#include <ui_layout.h>
+#include "splash_art.h"
+#include <M5Cardputer.h>
 
-static uint16_t blend565(uint16_t a, uint16_t b, uint16_t t)
-{
-    const uint16_t r = (((a >> 11) & 31) * (256 - t) + ((b >> 11) & 31) * t) / 256;
-    const uint16_t g = (((a >> 5) & 63) * (256 - t) + ((b >> 5) & 63) * t) / 256;
-    const uint16_t blue = ((a & 31) * (256 - t) + (b & 31) * t) / 256;
-    return (r << 11) | (g << 5) | blue;
-}
-
-static void emblem(uint16_t color)
-{
-    auto &d = M5Cardputer.Display;
-    d.fillRoundRect(118, 20, 4, 37, 1, color);
-    d.fillRoundRect(102, 22, 4, 20, 1, color);
-    d.fillRoundRect(134, 22, 4, 20, 1, color);
-    d.drawLine(104, 41, 120, 48, color);
-    d.drawLine(105, 40, 120, 47, color);
-    d.drawLine(120, 48, 136, 41, color);
-    d.drawLine(120, 47, 135, 40, color);
-    d.fillTriangle(120, 14, 115, 23, 125, 23, color);
-    d.fillTriangle(104, 17, 99, 26, 109, 26, color);
-    d.fillTriangle(136, 17, 131, 26, 141, 26, color);
-}
+using namespace splash_art;
 
 void ui_splash(void)
 {
     const uint32_t boot_started = millis();
-    auto &d = M5Cardputer.Display;
-    d.fillScreen(T_BG);
-    d.setTextWrap(false, false);
-    ui_label(72, 67, 96, T_FG, T_BG, "POSEIDON", 2);
-    ui_label(69, 90, 108, T_DIM, T_BG, "COMMAND THE DEEP");
-    char version[40];
-    snprintf(version, sizeof(version), "v%s  /  DEEPWATER", poseidon_version());
-    const int width = min(228, static_cast<int>(strlen(version)) * 6);
-    ui_label((SCR_W - width) / 2, 119, width, T_DIM, T_BG, version);
-    d.drawFastHLine(12, 108, 216, theme().rule);
-    sfx_boot(); // The existing SFX queue already plays asynchronously.
+    auto &disp = M5Cardputer.Display;
+    disp.setTextWrap(false, false);
+    const char *ver = poseidon_version();
 
-    if (ui_motion_enabled()) {
-        const uint32_t start = millis();
-        uint32_t last_frame = 0;
-        while (millis() - start < 900) {
-            if (input_poll() != PK_NONE) break;
-            const uint32_t elapsed = millis() - start;
-            if (elapsed - last_frame >= 30) {
-                last_frame = elapsed;
-                const uint16_t amount = ui_layout::ease_out(elapsed, 650);
-                emblem(blend565(T_BG, T_ACCENT, amount));
-                d.drawFastHLine(12, 108, 216 * amount / 256, T_ACCENT);
-            }
-            delay(5);
-        }
+    /* Off-screen canvas in PSRAM: the sweep redraws the whole frame, so an
+     * off-screen buffer keeps it tear-free. ~64 KB at 16bpp — PSRAM so it does
+     * not compete for the scarce internal DMA RAM at boot. */
+    M5Canvas cv(&disp);
+    cv.setPsram(true);
+    cv.setColorDepth(16);
+    const bool have_cv = (cv.createSprite(W, H) != nullptr);
+
+    sfx_boot();  // the SFX queue plays asynchronously
+
+    if (!ui_motion_enabled() || !have_cv) {
+        /* No animation: one settled frame (sweep at 12 o'clock, wordmark done). */
+        if (have_cv) { splash_draw_frame(cv, FRAMES - 1, ver); cv.pushSprite(0, 0); }
+        else         { splash_draw_frame(disp, FRAMES - 1, ver); }
     } else {
-        emblem(T_ACCENT);
+        const uint32_t start = millis();
+        bool skipped = false;
+        for (int i = 0; i < FRAMES && !skipped; ++i) {
+            splash_draw_frame(cv, i, ver);
+            cv.pushSprite(0, 0);
+            const uint32_t target = start + (uint32_t)(i + 1) * 50u;  /* 50 ms/frame */
+            while ((int32_t)(millis() - target) < 0) {
+                if (input_poll() != PK_NONE) { skipped = true; break; }
+                delay(2);
+            }
+        }
+        if (skipped) { splash_draw_frame(cv, FRAMES - 1, ver); cv.pushSprite(0, 0); }
     }
-    d.setTextSize(1);
+
+    if (have_cv) cv.deleteSprite();
+    disp.setTextSize(1);
     ui_status_invalidate();
     Serial.println("[SPLASH_EXIT]");
-    Serial.printf("[UI_BOOT] reveal=%lums\n", (unsigned long)(millis() - boot_started));
+    Serial.printf("[UI_BOOT] reveal=%lums canvas=%d\n",
+                  (unsigned long)(millis() - boot_started), (int)have_cv);
 }
