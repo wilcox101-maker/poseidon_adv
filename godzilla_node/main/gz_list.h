@@ -36,6 +36,20 @@ static inline const char *gz_list_filter_name(int f)
     }
 }
 
+/* Compact chip names for a narrow chip row (the 240 px ES3C28P, where
+ * "Alerts 5" ran off the pill): "Wi-Fi" -> "WiFi", and Alerts becomes
+ * `alert_glyph` (the UI passes the same warning glyph the top-bar badge uses).
+ * A NULL glyph falls back to "!". */
+static inline const char *gz_list_filter_label(int f, bool compact, const char *alert_glyph)
+{
+    if (!compact) return gz_list_filter_name(f);
+    switch (f) {
+    case GZ_LF_WIFI:   return "WiFi";
+    case GZ_LF_ALERTS: return alert_glyph ? alert_glyph : "!";
+    default:           return gz_list_filter_name(f);
+    }
+}
+
 static inline bool gz_list_pass(const gz_radar_row_t *r, int f)
 {
     switch (f) {
