@@ -149,6 +149,43 @@ static void test_geometry(void)
                          gz_hunt_x(i - 1, GZ_HUNT_SAMPLES, 23, 200));
 }
 
+/* Keep-awake: only while a selected target was heard within the window. */
+static void test_keep_awake(void)
+{
+    gz_hunt_clear(&H);
+    TEST_ASSERT_FALSE(gz_hunt_keep_awake(&H, 1000));            /* nothing selected */
+    gz_radar_row_t r = row(GZ_RADAR_BLE, A1, -60, 1000);
+    gz_hunt_select(&H, &r);
+    TEST_ASSERT_TRUE(gz_hunt_keep_awake(&H, 1000));
+    TEST_ASSERT_TRUE(gz_hunt_keep_awake(&H, 1000 + GZ_HUNT_AWAKE_MS - 1));
+    TEST_ASSERT_FALSE(gz_hunt_keep_awake(&H, 1000 + GZ_HUNT_AWAKE_MS));   /* gone quiet */
+    TEST_ASSERT_TRUE(gz_hunt_note(&H, GZ_RADAR_BLE, A1, 1, -58, 0, 20000));
+    TEST_ASSERT_TRUE(gz_hunt_keep_awake(&H, 20500));            /* heard again */
+    /* millis() wrap: a sample just before the wrap still counts just after. */
+    gz_radar_row_t w = row(GZ_RADAR_BLE, A1, -60, 0xFFFFFF00u);
+    gz_hunt_select(&H, &w);
+    TEST_ASSERT_TRUE(gz_hunt_keep_awake(&H, 0x00000100u));
+}
+
+/* Heat: quarters of WEAK..STRONG, clamped at both ends, never decreasing. */
+static void test_heat(void)
+{
+    TEST_ASSERT_EQUAL_INT(GZ_HUNT_HEAT_COLD, gz_hunt_heat(-120));
+    TEST_ASSERT_EQUAL_INT(GZ_HUNT_HEAT_COLD, gz_hunt_heat(GZ_RADAR_RSSI_WEAK));
+    TEST_ASSERT_EQUAL_INT(GZ_HUNT_HEAT_COLD, gz_hunt_heat(-81));
+    TEST_ASSERT_EQUAL_INT(GZ_HUNT_HEAT_COOL, gz_hunt_heat(-80));
+    TEST_ASSERT_EQUAL_INT(GZ_HUNT_HEAT_WARM, gz_hunt_heat(-60));
+    TEST_ASSERT_EQUAL_INT(GZ_HUNT_HEAT_HOT,  gz_hunt_heat(-45));
+    TEST_ASSERT_EQUAL_INT(GZ_HUNT_HEAT_HOT,  gz_hunt_heat(GZ_RADAR_RSSI_STRONG));
+    TEST_ASSERT_EQUAL_INT(GZ_HUNT_HEAT_HOT,  gz_hunt_heat(-10));
+    int prev = 0;
+    for (int v = -120; v <= 0; ++v) {
+        int h = gz_hunt_heat((int8_t)v);
+        TEST_ASSERT_TRUE(h >= prev && h <= GZ_HUNT_HEAT_HOT);
+        prev = h;
+    }
+}
+
 int main(int argc, char **argv)
 {
     (void)argc; (void)argv;
@@ -159,5 +196,7 @@ int main(int argc, char **argv)
     RUN_TEST(test_trend);
     RUN_TEST(test_lost);
     RUN_TEST(test_geometry);
+    RUN_TEST(test_keep_awake);
+    RUN_TEST(test_heat);
     return UNITY_END();
 }
