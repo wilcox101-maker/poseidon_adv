@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRIDENT · POSEIDON C5 node</title>
+<style>
+  :root{--bg:#0a1119;--pane:#0f1b2a;--line:#1d3047;--ink:#cfe3f5;--dim:#7fa0bd;
+        --accent:#39c0ff;--ok:#49d08b;--warn:#ffb648;--bad:#ff6b6b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.5 ui-sans-serif,system-ui,Segoe UI,Roboto,sans-serif}
+  header{padding:14px 18px;border-bottom:1px solid var(--line);
+         display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;letter-spacing:.5px}
+  header .sub{color:var(--dim);font-size:12px}
+  .wrap{max-width:860px;margin:0 auto;padding:18px}
+  .banner{background:#3a2a10;border:1px solid var(--warn);color:var(--warn);
+          padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .card{background:var(--pane);border:1px solid var(--line);border-radius:8px;padding:12px}
+  .card .k{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+  .card .v{font-size:16px;margin-top:3px;word-break:break-all}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .chip{background:#13253a;border:1px solid var(--line);border-radius:999px;
+        padding:2px 9px;font-size:11px;color:var(--accent)}
+  h2{font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;
+     margin:22px 0 8px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  button{background:#13253a;color:var(--ink);border:1px solid var(--line);
+         border-radius:7px;padding:8px 13px;font:inherit;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.danger{border-color:#5a2230;color:#ffd0d0}
+  button.danger:hover{border-color:var(--bad)}
+  details{margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--pane)}
+  summary{padding:10px 12px;cursor:pointer;color:var(--warn)}
+  .adv{padding:0 12px 12px;display:grid;gap:10px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  label{font-size:12px;color:var(--dim)}
+  input,select{background:#0a1522;color:var(--ink);border:1px solid var(--line);
+               border-radius:6px;padding:6px 8px;font:inherit;min-width:70px}
+  #log{margin-top:20px;background:#070d14;border:1px solid var(--line);border-radius:8px;
+       padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;
+       color:var(--dim);max-height:190px;overflow:auto;white-space:pre-wrap}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;
+       vertical-align:middle}
+  .up{background:var(--ok)}.down{background:var(--bad)}
+  footer{color:var(--dim);font-size:11px;text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚡ TRIDENT</h1>
+  <span class="sub">POSEIDON C5 node · onboard web UI</span>
+</header>
+<div class="wrap">
+  <div id="banner" class="banner" style="display:none">
+    No web password is set — this node is <b>open on the wired LAN</b>. Set one in
+    NVS (namespace <code>webui</code>, key <code>pass</code>) to require sign-in.
+  </div>
+
+  <div class="grid" id="status"></div>
+
+  <h2>Recon &amp; status</h2>
+  <div class="btns">
+    <button data-cmd="type=10">Ping</button>
+    <button data-cmd="type=13&amp;dur=150">Scan 2.4G</button>
+    <button data-cmd="type=11&amp;dur=600">Scan 5G</button>
+    <button data-cmd="type=12&amp;ch=255">Zigbee sniff</button>
+    <button data-cmd="type=25&amp;dur=4000">Spectrum</button>
+    <button data-cmd="type=21&amp;ch=0&amp;dur=8000">Probe sniff</button>
+    <button data-cmd="type=22&amp;ch=0&amp;dur=8000">Deauth detect</button>
+    <button data-cmd="type=18&amp;dur=8000&amp;hop=1">Clients hunt</button>
+    <button data-cmd="type=27">Sync time to node</button>
+    <button class="danger" data-cmd="type=15">STOP all</button>
+  </div>
+
+  <details>
+    <summary>Transmit / SoftAP controls (authorized use only)</summary>
+    <div class="adv">
+      <div class="row">
+        <label>Deauth BSSID</label><input id="d_bssid" placeholder="aa:bb:cc:dd:ee:ff">
+        <label>ch</label><input id="d_ch" type="number" value="36" style="min-width:60px">
+        <label>ms</label><input id="d_ms" type="number" value="5000" style="min-width:80px">
+        <button class="danger" onclick="deauth()">Deauth</button>
+      </div>
+      <div class="row">
+        <label>Beacon spam ch</label><input id="b_ch" type="number" value="36" style="min-width:60px">
+        <label>mode</label>
+        <select id="b_mode"><option value="0">memes</option><option value="1">rickroll</option></select>
+        <label>ms</label><input id="b_ms" type="number" value="0" style="min-width:80px">
+        <button class="danger" onclick="beacon()">Beacon spam</button>
+      </div>
+      <div class="row">
+        <label>AP clone SSID</label><input id="a_ssid" placeholder="FreeWiFi">
+        <label>ch</label><input id="a_ch" type="number" value="1" style="min-width:60px">
+        <label>open</label><select id="a_open"><option value="1">open</option><option value="0">wpa2</option></select>
+        <input id="a_pass" placeholder="psk (if wpa2)">
+        <button class="danger" onclick="apclone()">AP clone</button>
+      </div>
+    </div>
+  </details>
+
+  <div id="log">ready.</div>
+</div>
+<footer>POSEIDON · authorized testing on your own equipment only · local RF law applies</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const SRC={none:"unset",sntp:"SNTP (wired)",mesh:"mesh (S3)"};
+function log(m){const l=$("#log");l.textContent=(new Date().toLocaleTimeString()+"  "+m+"\n")+l.textContent;}
+function esc(s){return String(s).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));}
+
+async function refresh(){
+  try{
+    const r=await fetch("/api/status",{cache:"no-store"});
+    if(!r.ok){log("status "+r.status);return;}
+    const s=await r.json();
+    $("#banner").style.display = s.auth_set ? "none" : "block";
+    const up=Math.floor(s.uptime_s), d=Math.floor(up/86400), h=Math.floor(up%86400/3600),
+          m=Math.floor(up%3600/60), sec=up%60;
+    const upstr=(d?d+"d ":"")+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");
+    const t=s.time_valid?new Date(s.epoch*1000).toISOString().replace("T"," ").replace(".000Z"," UTC"):"not set";
+    const chips=(s.caps||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join("")||"—";
+    $("#status").innerHTML=[
+      card("Node",esc(s.name)+'<div class="sub" style="color:var(--dim);font-size:11px">fw '+esc(s.fw)+"</div>"),
+      card("Wired link",'<span class="dot '+(s.link?"up":"down")+'"></span>'+(s.link?"up":"down")+(s.ip?" · "+esc(s.ip):"")),
+      card("Time",t+'<div class="sub" style="color:var(--dim);font-size:11px">source: '+(SRC[s.time_source]||s.time_source)+"</div>"),
+      card("Uptime",upstr),
+      card("Free heap",(s.heap_free/1024|0)+" KB"+'<div class="sub" style="color:var(--dim);font-size:11px">min '+(s.heap_min/1024|0)+" KB</div>"),
+      card("ESP-NOW peers",s.peers),
+      card("Capabilities",'<div class="chips">'+chips+"</div>"),
+    ].join("");
+  }catch(e){log("status error: "+e.message);}
+}
+function card(k,v){return `<div class="card"><div class="k">${k}</div><div class="v">${v}</div></div>`;}
+
+async function send(qs,name){
+  try{
+    const r=await fetch("/api/cmd?"+qs,{method:"POST"});
+    const j=await r.json();
+    log((name||qs)+" → "+(j.ok?("sent (seq "+j.seq+")"):("error: "+j.error)));
+  }catch(e){log("cmd error: "+e.message);}
+  setTimeout(refresh,400);
+}
+document.querySelectorAll("button[data-cmd]").forEach(b=>
+  b.addEventListener("click",()=>send(b.dataset.cmd.replace(/&amp;/g,"&"),b.textContent)));
+
+function deauth(){
+  let q="type=14&ch="+(+$("#d_ch").value||36)+"&dur="+(+$("#d_ms").value||5000);
+  const bs=$("#d_bssid").value.trim(); if(bs) q+="&bssid="+encodeURIComponent(bs);
+  send(q,"Deauth");
+}
+function beacon(){
+  send("type=20&ch="+(+$("#b_ch").value||36)+"&mode="+$("#b_mode").value+"&dur="+(+$("#b_ms").value||0),"Beacon spam");
+}
+function apclone(){
+  const ssid=$("#a_ssid").value.trim(); if(!ssid){log("AP clone: ssid required");return;}
+  let q="type=24&ch="+(+$("#a_ch").value||1)+"&open="+$("#a_open").value+"&ssid="+encodeURIComponent(ssid);
+  const p=$("#a_pass").value; if(p) q+="&pass="+encodeURIComponent(p);
+  send(q,"AP clone");
+}
+refresh(); setInterval(refresh,3000);
+</script>
+</body>
+</html>

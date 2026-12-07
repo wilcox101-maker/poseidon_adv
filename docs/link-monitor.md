@@ -38,7 +38,7 @@ Nothing found does a merged, decoded, cross-device view, so this is small and pu
 
 | Board | Lines | Notes |
 |---|---|---|
-| Trident C5 | `c5_node: yo-ho-ho #N ch=C`, `cmd type= seq= from aa:bb:...` (every v5 frame it hears, Godzilla's Yo-Ho-Hos and 60/61 batches included; a 60/61 sender is learned as the Godzilla), `unknown CMD`, scan busy / dup drops, `timeset`, ESP-NOW version, `node_host_eth` link / IP / TIMESET broadcast, `wifi:mode : sta (MAC)` | Yo-Ho-Ho is logged every second send, so every 10 s. |
+| Trident C5 | `c5_node: yo-ho-ho #N ch=C`, `cmd type= seq= from aa:bb:...` (S3→C5 commands; builds before #208 also logged every Godzilla Yo-Ho-Ho and 60/61 batch, and a 60/61 sender is then learned as the Godzilla — current builds drop those at debug level, so that learning needs an older build or `LOG_LEVEL_DEBUG`), `unknown CMD`, scan busy / dup drops, `timeset`, ESP-NOW version, `node_host_eth` link / IP / TIMESET broadcast, `wifi:mode : sta (MAC)` | Yo-Ho-Ho is logged every second send, so every 10 s. |
 | Godzilla | Always: boot banner, `heap:` line, `[link] send FAIL ESP_ERR_...`. With `-DGZ_LINK_DIAG=1`: `[link] ... yo-ho-ho ok/FAIL \| sends ok= fail= \| ch= \| heap_int= min= blk=` per Yo-Ho-Ho and `[alert] raise/hide` | Send-failure deltas between Yo-Ho-Hos are flagged. Without the flag there is no per-Yo-Ho-Ho line, so Godzilla's Yo-Ho-Ho cadence is checked only through what the C5 logs. |
 
 Builds from before the Yo-Ho-Ho rename print `hello` / `HELLO` in these lines; the monitor reads both.

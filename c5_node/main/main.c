@@ -30,6 +30,8 @@
 #include "led_fx.h"
 #include "node_host_eth.h"
 #include "pod_name.h"
+#include "c5_dispatch.h"
+#include "web_ui.h"
 
 static const char *TAG = "c5_node";
 static const uint8_t BROADCAST_MAC[6] = { 0xFF,0xFF,0xFF,0xFF,0xFF,0xFF };
@@ -78,6 +80,18 @@ static void c5_stop_tx_softap_jobs(void)
 
 static char s_node_name[12] = POD_NAME_UNKNOWN;
 
+const char *c5_node_name(void) { return s_node_name; }
+
+/* Capability bitfield, identical to what the Yo-Ho-Ho advertises (ETH tracks the
+ * live wired link). Single source of truth, reused by send_yohoho and the
+ * web UI's status page. */
+uint8_t c5_caps(void)
+{
+    uint8_t caps = POSEI_CAP_WIFI24 | POSEI_CAP_WIFI5 | POSEI_CAP_BLE | POSEI_CAP_154;
+    if (node_host_eth_link_up()) caps |= POSEI_CAP_ETH;  /* NODE-HOST wired uplink */
+    return caps;
+}
+
 static void send_yohoho(void)
 {
     posei_msg_t msg;
@@ -92,8 +106,7 @@ static void send_yohoho(void)
     h->role           = 1;  /* c5 node */
     h->has_5g         = 1;
     h->has_ieee802154 = 1;
-    h->caps           = POSEI_CAP_WIFI24 | POSEI_CAP_WIFI5 | POSEI_CAP_BLE | POSEI_CAP_154;
-    if (node_host_eth_link_up()) h->caps |= POSEI_CAP_ETH;  /* NODE-HOST wired uplink */
+    h->caps           = c5_caps();
     msg.payload_len = sizeof(posei_yohoho_t);
 
     /* v5: send header + used payload only (not the full 1 KB struct). */
@@ -115,7 +128,16 @@ static void yohoho_task(void *_)
                 uint8_t pc = 0;
                 wifi_second_chan_t sc;
                 esp_wifi_get_channel(&pc, &sc);
+#if NODE_HOST_ETH_AUTOSTART
+                /* NODE-HOST build: surface the Ethernet state (link, IP and its
+                 * source) on the periodic line so it's visible without catching
+                 * the boot log. Stock builds keep the original line verbatim. */
+                char eth[48];
+                node_host_eth_status_str(eth, sizeof(eth));
+                ESP_LOGI(TAG, "yo-ho-ho #%lu ch=%u %s", (unsigned long)n, pc, eth);
+#else
                 ESP_LOGI(TAG, "yo-ho-ho #%lu ch=%u", (unsigned long)n, pc);
+#endif
             }
             n++;
         }
@@ -141,6 +163,19 @@ static void scan_task(void *arg)
     vTaskDelete(NULL);
 }
 
+/* Last controller (S3) MAC seen on the air. A web-issued command has no
+ * ESP-NOW sender, so it directs any streamed response here (falling back to
+ * broadcast when nothing has been heard yet — see web_ui.c). */
+static uint8_t s_last_ctrl[6];
+static volatile bool s_have_ctrl = false;
+
+bool c5_last_controller(uint8_t out[6])
+{
+    if (!s_have_ctrl) return false;
+    memcpy(out, s_last_ctrl, 6);
+    return true;
+}
+
 static void on_recv(const esp_now_recv_info_t *info,
                     const uint8_t *data, int len)
 {
@@ -155,6 +190,22 @@ static void on_recv(const esp_now_recv_info_t *info,
     if (m->payload_len > POSEI_PAYLOAD_MAX) return;
     if ((int)(POSEI_HEADER_SZ + m->payload_len) > len) return;
 
+    /* Frames the C5 is not the consumer of still reach it over broadcast
+     * ESP-NOW: other nodes' Yo-Ho-Ho (type 1) and the GODZILLA detection publishes
+     * (types 60/61, and the C5->S3 response range in general). A live GODZILLA
+     * emits these several times a second, which otherwise printed a paired
+     * INFO + "unknown CMD" warning for each. Drop them quietly here — before
+     * peering the sender (no point unicast-peering a node we never reply to,
+     * and it kept the small ESP-NOW peer table filling with every broadcaster)
+     * and before the per-command INFO log. Only genuine S3->C5 commands
+     * (10..39) go past this; an unrecognized value in that command range still
+     * warns below. */
+    if (m->type == POSEI_TYPE_YOHOHO || m->type >= POSEI_TYPE_RESP_PONG) {
+        ESP_LOGD(TAG, "ignore non-command type=%u seq=%u from %02x:%02x:...",
+                 m->type, m->seq, info->src_addr[0], info->src_addr[1]);
+        return;
+    }
+
     /* Ensure sender is in peer table so we can reply directed. */
     if (!esp_now_is_peer_exist(info->src_addr)) {
         esp_now_peer_info_t pi = { 0 };
@@ -164,8 +215,19 @@ static void on_recv(const esp_now_recv_info_t *info,
         esp_now_add_peer(&pi);
     }
 
+    memcpy(s_last_ctrl, info->src_addr, 6);
+    s_have_ctrl = true;
+
+    c5_dispatch(info->src_addr, m);
+}
+
+/* Execute one validated command. Shared by on_recv (over-the-air) and the web
+ * UI, so both paths hit the identical handlers. `src` is where a streamed
+ * response is sent. */
+void c5_dispatch(const uint8_t *src, const posei_msg_t *m)
+{
     ESP_LOGI(TAG, "cmd type=%u seq=%u from %02x:%02x:...",
-             m->type, m->seq, info->src_addr[0], info->src_addr[1]);
+             m->type, m->seq, src[0], src[1]);
 
     switch (m->type) {
     case POSEI_TYPE_CMD_PING: {
@@ -177,7 +239,7 @@ static void on_recv(const esp_now_recv_info_t *info,
         pong.type    = POSEI_TYPE_RESP_PONG;
         pong.seq     = m->seq;
         pong.payload_len = 0;
-        proto_send_to(info->src_addr, &pong);   /* v5: 10-byte frame on air */
+        proto_send_to(src, &pong);   /* v5: 10-byte frame on air */
         break;
     }
     case POSEI_TYPE_CMD_SCAN_5G:
@@ -199,7 +261,7 @@ static void on_recv(const esp_now_recv_info_t *info,
         }
         struct scan_req_t *sr = malloc(sizeof(*sr));
         if (sr) {
-            memcpy(sr->mac, info->src_addr, 6);
+            memcpy(sr->mac, src, 6);
             sr->dur = dur;
             sr->seq = m->seq;
             /* Unwind on spawn failure — otherwise s_scan_running stays true
@@ -221,7 +283,7 @@ static void on_recv(const esp_now_recv_info_t *info,
         led_fx_set(LED_MODE_SCAN);
         uint8_t ch = 0xFF;
         if (m->payload_len >= 1) ch = m->payload[0];
-        zb_sniffer_start(info->src_addr, ch, m->seq);
+        zb_sniffer_start(src, ch, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_DEAUTH: {
@@ -229,35 +291,35 @@ static void on_recv(const esp_now_recv_info_t *info,
         c5_stop_tx_softap_jobs();
         led_fx_set(LED_MODE_ATTACK);
         const posei_deauth_req_t *r = (const posei_deauth_req_t *)m->payload;
-        wifi_attacker_deauth(info->src_addr, r, m->seq);
+        wifi_attacker_deauth(src, r, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_PMKID: {
         if (m->payload_len < (int)sizeof(posei_pmkid_req_t)) break;
         led_fx_set(LED_MODE_SCAN);
         const posei_pmkid_req_t *r = (const posei_pmkid_req_t *)m->payload;
-        pmkid_capture_start(info->src_addr, r, m->seq);
+        pmkid_capture_start(src, r, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_HS_CAPTURE: {
         if (m->payload_len < (int)sizeof(posei_hs_req_t)) break;
         led_fx_set(LED_MODE_SCAN);
         const posei_hs_req_t *r = (const posei_hs_req_t *)m->payload;
-        hs_capture_start(info->src_addr, r, m->seq);
+        hs_capture_start(src, r, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_PROBE_SNIFF: {
         if (m->payload_len < (int)sizeof(posei_probe_sniff_req_t)) break;
         led_fx_set(LED_MODE_SCAN);
         const posei_probe_sniff_req_t *r = (const posei_probe_sniff_req_t *)m->payload;
-        probe_sniffer_start(info->src_addr, r, m->seq);
+        probe_sniffer_start(src, r, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_DEAUTH_DETECT: {
         if (m->payload_len < (int)sizeof(posei_deauth_detect_req_t)) break;
         led_fx_set(LED_MODE_SCAN);
         const posei_deauth_detect_req_t *r = (const posei_deauth_detect_req_t *)m->payload;
-        deauth_detect_start(info->src_addr, r, m->seq);
+        deauth_detect_start(src, r, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_CLIENTS_HUNT:
@@ -265,14 +327,14 @@ static void on_recv(const esp_now_recv_info_t *info,
         if (m->payload_len < (int)sizeof(posei_clients_req_t)) break;
         led_fx_set(LED_MODE_SCAN);
         const posei_clients_req_t *r = (const posei_clients_req_t *)m->payload;
-        clients_hunt_start(info->src_addr, r, m->seq);
+        clients_hunt_start(src, r, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_SPECTRUM: {
         if (m->payload_len < (int)sizeof(posei_spectrum_req_t)) break;
         led_fx_set(LED_MODE_SCAN);
         const posei_spectrum_req_t *r = (const posei_spectrum_req_t *)m->payload;
-        spectrum_start(info->src_addr, r, m->seq);
+        spectrum_start(src, r, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_BEACON_SPAM: {
@@ -280,7 +342,7 @@ static void on_recv(const esp_now_recv_info_t *info,
         c5_stop_tx_softap_jobs();
         led_fx_set(LED_MODE_ATTACK);
         const posei_beacon_spam_req_t *r = (const posei_beacon_spam_req_t *)m->payload;
-        beacon_spam_start(info->src_addr, r, m->seq);
+        beacon_spam_start(src, r, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_CIW: {
@@ -288,7 +350,7 @@ static void on_recv(const esp_now_recv_info_t *info,
         c5_stop_tx_softap_jobs();
         led_fx_set(LED_MODE_ATTACK);
         const posei_ciw_req_t *r = (const posei_ciw_req_t *)m->payload;
-        ciw_start(info->src_addr, r, m->seq);
+        ciw_start(src, r, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_APCLONE: {
@@ -296,7 +358,7 @@ static void on_recv(const esp_now_recv_info_t *info,
         c5_stop_tx_softap_jobs();
         led_fx_set(LED_MODE_ATTACK);
         const posei_apclone_req_t *r = (const posei_apclone_req_t *)m->payload;
-        apclone_start(info->src_addr, r, m->seq);
+        apclone_start(src, r, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_KARMA: {
@@ -304,7 +366,7 @@ static void on_recv(const esp_now_recv_info_t *info,
         c5_stop_tx_softap_jobs();
         led_fx_set(LED_MODE_SCAN);
         const posei_karma_req_t *r = (const posei_karma_req_t *)m->payload;
-        karma_start(info->src_addr, r, m->seq);
+        karma_start(src, r, m->seq);
         break;
     }
     case POSEI_TYPE_CMD_STOP:
@@ -470,6 +532,14 @@ void app_main(void)
     /* NODE-HOST: opt-in wired Ethernet (W5500) + SNTP. Off by default so a
      * plain C5 node without the hat is unchanged. See node_host_eth.h. */
     node_host_eth_start();
+#endif
+
+#if C5_WEB_UI
+    /* Onboard HTTP status/control UI, served over the wired link. Off by
+     * default; --gc-sections drops it from the stock image. It binds on all
+     * netifs but answers only requests arriving on the Ethernet IP, so the
+     * transient offensive SoftAP never exposes it. See web_ui.h. */
+    web_ui_start();
 #endif
 
     while (1) vTaskDelay(portMAX_DELAY);
