@@ -877,6 +877,16 @@ static void ui_task(void *arg)
             if (s_in_selftest) refresh_selftest_screen();   /* item J page on top */
             else               refresh_current(now);
 
+            /* Hunting: keep the backlight up while the target is being heard
+             * (gz_hunt_keep_awake). The ES3C28P has no IMU, so nothing else
+             * wakes it while you walk; it dims as usual once the target goes
+             * quiet or you leave Hunt. */
+            if (!s_in_selftest && s_cur == GZ_SCR_HUNT) {
+                static gz_hunt_t hs;                 /* UI task only; off the stack */
+                gz_radar_store_hunt_snapshot(&hs);
+                if (gz_hunt_keep_awake(&hs, now)) gz_wake_activity(&s_wake, now);
+            }
+
             /* Priority ALERT overlay (§4 item 6): polls the radar table on every
              * screen. A freshly raised alert counts as activity so the backlight
              * wakes. */

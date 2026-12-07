@@ -128,6 +128,32 @@ static inline int gz_hunt_trend(const gz_hunt_t *h)
     return GZ_HUNT_TREND_STEADY;
 }
 
+/* Keep the backlight up while hunting: true while a target is selected and
+ * was heard within GZ_HUNT_AWAKE_MS. On a board without an IMU nothing else
+ * wakes the panel while you walk; once the target goes quiet, it dims as
+ * usual. */
+#define GZ_HUNT_AWAKE_MS 10000u
+
+static inline bool gz_hunt_keep_awake(const gz_hunt_t *h, uint32_t now_ms)
+{
+    return h->active && h->n > 0 &&
+           (uint32_t)(now_ms - h->last_ms) < GZ_HUNT_AWAKE_MS;
+}
+
+/* Hot / cold for a glance at arm's length: 0 cold .. 3 hot, quarters of the
+ * radar's RSSI range (the same WEAK..STRONG scale as the list bars). */
+enum { GZ_HUNT_HEAT_COLD = 0, GZ_HUNT_HEAT_COOL, GZ_HUNT_HEAT_WARM, GZ_HUNT_HEAT_HOT };
+
+static inline int gz_hunt_heat(int8_t rssi)
+{
+    int v = rssi;
+    if (v >= GZ_RADAR_RSSI_STRONG) return GZ_HUNT_HEAT_HOT;
+    if (v <= GZ_RADAR_RSSI_WEAK)   return GZ_HUNT_HEAT_COLD;
+    const int span = GZ_RADAR_RSSI_STRONG - GZ_RADAR_RSSI_WEAK;
+    int q = ((v - GZ_RADAR_RSSI_WEAK) * 4) / span;          /* 0..3 */
+    return q > GZ_HUNT_HEAT_HOT ? GZ_HUNT_HEAT_HOT : q;
+}
+
 /* Lost: nothing new for as long as the radar keeps a dot (unsigned age). */
 static inline bool gz_hunt_lost(const gz_hunt_t *h, uint32_t now_ms)
 {

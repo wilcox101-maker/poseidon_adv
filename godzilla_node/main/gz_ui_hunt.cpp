@@ -52,7 +52,9 @@ static int s_dy = GZ_UI_DY;
 
 static lv_obj_t *s_fam, *s_addr, *s_radio, *s_rssi, *s_trend;
 static lv_obj_t *s_plot, *s_trace, *s_foot, *s_stats, *s_age, *s_empty;
-static lv_point_precise_t s_pts[GZ_HUNT_SAMPLES];   /* plot-local */
+static lv_point_precise_t s_pts[GZ_HUNT_SAMPLES];
+static lv_point_precise_t s_peak_pts[2];   /* peak-hold line, plot-local */
+static lv_obj_t *s_peak;   /* plot-local */
 static gz_hunt_t s_h;           /* snapshot this refresh drew */
 
 static uint32_t sev_colour(uint8_t sev)
@@ -133,6 +135,18 @@ void gz_ui_hunt_build(lv_obj_t *scr)
     lv_obj_set_style_line_rounded(s_trace, true, 0);
     lv_obj_remove_flag(s_trace, LV_OBJ_FLAG_CLICKABLE);
 
+    /* Peak hold: a faint line at the strongest reading in the window, so you
+     * can see how close you are to the best spot you've walked through. */
+    s_peak = lv_line_create(s_plot);
+    lv_line_set_points(s_peak, s_peak_pts, 0);
+    lv_obj_set_pos(s_peak, 0, 0);
+    lv_obj_set_style_line_color(s_peak, lv_color_hex(COL_TRACKER), 0);
+    lv_obj_set_style_line_width(s_peak, 1, 0);
+    lv_obj_set_style_line_opa(s_peak, LV_OPA_60, 0);
+    lv_obj_set_style_line_dash_width(s_peak, 4, 0);
+    lv_obj_set_style_line_dash_gap(s_peak, 4, 0);
+    lv_obj_remove_flag(s_peak, LV_OBJ_FLAG_CLICKABLE);
+
     /* Footer: two lines in a flex column (gz_geom.h), so they stack with a
      * fixed gap and a wrapped line can never overlap the next one. */
     s_foot = lv_obj_create(scr);
@@ -158,7 +172,7 @@ void gz_ui_hunt_build(lv_obj_t *scr)
 
     s_empty = label(scr, &lv_font_montserrat_16, COL_DIM, 0);
     lv_label_set_text(s_empty, "HUNT\n\nno contact picked\n\n"
-                               "on the radar, tap a dot,\nthen long-press its card");
+                               "on Signals, tap a row\nto hunt it");
     lv_obj_align(s_empty, LV_ALIGN_CENTER, 0, 0);
 
     gz_hunt_clear(&s_h);
@@ -186,7 +200,11 @@ void gz_ui_hunt_refresh(uint32_t now)
     else
         lv_label_set_text_fmt(s_radio, "BLE  %s", s_h.aux ? "random" : "public");
 
-    lv_obj_set_style_text_color(s_rssi, lv_color_hex(lost ? COL_DIM : COL_FOAM), 0);
+    /* Hot / cold at a glance: the big figure warms as the signal strengthens
+     * (gz_hunt_heat, the radar's RSSI quarters); dimmed when lost. */
+    static const uint32_t HEAT_RGB[4] = { COL_DIM, COL_FOAM, COL_TRACKER, COL_TEAL };
+    lv_obj_set_style_text_color(s_rssi, lv_color_hex(lost ? COL_DIM
+                                : HEAT_RGB[gz_hunt_heat(gz_hunt_latest(&s_h))]), 0);
     lv_label_set_text_fmt(s_rssi, "%d dBm", (int)gz_hunt_latest(&s_h));
 
     if (lost) {
@@ -215,6 +233,10 @@ void gz_ui_hunt_refresh(uint32_t now)
     int8_t lo, hi;
     if (gz_hunt_minmax(&s_h, &lo, &hi))
     {
+        int py = gz_hunt_y(hi, t, b);
+        s_peak_pts[0].x = l; s_peak_pts[0].y = py;
+        s_peak_pts[1].x = r; s_peak_pts[1].y = py;
+        lv_line_set_points(s_peak, s_peak_pts, s_h.n > 1 ? 2 : 0);
         if (gz_geom_hunt_compact(GZ_UI_W))      /* narrow: fits 224 px unwrapped */
             lv_label_set_text_fmt(s_stats, "%d..%d dBm | %u", (int)lo, (int)hi, (unsigned)s_h.n);
         else
