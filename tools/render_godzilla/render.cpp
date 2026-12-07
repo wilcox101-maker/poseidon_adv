@@ -16,6 +16,7 @@
 #include "gz_ui_lab.h"
 #include "gz_ui_status.h"
 #include "gz_ui_help.h"     /* first-run gesture help card (one extra frame) */
+#include "ui/faces/gz_face_customiser.h"   /* Settings screen (one extra frame) */
 #if GZ_BOARD_HAS_RTC
 #include "gz_ui_watch.h"
 #endif
@@ -59,6 +60,7 @@ static void cb_home(void){}
 static void cb_hub_toggle(void){}
 static void cb_hub_pick(int t){ (void)t; }
 static void cb_gesture(lv_dir_t d){ (void)d; }
+static void cb_settings(void){}
 
 /* Screen ring, mirroring gz_ui.cpp. */
 enum {
@@ -149,7 +151,7 @@ int main(int argc, char **argv)
 #endif
     gz_ui_status_build(scr[S_STATUS]);
 
-    static const gz_ui_chrome_cb_t cb = { cb_step, cb_home, cb_hub_toggle, cb_hub_pick, cb_gesture };
+    static const gz_ui_chrome_cb_t cb = { cb_step, cb_home, cb_hub_toggle, cb_hub_pick, cb_gesture, cb_settings };
     gz_ui_chrome_build(k_name, k_icon, S_COUNT, S_SIGNALS, &cb);
 
     /* Refresh each screen with the sample data, then snapshot it. */
@@ -171,6 +173,36 @@ int main(int argc, char **argv)
         snprintf(path, sizeof path, "%s/%s-%s.ppm", outdir, BOARD_NAME, k_file[i]);
         write_ppm(path);
         printf("wrote %s (%dx%d, screen=%s)\n", path, G_W, G_H, k_name[i]);
+    }
+
+    /* Hub with the Settings gear tile, over the home screen. */
+    {
+        lv_screen_load(scr[S_SIGNALS]);
+        gz_ui_chrome_update(S_SIGNALS, 2, GZ_CHROME_LINK_FRESH);
+        gz_ui_chrome_hub_show(true);
+        lv_tick_inc(100);
+        lv_refr_now(disp);
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s-hub.ppm", outdir, BOARD_NAME);
+        write_ppm(path);
+        printf("wrote %s (%dx%d, hub)\n", path, G_W, G_H);
+        gz_ui_chrome_hub_show(false);
+    }
+
+    /* Settings page, as the gear tile opens it (chrome hidden, full page). */
+    {
+        lv_obj_t *set = lv_obj_create(NULL);
+        gz_face_customiser_build(set);
+        gz_face_customiser_show();
+        gz_ui_chrome_set_visible(false);
+        lv_screen_load(set);
+        lv_tick_inc(100);
+        lv_refr_now(disp);
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s-settings.ppm", outdir, BOARD_NAME);
+        write_ppm(path);
+        printf("wrote %s (%dx%d, settings)\n", path, G_W, G_H);
+        gz_ui_chrome_set_visible(true);
     }
 
     /* First-run gesture help card, over the home screen as at first boot. */
