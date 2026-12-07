@@ -34,6 +34,7 @@
 
 static lv_obj_t *s_chip[GZ_LF_COUNT];
 static lv_obj_t *s_chip_row;
+static bool      s_chip_compact;   /* short chip labels: the full ones don't fit */
 static lv_obj_t *s_list;             /* vertical-scroll container */
 static lv_obj_t *s_empty, *s_foot;
 
@@ -121,6 +122,19 @@ void gz_ui_list_build(lv_obj_t *scr, int inset_top, int inset_bottom)
     lv_obj_add_flag(s_chip_row, LV_OBJ_FLAG_EVENT_BUBBLE);
     int cx = 0;
     const int cw = w / GZ_LF_COUNT;
+    /* Compact labels when the widest full label, with a two-digit count, would
+     * overrun its pill (the 240 px ES3C28P). */
+    {
+        int widest = 0;
+        for (int i = 0; i < GZ_LF_COUNT; ++i) {
+            char probe[16];
+            snprintf(probe, sizeof probe, "%s 88", gz_list_filter_name(i));
+            int tw = (int)lv_text_get_width(probe, (uint32_t)strlen(probe),
+                                            &lv_font_montserrat_12, 0);
+            if (tw > widest) widest = tw;
+        }
+        s_chip_compact = widest > (cw - 3) - 6;   /* pill width less a little air */
+    }
     for (int i = 0; i < GZ_LF_COUNT; ++i) {
         lv_obj_t *c = plain_obj(s_chip_row);
         lv_obj_set_pos(c, cx, 0);
@@ -222,7 +236,9 @@ static void style_chips(const gz_radar_row_t *rows, int n, uint32_t now)
 {
     for (int f = 0; f < GZ_LF_COUNT; ++f) {
         char buf[16];
-        snprintf(buf, sizeof buf, "%s %d", gz_list_filter_name(f), gz_list_count(rows, n, now, f));
+        snprintf(buf, sizeof buf, "%s %d",
+                 gz_list_filter_label(f, s_chip_compact, LV_SYMBOL_WARNING),
+                 gz_list_count(rows, n, now, f));
         lv_label_set_text(s_chip[f], buf);
         lv_obj_t *pill = lv_obj_get_parent(s_chip[f]);
         bool on = (f == s_filter);

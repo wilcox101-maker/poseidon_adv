@@ -14,6 +14,7 @@
 #include "gz_safearea.h"
 
 #include <stdio.h>
+#include <string.h>
 
 #define COL_ABYSS    0x031627
 #define COL_RING     0x123F5C
@@ -246,7 +247,15 @@ static void build_top(lv_obj_t *top, const gz_nav_chrome_t *g)
     lv_obj_set_ext_click_area(s_top, 6);
 
     int pad = bar_pad();
-    int nz = pad + 56;                 /* name zone: "STATUS" in Montserrat 14 */
+    /* Name zone: as wide as the widest screen name in the bar font, so the
+     * dots never start under the title (a fixed 56 px overlapped "SIGNALS"
+     * on the round 1.85B). */
+    int namew = 0;
+    for (int i = 0; i < s_count; ++i) {
+        int w = (int)lv_text_get_width(s_names[i], (uint32_t)strlen(s_names[i]), FONT_BAR, 0);
+        if (w > namew) namew = w;
+    }
+    int nz = pad + namew + DOT_GAP;
     int rz = pad + 46;                 /* "!9+" alert count + link dot         */
 
     s_name = mk_label(s_top, FONT_BAR, COL_FOAM, "");
