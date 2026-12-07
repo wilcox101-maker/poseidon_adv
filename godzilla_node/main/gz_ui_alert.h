@@ -26,9 +26,15 @@ void gz_ui_alert_build(void);
  * `always_on` dims the overlay for the always-on screen. ~4 Hz from ui_task. */
 void gz_ui_alert_tick(uint16_t alert_mask, bool always_on, uint32_t now_ms);
 
-/* A screen tap arrived. If the overlay is showing, dismiss it and return true
- * (the tap is consumed — it must not also act on the screen beneath). */
+/* A screen tap arrived (call from inside the LVGL event, so the tap point is
+ * known). If the overlay is showing, dismiss it and return true — the tap is
+ * consumed and must not also act on the screen beneath. A tap on the HUNT
+ * button also selects this device as the hunt target; the caller then sees
+ * gz_ui_alert_take_hunt() return true and should show the Hunt screen. */
 bool gz_ui_alert_tap(void);
+
+/* True once after a HUNT tap selected the alerting device (then cleared). */
+bool gz_ui_alert_take_hunt(void);
 
 /* True while the overlay is visible. */
 bool gz_ui_alert_active(void);

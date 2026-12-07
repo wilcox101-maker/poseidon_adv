@@ -16,6 +16,7 @@
 #include "gz_ui_lab.h"
 #include "gz_ui_status.h"
 #include "gz_ui_help.h"     /* first-run gesture help card (one extra frame) */
+#include "gz_ui_alert.h"    /* priority alert overlay (one extra frame) */
 #include "ui/faces/gz_face_customiser.h"   /* Settings screen (one extra frame) */
 #include "gz_ui_history.h"   /* Alert log page (one extra frame) */
 #if GZ_BOARD_HAS_RTC
@@ -175,6 +176,22 @@ int main(int argc, char **argv)
         snprintf(path, sizeof path, "%s/%s-%s.ppm", outdir, BOARD_NAME, k_file[i]);
         write_ppm(path);
         printf("wrote %s (%dx%d, screen=%s)\n", path, G_W, G_H, k_name[i]);
+    }
+
+    /* Priority alert overlay, raised from the sample radar rows. */
+    {
+        gz_ui_alert_build();
+        lv_screen_load(scr[S_SIGNALS]);
+        gz_ui_alert_tick(0xFFFF, false, now);
+        gz_ui_chrome_set_visible(false);       /* gz_ui.cpp hides it under the alert */
+        lv_tick_inc(100);
+        lv_refr_now(disp);
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s-alert.ppm", outdir, BOARD_NAME);
+        write_ppm(path);
+        printf("wrote %s (%dx%d, alert shown=%d)\n", path, G_W, G_H, (int)gz_ui_alert_active());
+        (void)gz_ui_alert_tap();               /* no input device: plain dismiss */
+        gz_ui_chrome_set_visible(true);
     }
 
     /* Hub with the Settings gear tile, over the home screen. */
