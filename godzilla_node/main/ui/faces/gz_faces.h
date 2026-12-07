@@ -130,11 +130,18 @@ typedef struct {
     uint8_t slots[GZ_FACE_SLOTS]; /* gz_comp_id_t per pod                   */
     uint8_t finish;               /* gz_finish_t (Classic case metal)       */
     uint8_t alert_mask;           /* GZ_ALERT_BIT_* enable bits (gz_alert.h) */
+    uint8_t ui_flags;             /* one-shot UI state, GZ_UI_FLAG_* (v4)   */
 } gz_ui_settings_t;
 
+/* One-shot UI flags (gz_ui_settings_t.ui_flags). Each bit records that a
+ * first-run surface has been seen, so it is shown once per node. 0 = not yet.
+ * Add new bits here AND to GZ_UI_FLAGS_KNOWN; sanitise drops any other bit. */
+#define GZ_UI_FLAG_HELP_SEEN  (1u << 0)   /* first-run gesture help card dismissed */
+#define GZ_UI_FLAGS_KNOWN     (GZ_UI_FLAG_HELP_SEEN)
+
 /* Factory defaults: the Classic face, first accent, black ground, always-on
- * off, the four all-board complications in the pods, a gold case, and every
- * alert family enabled. Zeroed first so struct padding is deterministic (the
+ * off, the four all-board complications in the pods, a gold case, every
+ * alert family enabled, and no one-shot UI flag set (first-run cards show). Zeroed first so struct padding is deterministic (the
  * codec round-trip tests compare by memory). */
 static inline void gz_ui_settings_defaults(gz_ui_settings_t *s)
 {
@@ -199,24 +206,31 @@ static inline void gz_ui_settings_sanitise(gz_ui_settings_t *s, uint8_t board_ca
     s->always_on = s->always_on ? 1 : 0;
     if (s->finish >= GZ_FINISH_COUNT) s->finish = GZ_FINISH_GOLD;
     s->alert_mask &= GZ_FACE_ALERT_MASK_ALL;   /* drop any bit we don't define */
+    s->ui_flags   &= GZ_UI_FLAGS_KNOWN;        /* likewise for the one-shot flags */
     for (int i = 0; i < GZ_FACE_SLOTS; ++i)
         if (!gz_comp_available((gz_comp_id_t)s->slots[i], board_caps))
             s->slots[i] = GZ_COMP_NONE;
 }
 
 /* ---- NVS settings codec -------------------------------------------------- */
-/* A tiny fixed blob: magic 'G', a version byte, then the five fields. Keeping
- * it fixed-length lets deserialise reject anything that isn't exactly this
- * shape and fall back to defaults, so an old or corrupt blob never half-loads. */
+/* A tiny fixed blob: magic 'G', a version byte, then the fields. Each version
+ * has one exact length, so deserialise rejects anything that isn't exactly a
+ * known shape and falls back to defaults: an old or corrupt blob never
+ * half-loads. The previous version is migrated (see below). */
 #define GZ_SETTINGS_MAGIC   0x47u   /* 'G' */
-#define GZ_SETTINGS_VERSION 3u      /* v2 added finish; v3 adds the alert mask */
+#define GZ_SETTINGS_VERSION 4u      /* v2 finish; v3 alert mask; v4 ui_flags */
 
-/* Layout (12 bytes): [0]=magic [1]=version [2]=face [3]=accent [4]=background
- * [5]=always_on [6..9]=slots[0..3] [10]=finish [11]=alert_mask. An older blob
- * (v1 10 bytes / v2 11 bytes) differs in both version byte and length, so it is
- * rejected to defaults by gz_ui_settings_decode below — the existing fall-back
- * path, unchanged. */
-#define GZ_SETTINGS_WIRE_LEN (6 + GZ_FACE_SLOTS + 2)
+/* Layout (13 bytes): [0]=magic [1]=version [2]=face [3]=accent [4]=background
+ * [5]=always_on [6..9]=slots[0..3] [10]=finish [11]=alert_mask [12]=ui_flags.
+ *
+ * Migration: a v3 blob (12 bytes, everything but ui_flags) is the layout every
+ * shipped node holds, so it is MIGRATED, not rejected — every field is kept and
+ * ui_flags reads 0, so an upgraded node keeps its face / slots / finish /
+ * alerts and sees each first-run card once. The first save writes it back as
+ * v4. Older v1 (10 B) / v2 (11 B) blobs are still rejected to defaults — the
+ * existing fall-back, unchanged (v3 already reset those). */
+#define GZ_SETTINGS_WIRE_LEN    (6 + GZ_FACE_SLOTS + 3)
+#define GZ_SETTINGS_V3_WIRE_LEN (6 + GZ_FACE_SLOTS + 2)
 
 /* Serialise into out[GZ_SETTINGS_WIRE_LEN]. Returns the byte count written. */
 static inline int gz_ui_settings_encode(const gz_ui_settings_t *s, uint8_t *out)
@@ -230,17 +244,20 @@ static inline int gz_ui_settings_encode(const gz_ui_settings_t *s, uint8_t *out)
     for (int i = 0; i < GZ_FACE_SLOTS; ++i) out[6 + i] = s->slots[i];
     out[6 + GZ_FACE_SLOTS]     = s->finish;
     out[6 + GZ_FACE_SLOTS + 1] = s->alert_mask;
+    out[6 + GZ_FACE_SLOTS + 2] = s->ui_flags;
     return GZ_SETTINGS_WIRE_LEN;
 }
 
-/* Deserialise `len` bytes at `in`. On a good blob fills *s and returns true; on
- * any mismatch (null, wrong length, bad magic or version) fills defaults and
- * returns false. Field values are copied verbatim — call gz_ui_settings_sanitise
- * against the board caps afterwards. */
+/* Deserialise `len` bytes at `in`. A v4 blob, or a v3 blob (migrated with
+ * ui_flags = 0), fills *s and returns true; any other shape (null, wrong
+ * length for its version, bad magic, unknown version) fills defaults and
+ * returns false. Field values are copied verbatim — call
+ * gz_ui_settings_sanitise against the board caps afterwards. */
 static inline bool gz_ui_settings_decode(const uint8_t *in, int len, gz_ui_settings_t *s)
 {
-    if (!in || len != GZ_SETTINGS_WIRE_LEN ||
-        in[0] != GZ_SETTINGS_MAGIC || in[1] != GZ_SETTINGS_VERSION) {
+    const bool v4 = in && len == GZ_SETTINGS_WIRE_LEN && in[1] == GZ_SETTINGS_VERSION;
+    const bool v3 = in && len == GZ_SETTINGS_V3_WIRE_LEN && in[1] == 3u;
+    if (!(v4 || v3) || in[0] != GZ_SETTINGS_MAGIC) {
         gz_ui_settings_defaults(s);
         return false;
     }
@@ -252,6 +269,7 @@ static inline bool gz_ui_settings_decode(const uint8_t *in, int len, gz_ui_setti
     for (int i = 0; i < GZ_FACE_SLOTS; ++i) s->slots[i] = in[6 + i];
     s->finish     = in[6 + GZ_FACE_SLOTS];
     s->alert_mask = in[6 + GZ_FACE_SLOTS + 1];
+    s->ui_flags   = v4 ? in[6 + GZ_FACE_SLOTS + 2] : 0u;   /* v3: nothing seen yet */
     return true;
 }
 
