@@ -16,6 +16,7 @@
 #include <time.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include <stdio.h>
 #include "proto.h"
 #include "esp_eth.h"
 #include "esp_eth_mac_spi.h"   /* IDF 5.5: W5500 MAC lives in esp_eth */
@@ -25,13 +26,61 @@
 #include "esp_event.h"
 #include "esp_mac.h"
 #include "esp_log.h"
+#include "esp_timer.h"
 
 static const char *TAG = "node_host_eth";
 
 /* Link state, published for the HELLO builder (POSEI_CAP_ETH). */
 static volatile bool s_link_up = false;
 
+/* The Ethernet netif, kept so the web UI can read the wired IP and match it
+ * against a request's local address (eth-only guard). */
+static esp_netif_t *s_eth_netif = NULL;
+
+/* Bring-up progress, for the periodic status line (so Ethernet state is
+ * visible without catching the boot log). s_started: node_host_eth_start() ran;
+ * s_last_err: the last bring-up error (ESP_OK once the driver started). */
+static bool s_started = false;
+static esp_err_t s_last_err = ESP_OK;
+
+/* Where the current address came from, for the status line. */
+typedef enum { IPSRC_NONE = 0, IPSRC_DHCP, IPSRC_STATIC } ipsrc_t;
+static volatile ipsrc_t s_ip_source = IPSRC_NONE;
+
+/* Last W5500 VERSIONR byte read by the boot probe, or -1 if not read. Surfaced
+ * on the hello line when Ethernet is down, so the version can be read without
+ * catching the boot log (USB serial reconnects too slowly to see boot). */
+static int s_versionr = -1;
+
 bool node_host_eth_link_up(void) { return s_link_up; }
+
+esp_netif_t *node_host_eth_netif(void) { return s_eth_netif; }
+
+void node_host_eth_status_str(char *out, size_t cap)
+{
+    if (!out || cap == 0) return;
+    if (!s_started) { snprintf(out, cap, "eth=off"); return; }
+    if (s_last_err != ESP_OK) {
+        if (s_versionr >= 0)
+            snprintf(out, cap, "eth=down (%s ver=0x%02x)",
+                     esp_err_to_name(s_last_err), s_versionr);
+        else
+            snprintf(out, cap, "eth=down (%s)", esp_err_to_name(s_last_err));
+        return;
+    }
+    if (!s_link_up) { snprintf(out, cap, "eth=no-link"); return; }
+    const char *src = s_ip_source == IPSRC_STATIC ? "static"
+                    : s_ip_source == IPSRC_DHCP   ? "dhcp"
+                    :                               "pending";
+    esp_netif_ip_info_t ipi;
+    if (s_eth_netif && esp_netif_get_ip_info(s_eth_netif, &ipi) == ESP_OK && ipi.ip.addr) {
+        char ip[16];
+        esp_ip4addr_ntoa(&ipi.ip, ip, sizeof(ip));
+        snprintf(out, cap, "eth=up ip=%s (%s)", ip, src);
+    } else {
+        snprintf(out, cap, "eth=up ip=0.0.0.0 (%s)", src);
+    }
+}
 
 /* ---- Pin map (PROPOSED — confirm against the C5 board, then wire) ----------
  * W5500 USR-ES1: SCK, MO(SI), MI(SO), CS, INT (+ RST open). Dedicated SPI bus
@@ -47,15 +96,67 @@ bool node_host_eth_link_up(void) { return s_link_up; }
 #define NH_ETH_PIN_CS       10
 #define NH_ETH_PIN_INT      9
 #define NH_ETH_PIN_RST      (-1)     /* leave open; module pull-up */
-#define NH_ETH_SPI_MHZ      20        /* conservative; W5500 spec'd to 80 */
+#define NH_ETH_SPI_MHZ      8         /* bench value over dupont jumpers — the
+                                       * W5500 is spec'd to 80, but loose leads
+                                       * corrupt reads at 20 (invalid frame len /
+                                       * cmd timeouts). Raise once on a PCB. */
 #define NH_ETH_PHY_ADDR     1
+
+#if C5_ETH_STATIC_FALLBACK
+/* One-shot DHCP-timeout timer: armed on link-up, cancelled when DHCP gives an
+ * IP. If it fires first, we apply a fixed address so a W5500 wired straight to
+ * a laptop (or Windows ICS) works with no router. Bench builds only. */
+static esp_timer_handle_t s_dhcp_timer = NULL;
+
+static void apply_static_ip(void)
+{
+    if (!s_eth_netif) return;
+    if (s_ip_source != IPSRC_NONE) return;   /* DHCP already won, or already static */
+
+    esp_netif_dhcpc_stop(s_eth_netif);        /* required before setting a static IP */
+    esp_netif_ip_info_t ip = { 0 };
+    ip.ip.addr      = esp_ip4addr_aton(NODE_HOST_ETH_STATIC_IP);
+    ip.gw.addr      = esp_ip4addr_aton(NODE_HOST_ETH_STATIC_GW);
+    ip.netmask.addr = esp_ip4addr_aton(NODE_HOST_ETH_STATIC_MASK);
+    esp_err_t e = esp_netif_set_ip_info(s_eth_netif, &ip);
+    if (e == ESP_OK) {
+        s_ip_source = IPSRC_STATIC;
+        ESP_LOGW(TAG, "DHCP timeout — static IP %s gw %s",
+                 NODE_HOST_ETH_STATIC_IP, NODE_HOST_ETH_STATIC_GW);
+    } else {
+        ESP_LOGE(TAG, "static IP set failed: %s", esp_err_to_name(e));
+    }
+}
+
+static void dhcp_timeout_cb(void *arg) { apply_static_ip(); }
+
+static void arm_dhcp_timer(void)
+{
+    if (!s_dhcp_timer) {
+        const esp_timer_create_args_t a = { .callback = dhcp_timeout_cb, .name = "nh_dhcp" };
+        if (esp_timer_create(&a, &s_dhcp_timer) != ESP_OK) return;
+    }
+    esp_timer_stop(s_dhcp_timer);   /* re-arm cleanly if link flapped */
+    esp_timer_start_once(s_dhcp_timer, (uint64_t)NODE_HOST_ETH_DHCP_TIMEOUT_MS * 1000);
+}
+
+static void cancel_dhcp_timer(void)
+{
+    if (s_dhcp_timer) esp_timer_stop(s_dhcp_timer);
+}
+#else
+static void arm_dhcp_timer(void) {}
+static void cancel_dhcp_timer(void) {}
+#endif /* C5_ETH_STATIC_FALLBACK */
 
 static void eth_event_handler(void *arg, esp_event_base_t base,
                               int32_t id, void *data)
 {
     switch (id) {
-    case ETHERNET_EVENT_CONNECTED:  s_link_up = true;  ESP_LOGI(TAG, "link up");   break;
-    case ETHERNET_EVENT_DISCONNECTED: s_link_up = false; ESP_LOGW(TAG, "link down"); break;
+    case ETHERNET_EVENT_CONNECTED:  s_link_up = true;  ESP_LOGI(TAG, "link up");
+                                    arm_dhcp_timer();   break;
+    case ETHERNET_EVENT_DISCONNECTED: s_link_up = false; ESP_LOGW(TAG, "link down");
+                                    cancel_dhcp_timer(); break;
     case ETHERNET_EVENT_START:      ESP_LOGI(TAG, "eth start");  break;
     case ETHERNET_EVENT_STOP:       s_link_up = false; ESP_LOGI(TAG, "eth stop"); break;
     default: break;
@@ -96,14 +197,60 @@ static void got_ip_handler(void *arg, esp_event_base_t base,
     const ip_event_got_ip_t *e = (const ip_event_got_ip_t *)data;
     ESP_LOGI(TAG, "got IP " IPSTR, IP2STR(&e->ip_info.ip));
 
+    /* DHCP won before the fallback timer — record the source and cancel it. */
+    s_ip_source = IPSRC_DHCP;
+    cancel_dhcp_timer();
+
     /* Start SNTP now that we have a route. On sync the node's wall clock is
      * real UTC; nodehost_time_task then broadcasts CMD_TIMESET to the mesh. */
     esp_sntp_config_t sntp = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
     esp_netif_sntp_init(&sntp);
 }
 
+/* Raw VERSIONR probe — reads the W5500's version register (common block,
+ * address 0x0039) directly over SPI and logs the byte, so a bring-up failure
+ * points straight at the wiring instead of a bare ESP_ERR_INVALID_VERSION:
+ *   0x04  chip is talking — any driver error is elsewhere (INT pin, timing)
+ *   0x00  MISO never driven — chip unpowered / held in reset, or MISO/CS miswired
+ *   0xFF  MISO stuck high   — CS not asserting, or MISO shorted to 3V3
+ *   other SI/SO swapped, SPI clock too fast, or bad signal integrity on jumpers
+ * Only ever runs on a bench build (node_host_eth_start is gated by autostart). */
+static void w5500_probe_version(void)
+{
+    spi_device_interface_config_t pcfg = {
+        .mode           = 0,
+        .clock_speed_hz = NH_ETH_SPI_MHZ * 1000 * 1000,
+        .queue_size     = 1,
+        .spics_io_num   = NH_ETH_PIN_CS,
+    };
+    spi_device_handle_t dev;
+    if (spi_bus_add_device(NH_ETH_SPI_HOST, &pcfg, &dev) != ESP_OK) {
+        ESP_LOGW(TAG, "VERSIONR probe: could not add temp SPI device");
+        return;
+    }
+    /* W5500 variable-length read: {addr hi, addr lo, control=common-block read},
+     * then clock out one data byte. Control 0x00 = BSB 0 / read / VLM. */
+    uint8_t tx[4] = { 0x00, 0x39, 0x00, 0x00 };
+    uint8_t rx[4] = { 0 };
+    spi_transaction_t t = { .length = 8 * sizeof(tx), .tx_buffer = tx, .rx_buffer = rx };
+    esp_err_t e = spi_device_transmit(dev, &t);
+    if (e == ESP_OK) {
+        s_versionr = rx[3];
+        ESP_LOGI(TAG, "W5500 VERSIONR=0x%02x (expect 0x04)", rx[3]);
+        if (rx[3] != 0x04)
+            ESP_LOGW(TAG, "VERSIONR != 0x04 (0x00=MISO/power/reset, 0xFF=CS/MISO-high, "
+                          "other=SI/SO swap or clock): check SCLK=%d MOSI=%d MISO=%d CS=%d, 3V3, GND",
+                     NH_ETH_PIN_SCLK, NH_ETH_PIN_MOSI, NH_ETH_PIN_MISO, NH_ETH_PIN_CS);
+    } else {
+        ESP_LOGW(TAG, "VERSIONR probe transmit: %s", esp_err_to_name(e));
+    }
+    spi_bus_remove_device(dev);
+}
+
 int node_host_eth_start(void)
 {
+    s_started = true;
+    s_last_err = ESP_OK;
     ESP_LOGI(TAG, "NODE-HOST Ethernet bring-up (W5500) on SPI%d "
              "SCLK=%d MOSI=%d MISO=%d CS=%d INT=%d",
              NH_ETH_SPI_HOST, NH_ETH_PIN_SCLK, NH_ETH_PIN_MOSI,
@@ -117,7 +264,12 @@ int node_host_eth_start(void)
         .quadhd_io_num = -1,
     };
     esp_err_t err = spi_bus_initialize(NH_ETH_SPI_HOST, &buscfg, SPI_DMA_CH_AUTO);
-    if (err != ESP_OK) { ESP_LOGE(TAG, "spi_bus_initialize: %s", esp_err_to_name(err)); return err; }
+    if (err != ESP_OK) { ESP_LOGE(TAG, "spi_bus_initialize: %s", esp_err_to_name(err)); s_last_err = err; return err; }
+
+    /* Read the chip's version register before the driver takes the bus, so a
+     * bring-up failure says which wiring fault it is (and lands on the hello
+     * line via s_versionr). */
+    w5500_probe_version();
 
     spi_device_interface_config_t devcfg = {
         .mode           = 0,
@@ -137,12 +289,12 @@ int node_host_eth_start(void)
     phy_config.reset_gpio_num  = NH_ETH_PIN_RST;
     esp_eth_phy_t *phy = esp_eth_phy_new_w5500(&phy_config);
 
-    if (!mac || !phy) { ESP_LOGE(TAG, "mac/phy alloc failed"); return ESP_FAIL; }
+    if (!mac || !phy) { ESP_LOGE(TAG, "mac/phy alloc failed"); s_last_err = ESP_FAIL; return ESP_FAIL; }
 
     esp_eth_config_t eth_config = ETH_DEFAULT_CONFIG(mac, phy);
     esp_eth_handle_t eth_handle = NULL;
     err = esp_eth_driver_install(&eth_config, &eth_handle);
-    if (err != ESP_OK) { ESP_LOGE(TAG, "driver_install: %s", esp_err_to_name(err)); return err; }
+    if (err != ESP_OK) { ESP_LOGE(TAG, "driver_install: %s", esp_err_to_name(err)); s_last_err = err; return err; }
 
     /* W5500 has no MAC EEPROM — derive one from the efuse base MAC. */
     uint8_t macaddr[6];
@@ -152,12 +304,13 @@ int node_host_eth_start(void)
     esp_netif_config_t netif_cfg = ESP_NETIF_DEFAULT_ETH();
     esp_netif_t *eth_netif = esp_netif_new(&netif_cfg);
     esp_netif_attach(eth_netif, esp_eth_new_netif_glue(eth_handle));
+    s_eth_netif = eth_netif;   /* publish for the web UI's eth-only guard */
 
     esp_event_handler_register(ETH_EVENT, ESP_EVENT_ANY_ID, eth_event_handler, NULL);
     esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, got_ip_handler, NULL);
 
     err = esp_eth_start(eth_handle);
-    if (err != ESP_OK) { ESP_LOGE(TAG, "eth_start: %s", esp_err_to_name(err)); return err; }
+    if (err != ESP_OK) { ESP_LOGE(TAG, "eth_start: %s", esp_err_to_name(err)); s_last_err = err; return err; }
 
     /* Time-source broadcaster: idles until link + SNTP give a real clock. */
     xTaskCreate(nodehost_time_task, "nh_time", 3072, NULL, 3, NULL);
