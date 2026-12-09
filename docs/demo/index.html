@@ -16,17 +16,17 @@
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
   html{scroll-behavior:smooth;scroll-padding-top:64px;}html,body{margin:0;padding:0;background:#000;}
   *{box-sizing:border-box;}
   @keyframes causticDrift{0%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-4%,3%) scale(1.16)}100%{transform:translate(0,0) scale(1.1)}}
   @keyframes rippleAnim{from{transform:translate(-50%,-50%) scale(0);opacity:.85}to{transform:translate(-50%,-50%) scale(11);opacity:0}}
   @keyframes hintBlink{0%,100%{opacity:.25}50%{opacity:.9}}
-  @keyframes sigilBreath{0%,100%{filter:drop-shadow(0 0 8px rgba(217,70,239,0.5));opacity:.92}50%{filter:drop-shadow(0 0 22px rgba(217,70,239,0.95));opacity:1}}
-  @keyframes powerPulse{0%,100%{filter:drop-shadow(0 0 6px rgba(217,70,239,0.3))}50%{filter:drop-shadow(0 0 16px rgba(217,70,239,0.6))}}
+  @keyframes sigilBreath{0%,100%{filter:drop-shadow(0 0 8px rgba(54,240,208,0.5));opacity:.92}50%{filter:drop-shadow(0 0 22px rgba(54,240,208,0.95));opacity:1}}
+  @keyframes powerPulse{0%,100%{filter:drop-shadow(0 0 6px rgba(54,240,208,0.3))}50%{filter:drop-shadow(0 0 16px rgba(54,240,208,0.6))}}
   @keyframes bloomFlicker{0%,100%{opacity:.55}47%{opacity:.6}48%{opacity:.36}49%{opacity:.66}50%{opacity:.55}}
-  @keyframes rimGlow{0%,100%{box-shadow:0 44px 120px rgba(0,0,0,0.88), 0 14px 44px rgba(0,0,0,0.72), 0 0 55px rgba(217,70,239,0.2), 0 0 120px rgba(34,211,238,0.12), inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 80px rgba(18,20,28,0.4)}50%{box-shadow:0 44px 120px rgba(0,0,0,0.88), 0 14px 44px rgba(0,0,0,0.72), 0 0 94px rgba(217,70,239,0.34), 0 0 175px rgba(34,211,238,0.22), inset 0 1px 0 rgba(255,255,255,0.17), inset 0 0 90px rgba(24,26,36,0.5)}}
+  @keyframes rimGlow{0%,100%{box-shadow:0 44px 120px rgba(0,0,0,0.88), 0 14px 44px rgba(0,0,0,0.72), 0 0 55px rgba(54,240,208,0.2), 0 0 120px rgba(34,211,238,0.12), inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 80px rgba(18,20,28,0.4)}50%{box-shadow:0 44px 120px rgba(0,0,0,0.88), 0 14px 44px rgba(0,0,0,0.72), 0 0 94px rgba(54,240,208,0.34), 0 0 175px rgba(34,211,238,0.22), inset 0 1px 0 rgba(255,255,255,0.17), inset 0 0 90px rgba(24,26,36,0.5)}}
   @keyframes pedestalPulse{0%,100%{opacity:.6}50%{opacity:1}}
   @keyframes traceFlow{0%{background-position:0 0}100%{background-position:0 -220px}}
   @keyframes haloPulse{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
@@ -42,22 +42,13 @@
   @keyframes scanSweep{0%{top:-16%}100%{top:116%}}
   @keyframes ticker{to{transform:translateX(-50%)}}
   @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
-  @keyframes keyGlowA{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 5px rgba(0,0,0,0.55), 0 0 11px rgba(217,70,239,0.09)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 5px rgba(0,0,0,0.55), 0 0 22px rgba(217,70,239,0.22)}}
-  @keyframes keyGlowB{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,0.04), 0 2px 5px rgba(0,0,0,0.55), 0 0 9px rgba(217,70,239,0.05)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,0.04), 0 2px 5px rgba(0,0,0,0.55), 0 0 17px rgba(217,70,239,0.14)}}
+  @keyframes keyGlowA{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 5px rgba(0,0,0,0.55), 0 0 11px rgba(54,240,208,0.09)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 5px rgba(0,0,0,0.55), 0 0 22px rgba(54,240,208,0.22)}}
+  @keyframes keyGlowB{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,0.04), 0 2px 5px rgba(0,0,0,0.55), 0 0 9px rgba(54,240,208,0.05)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,0.04), 0 2px 5px rgba(0,0,0,0.55), 0 0 17px rgba(54,240,208,0.14)}}
 </style>
 </helmet>
-<div style="min-height:100vh;width:100%;position:relative;display:flex;align-items:center;justify-content:center;padding:44px 20px;box-sizing:border-box;background:radial-gradient(130% 100% at 50% 26%, #0d0620, #040110 55%, #010006);font-family:'Rajdhani',sans-serif;overflow:hidden;">
+<div style="min-height:100vh;width:100%;position:relative;display:flex;align-items:center;justify-content:center;padding:44px 20px;box-sizing:border-box;background:radial-gradient(130% 100% at 50% 26%, #0b1016, #07090d 55%, #05070a);font-family:'JetBrains Mono',ui-monospace,monospace;overflow:hidden;">
   <canvas ref="{{ bgCanvasRef }}" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;"></canvas>
 
-  <div style="position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden;">
-    <span style="position:absolute;left:6%;top:16%;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,0.6),transparent 62%);filter:blur(16px);animation:bokehA 17s ease-in-out infinite, bokehPulse 11s ease-in-out infinite;"></span>
-    <span style="position:absolute;right:8%;top:12%;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(217,70,239,0.6),transparent 62%);filter:blur(14px);animation:bokehB 21s ease-in-out infinite, bokehPulse 13s ease-in-out infinite;animation-delay:-3s;"></span>
-    <span style="position:absolute;left:13%;bottom:12%;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(162,28,175,0.55),transparent 60%);filter:blur(20px);animation:bokehC 24s ease-in-out infinite, bokehPulse 15s ease-in-out infinite;animation-delay:-6s;"></span>
-    <span style="position:absolute;right:11%;bottom:16%;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,0.5),transparent 62%);filter:blur(15px);animation:bokehA 19s ease-in-out infinite, bokehPulse 10s ease-in-out infinite;animation-delay:-8s;"></span>
-    <span style="position:absolute;left:2%;top:52%;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(240,171,252,0.5),transparent 60%);filter:blur(11px);animation:bokehB 16s ease-in-out infinite, bokehPulse 8s ease-in-out infinite;animation-delay:-2s;"></span>
-    <span style="position:absolute;right:3%;top:46%;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,0.45),transparent 62%);filter:blur(13px);animation:bokehC 22s ease-in-out infinite, bokehPulse 12s ease-in-out infinite;animation-delay:-5s;"></span>
-    <span style="position:absolute;left:44%;top:4%;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(217,70,239,0.4),transparent 62%);filter:blur(17px);animation:bokehA 26s ease-in-out infinite, bokehPulse 14s ease-in-out infinite;animation-delay:-9s;"></span>
-  </div>
 
   <div ref="{{ scalerRef }}" style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;width:820px;max-width:100%;transform-origin:top center;will-change:transform;">
 
@@ -66,44 +57,37 @@
         <span style="display:flex;align-items:center;gap:6px;"><span style="padding:2px 6px;border:1px solid rgba(94,230,245,0.4);border-radius:4px;color:#7ff0fb;">;/.</span> move</span>
         <span style="display:flex;align-items:center;gap:6px;"><span style="padding:2px 6px;border:1px solid rgba(94,230,245,0.4);border-radius:4px;color:#7ff0fb;">Tab</span> search</span>
         <span style="display:flex;align-items:center;gap:6px;"><span style="padding:2px 6px;border:1px solid rgba(94,230,245,0.4);border-radius:4px;color:#7ff0fb;">?</span> help</span>
-        <span style="display:flex;align-items:center;gap:6px;color:#c9a3ff;">drag to tilt</span>
+        <span style="display:flex;align-items:center;gap:6px;color:#7fe7ff;">drag to tilt</span>
       </div>
     </sc-if>
 
     <sc-if value="{{ eggActive }}" hint-placeholder-val="{{ false }}">
-      <div style="position:fixed;left:50%;top:34px;transform:translateX(-50%);z-index:40;padding:11px 22px;border-radius:12px;background:rgba(6,4,14,0.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(217,70,239,0.5);box-shadow:0 10px 40px rgba(0,0,0,0.6),0 0 30px rgba(217,70,239,0.3);font-family:'Orbitron',sans-serif;font-weight:800;font-size:15px;letter-spacing:3px;background-image:linear-gradient(135deg,#d946ef,#f0abfc,#22d3ee);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;pointer-events:none;animation:eggPop 3.2s ease-out forwards;">{{ eggText }}</div>
+      <div style="position:fixed;left:50%;top:34px;transform:translateX(-50%);z-index:40;padding:11px 22px;border-radius:12px;background:rgba(6,4,14,0.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(54,240,208,0.5);box-shadow:0 10px 40px rgba(0,0,0,0.6),0 0 30px rgba(54,240,208,0.3);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;letter-spacing:3px;background-image:linear-gradient(135deg,#36f0d0,#7fe7ff,#4ad2ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;pointer-events:none;animation:eggPop 3.2s ease-out forwards;">{{ eggText }}</div>
     </sc-if>
 
     <sc-if value="{{ hudChrome }}" hint-placeholder-val="{{ true }}">
-      <div style="position:relative;z-index:3;width:100%;overflow:hidden;display:flex;gap:16px;align-items:center;padding:8px 14px 8px 18px;border:1px solid rgba(217,70,239,0.2);border-radius:8px;background:rgba(6,4,14,0.85);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:#64748b;flex-wrap:wrap;">
-        <span style="position:absolute;left:0;top:0;height:100%;width:3px;background:linear-gradient(180deg,#d946ef,#22d3ee);box-shadow:0 0 8px #e833c0;"></span>
+      <div style="position:relative;z-index:3;width:100%;overflow:hidden;display:flex;gap:16px;align-items:center;padding:8px 14px 8px 18px;border:1px solid rgba(45,111,140,0.4);border-radius:8px;background:rgba(7,13,19,0.88);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:#64748b;flex-wrap:wrap;">
+        <span style="position:absolute;left:0;top:0;height:100%;width:3px;background:linear-gradient(180deg,#36f0d0,#4ad2ff);box-shadow:0 0 8px #1c5c78;"></span>
         <span style="color:#22c55e;">[OK]</span>
-        <span>core=<span style="color:#d946ef;">abyssal</span></span>
-        <span>depth=<span style="color:#d946ef;">-2000m</span></span>
-        <span>arsenal=<span style="color:#d946ef;">ready</span></span>
+        <span>core=<span style="color:#36f0d0;">abyssal</span></span>
+        <span>depth=<span style="color:#36f0d0;">-2000m</span></span>
+        <span>arsenal=<span style="color:#36f0d0;">ready</span></span>
         <span>link=<span style="color:#22c55e;">stable</span></span>
         <span>theme=<span style="color:#fbbf24;">{{ hudTheme }}</span></span>
         <span>clk=<span style="color:#22d3ee;">{{ clockStr }}</span></span>
         <span style="color:#7bf6b0;letter-spacing:1.5px;">EDU // AUTHORIZED USE ONLY</span>
-        <span style="color:#d946ef;animation:blink 1.2s infinite;">&#9656;</span>
+        <span style="color:#36f0d0;animation:blink 1.2s infinite;">&#9656;</span>
       </div>
     </sc-if>
 
     <div style="position:relative;width:100%;perspective:1600px;">
       <div ref="{{ shadowRef }}" style="position:absolute;left:4%;right:4%;top:14%;bottom:-6%;border-radius:30px;background:rgba(0,0,0,0.6);filter:blur(30px);pointer-events:none;z-index:0;will-change:transform,opacity;"></div>
-      <div style="position:absolute;inset:-46px;border-radius:48px;background:radial-gradient(58% 58% at 42% 40%, rgba(217,70,239,0.32), transparent 70%),radial-gradient(54% 54% at 74% 64%, rgba(34,211,238,0.24), transparent 72%),radial-gradient(46% 40% at 62% 30%, rgba(240,171,252,0.16), transparent 70%);filter:blur(38px);pointer-events:none;animation:haloPulse 6.5s ease-in-out infinite;"></div>
+      
+      
 
-      <div style="position:absolute;left:50%;bottom:-58px;transform:translateX(-50%);width:118%;height:150px;pointer-events:none;">
-        <div style="position:absolute;inset:0;border-radius:0 0 40% 40%;background:radial-gradient(80% 120% at 50% 0%, rgba(217,70,239,0.18), rgba(34,211,238,0.08) 45%, transparent 72%);filter:blur(10px);animation:pedestalPulse 5s ease-in-out infinite;"></div>
-        <div style="position:absolute;left:8%;right:8%;top:0;height:100%;overflow:hidden;opacity:.6;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,0.9),transparent);mask-image:linear-gradient(180deg,rgba(0,0,0,0.9),transparent);background-image:repeating-linear-gradient(90deg, rgba(217,70,239,0.35) 0 1px, transparent 1px 30px), repeating-linear-gradient(0deg, rgba(34,211,238,0.28) 0 1px, transparent 1px 26px);background-size:30px 26px;animation:traceFlow 3.2s linear infinite;transform:perspective(300px) rotateX(62deg);transform-origin:top;"></div>
-      </div>
-
-      <div ref="{{ panelRef }}" style="position:relative;width:100%;border-radius:24px;padding:13px 18px 16px;background:linear-gradient(158deg,#101319,#0a0c11 55%,#0d1016);border:1px solid rgba(214,228,248,0.13);animation:rimGlow 7s ease-in-out infinite;will-change:transform;transform-style:preserve-3d;">
+      <div ref="{{ panelRef }}" style="position:relative;width:100%;border-radius:24px;padding:13px 18px 16px;background:linear-gradient(158deg,#0c141d,#070d14 55%,#0a1018);border:1px solid rgba(45,111,140,0.28);box-shadow:0 40px 90px rgba(0,0,0,0.7),0 10px 30px rgba(0,0,0,0.55),inset 0 1px 0 rgba(127,231,255,0.05);will-change:transform;transform-style:preserve-3d;">
         <div ref="{{ bezelRef }}" style="position:absolute;inset:0;border-radius:24px;pointer-events:none;z-index:4;"></div>
-        <div style="position:absolute;inset:0;border-radius:26px;overflow:hidden;pointer-events:none;">
-          <div style="position:absolute;inset:-20%;background:radial-gradient(38% 30% at 20% 16%, rgba(34,211,238,0.12), transparent 60%),radial-gradient(34% 28% at 82% 26%, rgba(217,70,239,0.1), transparent 60%),radial-gradient(46% 36% at 55% 88%, rgba(240,171,252,0.08), transparent 60%);mix-blend-mode:screen;animation:causticDrift 20s ease-in-out infinite;"></div>
-        </div>
-
+        
         <div style="position:relative;display:flex;align-items:center;gap:14px;padding:0 4px 12px;">
           <span style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:#64748b;white-space:nowrap;">EXT 2.54-14P</span>
           <div style="flex:1;display:flex;gap:6px;justify-content:flex-end;">
@@ -126,26 +110,44 @@
 
         <div style="position:relative;display:flex;gap:20px;align-items:stretch;transform-style:preserve-3d;">
 
-          <div style="flex:0 0 178px;position:relative;transform:translateZ(16px);display:flex;flex-direction:column;justify-content:space-between;padding:14px 14px 13px;border-radius:14px;background:linear-gradient(165deg, rgba(30,10,42,0.55), rgba(12,6,20,0.6));border:1px solid rgba(217,70,239,0.3);box-shadow:0 0 16px rgba(217,70,239,0.16), 0 0 34px rgba(34,211,238,0.08), inset 0 0 24px rgba(162,28,175,0.12), inset 0 1px 0 rgba(240,171,252,0.07);overflow:hidden;">
-            <div style="position:absolute;inset:0;background:repeating-linear-gradient(120deg, rgba(217,70,239,0.04) 0 1px, transparent 1px 13px);pointer-events:none;"></div>
-            <div onClick="{{ onSigil }}" style="position:relative;flex:1 1 auto;min-height:0;margin:-14px -14px 0;display:flex;align-items:center;justify-content:center;cursor:pointer;">
-              <img src="assets/poseidon-crop.png" alt="POSEIDON" style="width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 10px rgba(217,70,239,0.4)) drop-shadow(0 0 20px rgba(34,211,238,0.22));animation:sigilBreath 5s ease-in-out infinite;"/>
+          <div style="flex:0 0 178px;position:relative;transform:translateZ(16px);display:flex;flex-direction:column;justify-content:space-between;padding:14px 14px 13px;border-radius:14px;background:linear-gradient(165deg, rgba(14,24,34,0.72), rgba(8,14,22,0.78));border:1px solid rgba(45,111,140,0.4);box-shadow:inset 0 0 24px rgba(5,12,20,0.6), inset 0 1px 0 rgba(127,231,255,0.06);overflow:hidden;">
+            <div style="position:absolute;inset:0;background:repeating-linear-gradient(120deg, rgba(74,210,255,0.035) 0 1px, transparent 1px 13px);pointer-events:none;"></div>
+            <div onClick="{{ onSigil }}" style="position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+              <svg viewBox="0 0 100 100" style="width:90%;height:90%;max-height:116px;pointer-events:none;overflow:visible;">
+                <defs><radialGradient id="scopeFill" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#05324a"/><stop offset="100%" stop-color="#021a28"/></radialGradient></defs>
+                <circle cx="50" cy="50" r="46" fill="url(#scopeFill)" stroke="#1c5c78" stroke-width="1.5"/>
+                <circle cx="50" cy="50" r="32" fill="none" stroke="#1e6f8c" stroke-width="0.8" opacity="0.7"/>
+                <circle cx="50" cy="50" r="18" fill="none" stroke="#1e6f8c" stroke-width="0.8" opacity="0.7"/>
+                <line x1="4" y1="50" x2="96" y2="50" stroke="#1e6f8c" stroke-width="0.6" opacity="0.45"/>
+                <line x1="50" y1="4" x2="50" y2="96" stroke="#1e6f8c" stroke-width="0.6" opacity="0.45"/>
+                <path d="M50 50 L50 4 A46 46 0 0 1 83 19 Z" fill="#36f0d0" opacity="0.15"/>
+                <g stroke="#7fe7ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                  <line x1="50" y1="33" x2="50" y2="72"/>
+                  <line x1="38" y1="42" x2="38" y2="30"/>
+                  <line x1="62" y1="42" x2="62" y2="30"/>
+                  <path d="M38 42 Q50 50 62 42"/>
+                  <path d="M43 72 L50 79 L57 72"/>
+                </g>
+                <circle cx="38" cy="30" r="2.1" fill="#7fe7ff"/><circle cx="50" cy="33" r="2.1" fill="#7fe7ff"/><circle cx="62" cy="30" r="2.1" fill="#7fe7ff"/>
+                <circle cx="71" cy="33" r="1.9" fill="#3ddc4a"/><circle cx="30" cy="63" r="1.9" fill="#ff9a1f"/><circle cx="66" cy="67" r="1.9" fill="#3b8cff"/>
+              </svg>
               <sc-if value="{{ eggActive }}" hint-placeholder-val="{{ false }}">
-                <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 42%, rgba(217,70,239,0.45), rgba(34,211,238,0.18) 45%, transparent 70%);mix-blend-mode:screen;animation:eggPop 3.2s ease-out forwards;"></div>
+                <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%, rgba(54,240,208,0.4), rgba(74,210,255,0.16) 45%, transparent 70%);mix-blend-mode:screen;animation:eggPop 3.2s ease-out forwards;"></div>
               </sc-if>
             </div>
-            <div style="display:flex;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(217,70,239,0.18);position:relative;flex-wrap:wrap;">
-              <div style="display:flex;align-items:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,0.9);animation:ledBlink 2.4s ease-in-out infinite;"></span><span style="font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1px;color:#64748b;">PWR</span></div>
-              <div style="display:flex;align-items:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:#fbbf24;box-shadow:0 0 8px rgba(251,191,36,0.85);animation:ledBlink 3.1s ease-in-out infinite;"></span><span style="font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1px;color:#64748b;">CHG</span></div>
-              <div style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3a1414,#120606);box-shadow:inset 0 0 3px rgba(0,0,0,0.8),0 0 5px rgba(190,40,40,0.35);"></span><span style="font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1px;color:#64748b;">IR</span></div>
+            <div style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:2px;color:#4a8296;margin-top:3px;">NODE CONTACTS</div>
+            <div style="display:flex;gap:10px;margin-top:10px;padding-top:11px;border-top:1px solid rgba(45,111,140,0.3);position:relative;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:#3ddc4a;box-shadow:0 0 8px rgba(61,220,74,0.9);animation:ledBlink 2.4s ease-in-out infinite;"></span><span style="font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1px;color:#64748b;">PWR</span></div>
+              <div style="display:flex;align-items:center;gap:5px;"><span style="width:7px;height:7px;border-radius:50%;background:#ffb224;box-shadow:0 0 8px rgba(255,178,36,0.85);animation:ledBlink 3.1s ease-in-out infinite;"></span><span style="font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1px;color:#64748b;">CHG</span></div>
+              <div style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#143040,#06141c);box-shadow:inset 0 0 3px rgba(0,0,0,0.8),0 0 5px rgba(40,120,160,0.35);"></span><span style="font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1px;color:#64748b;">IR</span></div>
               <div onClick="{{ onToggleSound }}" style="display:flex;align-items:center;gap:5px;cursor:pointer;"><span style="{{ sfxDotStyle }}"></span><span style="font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1px;color:#64748b;">SFX</span></div>
             </div>
           </div>
 
-          <div style="flex:1 1 auto;position:relative;transform:translateZ(3px);padding:10px;border-radius:14px;background:linear-gradient(180deg,#0a0510,#0d0818);border:1px solid rgba(217,70,239,0.14);box-shadow:inset 0 2px 10px rgba(0,0,0,0.85), 0 0 26px rgba(217,70,239,0.12);display:flex;align-items:center;justify-content:center;">
+          <div style="flex:1 1 auto;position:relative;transform:translateZ(3px);padding:10px;border-radius:14px;background:linear-gradient(180deg,#070d14,#0a1320);border:1px solid rgba(45,111,140,0.3);box-shadow:inset 0 2px 10px rgba(0,0,0,0.85), 0 0 26px rgba(28,92,120,0.18);display:flex;align-items:center;justify-content:center;">
             <div style="{{ screenSpillStyle }}"></div>
             <div style="position:absolute;bottom:7px;right:11px;font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1.5px;color:rgba(148,163,184,0.4);pointer-events:none;">1.14&Prime; TFT &middot; 240&times;135 &middot; 16:9</div>
-            <div style="position:relative;height:198px;aspect-ratio:16 / 9;border-radius:9px;overflow:hidden;background:#010306;box-shadow:inset 0 0 44px rgba(0,0,0,0.92), 0 0 0 1px rgba(0,0,0,0.6), 0 0 22px rgba(217,70,239,0.14);">
+            <div style="position:relative;height:198px;aspect-ratio:16 / 9;border-radius:9px;overflow:hidden;background:#010306;box-shadow:inset 0 0 44px rgba(0,0,0,0.92), 0 0 0 1px rgba(0,0,0,0.6), 0 0 22px rgba(54,240,208,0.14);">
               <canvas ref="{{ screenCanvasRef }}" style="position:absolute;inset:0;width:100%;height:100%;"></canvas>
 
               <div style="position:absolute;inset:0;padding:9px 11px;color:#cbd5e1;">
@@ -157,7 +159,7 @@
                         <span style="color:var(--pacc,#5ee6f5);font-weight:600;">{{ themeName }}</span>
                         <span style="display:flex;gap:3px;align-items:center;">
                           <span style="width:5px;height:5px;border-radius:50%;background:var(--pacc,#5ee6f5);"></span>
-                          <span style="width:5px;height:5px;border-radius:50%;background:var(--pacc2,#f0abfc);opacity:.75;"></span>
+                          <span style="width:5px;height:5px;border-radius:50%;background:var(--pacc2,#7fe7ff);opacity:.75;"></span>
                           <span style="width:5px;height:5px;border-radius:50%;background:var(--pgood,#7bf6b0);opacity:.55;"></span>
                         </span>
                       </div>
@@ -174,7 +176,7 @@
                       </div>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;height:15px;margin-top:1px;pointer-events:none;">
-                      <span style="font-family:'Orbitron',sans-serif;font-weight:600;font-size:11px;letter-spacing:1px;color:var(--pacc,#5ee6f5);text-shadow:0 0 8px rgba(94,230,245,0.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ menuTitle }}</span>
+                      <span style="font-family:'JetBrains Mono',sans-serif;font-weight:600;font-size:11px;letter-spacing:1px;color:var(--pacc,#5ee6f5);text-shadow:0 0 8px rgba(94,230,245,0.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ menuTitle }}</span>
                       <sc-if value="{{ isRootPill }}" hint-placeholder-val="{{ true }}">
                         <span style="font-family:'JetBrains Mono',monospace;font-size:7.5px;letter-spacing:0.5px;padding:2px 6px;border-radius:999px;border:1px solid var(--pacc,#5ee6f5);color:var(--pdim,#6d94a6);white-space:nowrap;flex-shrink:0;opacity:.85;">&#9737; C5 not paired</span>
                       </sc-if>
@@ -182,7 +184,7 @@
                         <span style="font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:1px;color:var(--pdim,#6d94a6);flex-shrink:0;">{{ menuCount }}</span>
                       </sc-if>
                     </div>
-                    <div style="height:2px;margin-top:2px;background:linear-gradient(90deg,var(--prule,#e833c0),transparent);border-radius:2px;pointer-events:none;"></div>
+                    <div style="height:2px;margin-top:2px;background:linear-gradient(90deg,var(--prule,#36f0d0),transparent);border-radius:2px;pointer-events:none;"></div>
 
                     <div style="position:absolute;left:11px;right:11px;top:40px;bottom:14px;overflow:hidden;">
                       <sc-if value="{{ notPaper }}" hint-placeholder-val="{{ true }}">
@@ -193,32 +195,32 @@
                         <div style="position:relative;display:flex;flex-direction:column;gap:2px;pointer-events:auto;">
                           <sc-for list="{{ rows }}" as="row" hint-placeholder-count="7">
                             <sc-if value="{{ row.active }}" hint-placeholder-val="{{ false }}">
-                              <div onClick="{{ row.onClick }}" style="display:flex;align-items:center;gap:6px;height:17px;padding:0 6px;border-radius:4px;background:var(--pselbg,rgba(46,12,64,0.92));border:1px solid var(--pselbd,#e833c0);cursor:pointer;transform:translateX(2px);">
+                              <div onClick="{{ row.onClick }}" style="display:flex;align-items:center;gap:6px;height:17px;padding:0 6px;border-radius:4px;background:var(--pselbg,rgba(46,12,64,0.92));border:1px solid var(--pselbd,#36f0d0);cursor:pointer;transform:translateX(2px);">
                                 <span style="{{ row.dotStyle }}"></span>
                                 <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--pkey,#7ff0fb);flex-shrink:0;">[{{ row.key }}]</span>
-                                <span style="flex:1;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:0.3px;color:var(--ptxta,#eaf6ff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ row.label }}</span>
-                                <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--pacc2,#f0abfc);flex-shrink:0;">{{ row.glyph }}</span>
+                                <span style="flex:1;font-family:'JetBrains Mono',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:0.3px;color:var(--ptxta,#eaf6ff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ row.label }}</span>
+                                <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--pacc2,#7fe7ff);flex-shrink:0;">{{ row.glyph }}</span>
                               </div>
                             </sc-if>
                             <sc-if value="{{ row.inactive }}" hint-placeholder-val="{{ true }}">
                               <div onClick="{{ row.onClick }}" style="display:flex;align-items:center;gap:6px;height:17px;padding:0 6px;border-radius:4px;cursor:pointer;">
                                 <span style="{{ row.dotStyle }}"></span>
                                 <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--pdim,#3f8a9c);flex-shrink:0;">[{{ row.key }}]</span>
-                                <span style="flex:1;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:0.3px;color:var(--ptxti,#83aaba);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ row.label }}</span>
+                                <span style="flex:1;font-family:'JetBrains Mono',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:0.3px;color:var(--ptxti,#83aaba);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ row.label }}</span>
                                 <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--pdim,#3f6675);flex-shrink:0;">{{ row.glyph }}</span>
                               </div>
                             </sc-if>
                           </sc-for>
                         </div>
-                        <sc-if value="{{ scrollUp }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:-1px;right:-1px;color:var(--pacc2,#f0abfc);font-size:8px;pointer-events:none;">&#9650;</div></sc-if>
-                        <sc-if value="{{ scrollDown }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:15px;right:-1px;color:var(--pacc2,#f0abfc);font-size:8px;pointer-events:none;">&#9660;</div></sc-if>
+                        <sc-if value="{{ scrollUp }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:-1px;right:-1px;color:var(--pacc2,#7fe7ff);font-size:8px;pointer-events:none;">&#9650;</div></sc-if>
+                        <sc-if value="{{ scrollDown }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;bottom:15px;right:-1px;color:var(--pacc2,#7fe7ff);font-size:8px;pointer-events:none;">&#9660;</div></sc-if>
                         <div style="position:absolute;left:0;right:0;bottom:0;font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:0.2px;color:var(--pdim,#5f93a6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;">&raquo; {{ hint }}</div>
                       </sc-if>
 
                       <sc-if value="{{ showCarousel }}" hint-placeholder-val="{{ false }}">
                         <div style="position:absolute;inset:0;display:flex;align-items:center;gap:6px;pointer-events:auto;">
-                          <div onClick="{{ onPrev }}" style="font-size:15px;color:var(--pacc2,#f0abfc);cursor:pointer;flex-shrink:0;padding:4px;">&#8249;</div>
-                          <div onClick="{{ onOpenCard }}" style="position:relative;flex:1;height:100%;border-radius:8px;border:1px solid var(--pselbd,#e833c0);background:var(--pselbg,rgba(46,12,64,0.5));display:flex;flex-direction:column;justify-content:center;padding:10px 12px;cursor:pointer;overflow:hidden;">
+                          <div onClick="{{ onPrev }}" style="font-size:15px;color:var(--pacc2,#7fe7ff);cursor:pointer;flex-shrink:0;padding:4px;">&#8249;</div>
+                          <div onClick="{{ onOpenCard }}" style="position:relative;flex:1;height:100%;border-radius:8px;border:1px solid var(--pselbd,#36f0d0);background:var(--pselbg,rgba(46,12,64,0.5));display:flex;flex-direction:column;justify-content:center;padding:10px 12px;cursor:pointer;overflow:hidden;">
                             <div style="position:absolute;top:6px;left:8px;width:10px;height:10px;border-top:2px solid var(--pacc,#5ee6f5);border-left:2px solid var(--pacc,#5ee6f5);"></div>
                             <div style="position:absolute;top:6px;right:8px;width:10px;height:10px;border-top:2px solid var(--pacc,#5ee6f5);border-right:2px solid var(--pacc,#5ee6f5);"></div>
                             <div style="position:absolute;bottom:6px;left:8px;width:10px;height:10px;border-bottom:2px solid var(--pacc,#5ee6f5);border-left:2px solid var(--pacc,#5ee6f5);"></div>
@@ -226,8 +228,8 @@
                             <div style="display:flex;align-items:center;gap:10px;">
                               <div style="width:38px;height:38px;border-radius:8px;border:2px solid var(--pkey,#7ff0fb);display:flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(0,0,0,0.25);"><span style="{{ card.badgeStyle }}">{{ card.key }}</span></div>
                               <div style="min-width:0;">
-                                <div style="font-family:'Orbitron',sans-serif;font-weight:700;font-size:15px;color:var(--ptxta,#eaf6ff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ card.label }}</div>
-                                <div style="font-family:'Rajdhani',sans-serif;font-size:11px;color:var(--pdim,#5f93a6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ card.desc }}</div>
+                                <div style="font-family:'JetBrains Mono',sans-serif;font-weight:700;font-size:15px;color:var(--ptxta,#eaf6ff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ card.label }}</div>
+                                <div style="font-family:'JetBrains Mono',sans-serif;font-size:11px;color:var(--pdim,#5f93a6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ card.desc }}</div>
                               </div>
                             </div>
                             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:9px;">
@@ -235,7 +237,7 @@
                               <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pacc,#5ee6f5);">{{ card.glyph }}</span>
                             </div>
                           </div>
-                          <div onClick="{{ onNext }}" style="font-size:15px;color:var(--pacc2,#f0abfc);cursor:pointer;flex-shrink:0;padding:4px;">&#8250;</div>
+                          <div onClick="{{ onNext }}" style="font-size:15px;color:var(--pacc2,#7fe7ff);cursor:pointer;flex-shrink:0;padding:4px;">&#8250;</div>
                         </div>
                         <div style="position:absolute;bottom:-1px;left:0;right:0;text-align:center;font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--pdim,#5f93a6);pointer-events:none;">{{ card.idxStr }}</div>
                       </sc-if>
@@ -244,17 +246,17 @@
                         <div onClick="{{ onDismissInfo }}" style="position:absolute;inset:0;overflow-y:auto;pointer-events:auto;cursor:pointer;padding-right:4px;">
                           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                             <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--pkey,#7ff0fb);flex-shrink:0;">[{{ infoKey }}]</span>
-                            <span style="font-family:'Orbitron',sans-serif;font-weight:700;font-size:11px;letter-spacing:0.2px;color:var(--pacc2,#f0abfc);">{{ infoLabel }}</span>
+                            <span style="font-family:'JetBrains Mono',sans-serif;font-weight:700;font-size:11px;letter-spacing:0.2px;color:var(--pacc2,#7fe7ff);">{{ infoLabel }}</span>
                             <span style="{{ infoChipStyle }}">{{ infoCatLabel }}</span>
                             <sc-if value="{{ infoHasCve }}" hint-placeholder-val="{{ false }}"><span style="font-family:'JetBrains Mono',monospace;font-size:7.5px;letter-spacing:0.5px;padding:1px 6px;border-radius:999px;color:var(--pwarn,#fbbf24);border:1px solid var(--pwarn,#fbbf24);flex-shrink:0;">{{ infoCve }}</span></sc-if>
                           </div>
                           <div style="font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:0.2px;color:var(--pdim,#5f93a6);margin-top:3px;">{{ infoHint }}</div>
-                          <div style="height:1px;margin:5px 0 6px;background:var(--prule,#e833c0);opacity:.5;"></div>
+                          <div style="height:1px;margin:5px 0 6px;background:var(--prule,#36f0d0);opacity:.5;"></div>
                           <div style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--pacc,#5ee6f5);margin-bottom:2px;">WHAT IT DOES</div>
-                          <div style="font-family:'Rajdhani',sans-serif;font-weight:500;font-size:12px;line-height:1.32;color:var(--ptxta,#d7ebf7);">{{ infoWhat }}</div>
+                          <div style="font-family:'JetBrains Mono',sans-serif;font-weight:500;font-size:12px;line-height:1.32;color:var(--ptxta,#d7ebf7);">{{ infoWhat }}</div>
                           <sc-if value="{{ infoHasDefend }}" hint-placeholder-val="{{ true }}">
                             <div style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--pgood,#4ade80);margin:9px 0 2px;">DEFEND AGAINST IT</div>
-                            <div style="font-family:'Rajdhani',sans-serif;font-weight:500;font-size:12px;line-height:1.32;color:var(--pgood,#a7f3c8);">{{ infoDefend }}</div>
+                            <div style="font-family:'JetBrains Mono',sans-serif;font-weight:500;font-size:12px;line-height:1.32;color:var(--pgood,#a7f3c8);">{{ infoDefend }}</div>
                           </sc-if>
                           <sc-if value="{{ infoIsCategory }}" hint-placeholder-val="{{ false }}">
                             <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.3px;color:var(--pdim,#5f93a6);margin-top:9px;">{{ infoCount }} entries inside &middot; &#9166; to open</div>
@@ -268,16 +270,16 @@
                           <div style="display:flex;flex-direction:column;gap:3px;">
                             <sc-for list="{{ themeRows }}" as="tr" hint-placeholder-count="6">
                               <sc-if value="{{ tr.active }}" hint-placeholder-val="{{ false }}">
-                                <div onClick="{{ tr.onClick }}" style="display:flex;align-items:center;gap:7px;height:19px;padding:0 7px;border-radius:4px;background:var(--pselbg,rgba(46,12,64,0.92));border:1px solid var(--pselbd,#e833c0);cursor:pointer;">
+                                <div onClick="{{ tr.onClick }}" style="display:flex;align-items:center;gap:7px;height:19px;padding:0 7px;border-radius:4px;background:var(--pselbg,rgba(46,12,64,0.92));border:1px solid var(--pselbd,#36f0d0);cursor:pointer;">
                                   <span style="{{ tr.sw1Style }}"></span><span style="{{ tr.sw2Style }}"></span><span style="{{ tr.sw3Style }}"></span>
-                                  <span style="flex:1;font-family:'Orbitron',sans-serif;font-weight:600;font-size:11px;letter-spacing:0.5px;color:var(--ptxta,#eaf6ff);">{{ tr.name }}</span>
+                                  <span style="flex:1;font-family:'JetBrains Mono',sans-serif;font-weight:600;font-size:11px;letter-spacing:0.5px;color:var(--ptxta,#eaf6ff);">{{ tr.name }}</span>
                                   <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--pacc,#5ee6f5);">&#9166;</span>
                                 </div>
                               </sc-if>
                               <sc-if value="{{ tr.inactive }}" hint-placeholder-val="{{ true }}">
                                 <div onClick="{{ tr.onClick }}" style="display:flex;align-items:center;gap:7px;height:19px;padding:0 7px;border-radius:4px;cursor:pointer;">
                                   <span style="{{ tr.sw1Style }}"></span><span style="{{ tr.sw2Style }}"></span><span style="{{ tr.sw3Style }}"></span>
-                                  <span style="flex:1;font-family:'Orbitron',sans-serif;font-weight:600;font-size:11px;letter-spacing:0.5px;color:var(--ptxti,#83aaba);">{{ tr.name }}</span>
+                                  <span style="flex:1;font-family:'JetBrains Mono',sans-serif;font-weight:600;font-size:11px;letter-spacing:0.5px;color:var(--ptxti,#83aaba);">{{ tr.name }}</span>
                                 </div>
                               </sc-if>
                             </sc-for>
@@ -291,14 +293,14 @@
                           <div style="display:flex;flex-direction:column;gap:2px;">
                             <sc-for list="{{ saverRows }}" as="sr" hint-placeholder-count="9">
                               <sc-if value="{{ sr.active }}" hint-placeholder-val="{{ false }}">
-                                <div onClick="{{ sr.onClick }}" style="display:flex;align-items:center;gap:7px;height:16px;padding:0 7px;border-radius:4px;background:var(--pselbg,rgba(46,12,64,0.92));border:1px solid var(--pselbd,#e833c0);cursor:pointer;">
-                                  <span style="flex:1;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:12px;color:var(--ptxta,#eaf6ff);">{{ sr.name }}</span>
+                                <div onClick="{{ sr.onClick }}" style="display:flex;align-items:center;gap:7px;height:16px;padding:0 7px;border-radius:4px;background:var(--pselbg,rgba(46,12,64,0.92));border:1px solid var(--pselbd,#36f0d0);cursor:pointer;">
+                                  <span style="flex:1;font-family:'JetBrains Mono',sans-serif;font-weight:600;font-size:12px;color:var(--ptxta,#eaf6ff);">{{ sr.name }}</span>
                                   <span style="font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--pacc,#5ee6f5);">{{ sr.tag }}</span>
                                 </div>
                               </sc-if>
                               <sc-if value="{{ sr.inactive }}" hint-placeholder-val="{{ true }}">
                                 <div onClick="{{ sr.onClick }}" style="display:flex;align-items:center;gap:7px;height:16px;padding:0 7px;border-radius:4px;cursor:pointer;">
-                                  <span style="flex:1;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:12px;color:var(--ptxti,#83aaba);">{{ sr.name }}</span>
+                                  <span style="flex:1;font-family:'JetBrains Mono',sans-serif;font-weight:600;font-size:12px;color:var(--ptxti,#83aaba);">{{ sr.name }}</span>
                                   <span style="font-family:'JetBrains Mono',monospace;font-size:7px;color:var(--pdim,#5f93a6);">{{ sr.tag }}</span>
                                 </div>
                               </sc-if>
@@ -309,19 +311,20 @@
 
                       <sc-if value="{{ viewAbout }}" hint-placeholder-val="{{ false }}">
                         <div ref="{{ aboutRef }}" style="position:absolute;inset:0;overflow-y:auto;pointer-events:auto;padding-right:4px;">
-                          <div style="font-family:'Orbitron',sans-serif;font-weight:900;font-size:15px;background:linear-gradient(135deg,var(--pacc,#5ee6f5),var(--pacc2,#f0abfc));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">POSEIDON</div>
-                          <div style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--pdim,#5f93a6);margin-top:1px;">Cardputer Advanced &middot; ESP32-S3 &middot; v3.9</div>
-                          <div style="font-family:'Rajdhani',sans-serif;font-size:11px;color:var(--ptxta,#d7ebf7);margin-top:6px;line-height:1.3;">A pocket multi-radio security workbench, WiFi, BLE, sub-GHz, LoRa, nRF24, IR, USB-HID &amp; LAN, with a defense note for every tool.</div>
+                          <div style="font-family:'JetBrains Mono',sans-serif;font-weight:900;font-size:15px;background:linear-gradient(135deg,var(--pacc,#5ee6f5),var(--pacc2,#7fe7ff));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">POSEIDON</div>
+                          <div style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--pdim,#5f93a6);margin-top:1px;">Cardputer Advance &middot; ESP32-S3 &middot; v0.9.3</div>
+                          <div style="font-family:'JetBrains Mono',sans-serif;font-size:11px;color:var(--ptxta,#d7ebf7);margin-top:6px;line-height:1.3;">A pocket multi-radio security workbench, WiFi, BLE, sub-GHz, LoRa, nRF24, IR, USB-HID &amp; LAN, with a defense note for every tool.</div>
                           <div style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--pacc,#5ee6f5);margin:9px 0 3px;">CREDITS &amp; RESEARCH</div>
-                          <div style="font-family:'Rajdhani',sans-serif;font-size:11px;color:var(--ptxti,#a7c0cc);line-height:1.5;">
+                          <div style="font-family:'JetBrains Mono',sans-serif;font-size:11px;color:var(--ptxti,#a7c0cc);line-height:1.5;">
                             SaltyJack, @7h30th3r0n3 (Evil-M5Project) &amp; RaspyJack<br>
                             SourApple, ECTO-1A / research community<br>
                             WhisperPair, COSIC KU Leuven (CVE-2025-36911)<br>
                             BlueDucky, Marc Newlin / pentestfunctions (CVE-2023-45866)<br>
                             MouseJack, Bastille Research<br>
-                            Meshtastic &middot; hashcat &middot; WiGLE, ecosystems used
+                            Meshtastic &middot; hashcat &middot; WiGLE, ecosystems used<br>
+                            Fork of Evil0ctopus/poseidon_adv &middot; MIT
                           </div>
-                          <div style="display:flex;align-items:center;gap:9px;margin-top:9px;padding-top:8px;border-top:1px solid var(--prule,#e833c0);">
+                          <div style="display:flex;align-items:center;gap:9px;margin-top:9px;padding-top:8px;border-top:1px solid var(--prule,#36f0d0);">
                             <span style="line-height:0;">{{ qrImg }}</span>
                             <div style="min-width:0;">
                               <div style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--pacc,#5ee6f5);">SCAN FOR REPO</div>
@@ -335,19 +338,19 @@
 
                       <sc-if value="{{ viewSearch }}" hint-placeholder-val="{{ false }}">
                         <div style="position:absolute;inset:0;pointer-events:auto;display:flex;flex-direction:column;">
-                          <div style="display:flex;align-items:center;gap:5px;height:17px;border-bottom:1px solid var(--prule,#e833c0);padding-bottom:3px;margin-bottom:3px;flex-shrink:0;">
+                          <div style="display:flex;align-items:center;gap:5px;height:17px;border-bottom:1px solid var(--prule,#36f0d0);padding-bottom:3px;margin-bottom:3px;flex-shrink:0;">
                             <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--pacc,#5ee6f5);">&#128269;</span>
-                            <span style="flex:1;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ptxta,#eaf6ff);white-space:nowrap;overflow:hidden;">{{ searchQuery }}<span style="color:var(--pacc2,#f0abfc);animation:blink 1.1s infinite;">_</span></span>
+                            <span style="flex:1;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ptxta,#eaf6ff);white-space:nowrap;overflow:hidden;">{{ searchQuery }}<span style="color:var(--pacc2,#7fe7ff);animation:blink 1.1s infinite;">_</span></span>
                           </div>
                           <div style="flex:1;overflow:hidden;">
                             <sc-if value="{{ searchHasResults }}" hint-placeholder-val="{{ true }}">
                               <div style="display:flex;flex-direction:column;gap:1px;">
                                 <sc-for list="{{ searchRows }}" as="sr" hint-placeholder-count="6">
                                   <sc-if value="{{ sr.active }}" hint-placeholder-val="{{ false }}">
-                                    <div onClick="{{ sr.onClick }}" style="display:flex;align-items:center;gap:6px;height:18px;padding:0 6px;border-radius:4px;background:var(--pselbg,rgba(46,12,64,0.92));border:1px solid var(--pselbd,#e833c0);cursor:pointer;">
+                                    <div onClick="{{ sr.onClick }}" style="display:flex;align-items:center;gap:6px;height:18px;padding:0 6px;border-radius:4px;background:var(--pselbg,rgba(46,12,64,0.92));border:1px solid var(--pselbd,#36f0d0);cursor:pointer;">
                                       <span style="{{ sr.dotStyle }}"></span>
-                                      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--pacc2,#f0abfc);flex-shrink:0;width:8px;text-align:center;">{{ sr.key }}</span>
-                                      <span style="font-family:'Rajdhani',sans-serif;font-weight:600;font-size:12px;color:var(--ptxta,#eaf6ff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ sr.label }}</span>
+                                      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--pacc2,#7fe7ff);flex-shrink:0;width:8px;text-align:center;">{{ sr.key }}</span>
+                                      <span style="font-family:'JetBrains Mono',sans-serif;font-weight:600;font-size:12px;color:var(--ptxta,#eaf6ff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ sr.label }}</span>
                                       <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--pdim,#5f93a6);white-space:nowrap;flex-shrink:0;">{{ sr.parent }}</span>
                                     </div>
                                   </sc-if>
@@ -355,7 +358,7 @@
                                     <div onClick="{{ sr.onClick }}" style="display:flex;align-items:center;gap:6px;height:18px;padding:0 6px;border-radius:4px;cursor:pointer;">
                                       <span style="{{ sr.dotStyle }}"></span>
                                       <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--pdim,#3f6675);flex-shrink:0;width:8px;text-align:center;">{{ sr.key }}</span>
-                                      <span style="font-family:'Rajdhani',sans-serif;font-weight:600;font-size:12px;color:var(--ptxti,#83aaba);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ sr.label }}</span>
+                                      <span style="font-family:'JetBrains Mono',sans-serif;font-weight:600;font-size:12px;color:var(--ptxti,#83aaba);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ sr.label }}</span>
                                       <span style="margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--pdim,#5f93a6);white-space:nowrap;flex-shrink:0;">{{ sr.parent }}</span>
                                     </div>
                                   </sc-if>
@@ -363,7 +366,7 @@
                               </div>
                             </sc-if>
                             <sc-if value="{{ searchEmpty }}" hint-placeholder-val="{{ false }}">
-                              <div style="font-family:'Rajdhani',sans-serif;font-size:12px;color:var(--pdim,#5f93a6);padding:8px 4px;">No match, try &ldquo;deauth&rdquo;, &ldquo;tracker&rdquo;, &ldquo;lora&rdquo;&hellip;</div>
+                              <div style="font-family:'JetBrains Mono',sans-serif;font-size:12px;color:var(--pdim,#5f93a6);padding:8px 4px;">No match, try &ldquo;deauth&rdquo;, &ldquo;tracker&rdquo;, &ldquo;lora&rdquo;&hellip;</div>
                             </sc-if>
                           </div>
                         </div>
@@ -376,21 +379,21 @@
                   <sc-if value="{{ helpOpen }}" hint-placeholder-val="{{ false }}">
                     <div onClick="{{ onHelp }}" style="position:absolute;inset:0;z-index:5;background:rgba(3,1,8,0.93);display:flex;flex-direction:column;padding:11px 13px;cursor:pointer;pointer-events:auto;">
                       <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <span style="font-family:'Orbitron',sans-serif;font-weight:700;font-size:12px;color:var(--pacc,#5ee6f5);">HELP</span>
+                        <span style="font-family:'JetBrains Mono',sans-serif;font-weight:700;font-size:12px;color:var(--pacc,#5ee6f5);">HELP</span>
                         <span style="font-family:'JetBrains Mono',monospace;font-size:8px;color:var(--pdim,#5f93a6);">? or &#9166; to close</span>
                       </div>
-                      <div style="height:1px;margin:5px 0 7px;background:var(--prule,#e833c0);opacity:.5;"></div>
+                      <div style="height:1px;margin:5px 0 7px;background:var(--prule,#36f0d0);opacity:.5;"></div>
                       <div style="display:flex;gap:14px;">
                         <div style="flex:1;">
                           <div style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--pacc,#5ee6f5);margin-bottom:4px;">KEYS</div>
-                          <div style="font-family:'Rajdhani',sans-serif;font-size:11px;color:var(--ptxta,#d7ebf7);line-height:1.5;">; / ., move<br>letter, jump to item<br>&#9166;, open<br>=, info + defense<br>&#96;, back</div>
+                          <div style="font-family:'JetBrains Mono',sans-serif;font-size:11px;color:var(--ptxta,#d7ebf7);line-height:1.5;">; / ., move<br>letter, jump to item<br>&#9166;, open<br>=, info + defense<br>&#96;, back</div>
                         </div>
                         <div style="flex:1;">
                           <div style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--pgood,#7bf6b0);margin-bottom:4px;">LEGEND</div>
-                          <div style="font-family:'Rajdhani',sans-serif;font-size:11px;color:var(--ptxti,#a7c0cc);line-height:1.7;">
+                          <div style="font-family:'JetBrains Mono',sans-serif;font-size:11px;color:var(--ptxti,#a7c0cc);line-height:1.7;">
                             <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff6b8b;"></span> attack&nbsp;&nbsp;<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#5ee6f5;"></span> passive<br>
                             <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#7bf6b0;"></span> defense&nbsp;&nbsp;<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#9fb0c2;"></span> utility<br>
-                            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#fbbf24;"></span> prank&nbsp;&nbsp;<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#c9a3ff;"></span> module
+                            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#fbbf24;"></span> prank&nbsp;&nbsp;<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#aec8ea;"></span> module
                           </div>
                         </div>
                       </div>
@@ -407,37 +410,30 @@
                   <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
                     <div style="text-align:center;">
                       <div style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:5px;color:#5a6b80;">, DORMANT ,</div>
-                      <div style="margin-top:13px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:#d946ef;animation:hintBlink 1.8s ease-in-out infinite;">PRESS &#9798; TO AWAKEN</div>
+                      <div style="margin-top:13px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:#36f0d0;animation:hintBlink 1.8s ease-in-out infinite;">PRESS &#9798; TO AWAKEN</div>
                     </div>
                   </div>
                 </sc-if>
               </div>
 
-              <div style="position:absolute;left:0;right:0;height:44px;pointer-events:none;background:linear-gradient(rgba(217,70,239,0), rgba(217,70,239,0.06), rgba(217,70,239,0));animation:scanSweep 6s linear infinite;"></div>
-              <sc-if value="{{ scanlines }}" hint-placeholder-val="{{ true }}">
+                            <sc-if value="{{ scanlines }}" hint-placeholder-val="{{ true }}">
                 <div style="position:absolute;inset:0;pointer-events:none;border-radius:9px;background:repeating-linear-gradient(0deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(6,0,10,0.30) 3px);"></div>
               </sc-if>
-              <div style="position:absolute;inset:0;pointer-events:none;border-radius:9px;background:repeating-linear-gradient(0deg, rgba(217,70,239,0.028) 0 1px, transparent 1px 3px);mix-blend-mode:screen;transform:translateX(0.7px);"></div>
+              <div style="position:absolute;inset:0;pointer-events:none;border-radius:9px;background:repeating-linear-gradient(0deg, rgba(54,240,208,0.028) 0 1px, transparent 1px 3px);mix-blend-mode:screen;transform:translateX(0.7px);"></div>
               <div style="position:absolute;inset:0;pointer-events:none;border-radius:9px;background:radial-gradient(120% 120% at 50% 50%, transparent 52%, rgba(0,0,0,0.6) 100%);"></div>
-              <sc-if value="{{ notPaper }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;inset:0;pointer-events:none;border-radius:9px;background:radial-gradient(85% 65% at 50% 22%, rgba(217,70,239,0.10), transparent 70%);mix-blend-mode:screen;animation:bloomFlicker 5s linear infinite;"></div></sc-if>
               <div style="position:absolute;inset:0;pointer-events:none;border-radius:9px;background:linear-gradient(115deg, rgba(255,255,255,0.06) 0%, transparent 32%);"></div>
               <div ref="{{ glareRef }}" style="position:absolute;inset:-12%;pointer-events:none;border-radius:9px;background:radial-gradient(46% 38% at 50% 26%, rgba(190,235,255,0.13), transparent 60%);mix-blend-mode:screen;will-change:transform;"></div>
             </div>
           </div>
 
           <div style="flex:0 0 98px;transform:translateZ(16px);display:flex;flex-direction:column;gap:8px;align-items:stretch;">
-            <div style="height:38px;border-radius:9px;background:radial-gradient(circle at 32% 30%, #181228, #08060f);box-shadow:inset 0 0 12px rgba(0,0,0,0.85), 0 0 0 1px rgba(217,70,239,0.14);position:relative;overflow:hidden;">
-              <div style="position:absolute;inset:6px;border-radius:6px;background-image:radial-gradient(circle, rgba(217,70,239,0.35) 1px, transparent 1.7px);background-size:6px 6px;opacity:.5;"></div>
+            <div style="height:38px;border-radius:9px;background:radial-gradient(circle at 32% 30%, #0e1824, #06101a);box-shadow:inset 0 0 12px rgba(0,0,0,0.85), 0 0 0 1px rgba(45,111,140,0.3);position:relative;overflow:hidden;">
+              <div style="position:absolute;inset:6px;border-radius:6px;background-image:radial-gradient(circle, rgba(74,210,255,0.28) 1px, transparent 1.7px);background-size:6px 6px;opacity:.5;"></div>
             </div>
-            <div style="position:relative;flex:1;border-radius:11px;background:linear-gradient(150deg,#120c1e,#0a0714);border:1px solid rgba(217,70,239,0.22);box-shadow:0 8px 20px rgba(0,0,0,0.6), inset 0 0 22px rgba(162,28,175,0.1);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;">
-              <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#5e1268,#a21caf);box-shadow:0 0 6px rgba(217,70,239,0.32);"></div>
-              <div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg, rgba(217,70,239,0.05) 0 1px, transparent 1px 8px);"></div>
-              <div style="position:relative;width:48px;height:48px;border-radius:6px;background:linear-gradient(145deg,#161030,#0a0716);border:1px solid rgba(34,211,238,0.4);box-shadow:0 0 13px rgba(34,211,238,0.28), inset 0 0 8px rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;">
-                <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.5px;color:#7ff0fb;text-shadow:0 0 7px rgba(34,211,238,0.8);">S3</span>
-              </div>
-              <span style="font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:1px;color:#94a3b8;margin-top:8px;">ESP32-S3</span>
-              <span style="font-family:'JetBrains Mono',monospace;font-size:6px;letter-spacing:1px;color:#64748b;margin-top:2px;">STAMP-S3A</span>
-              <span style="position:absolute;bottom:6px;font-size:11px;color:#d946ef;filter:drop-shadow(0 0 5px rgba(217,70,239,0.6));">&#128246;</span>
+            <div style="position:relative;flex:1;border-radius:11px;background:linear-gradient(150deg,#0c1824,#070f18);border:1px solid rgba(45,111,140,0.35);box-shadow:0 8px 20px rgba(0,0,0,0.6), inset 0 0 22px rgba(5,12,20,0.5);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;">
+              <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1c5c78,#36f0d0);box-shadow:0 0 6px rgba(54,240,208,0.3);"></div>
+              <div style="width:46px;height:58%;border-radius:6px;background-image:radial-gradient(circle, rgba(127,231,255,0.22) 1.1px, transparent 1.8px);background-size:7px 7px;opacity:.6;"></div>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:7px;letter-spacing:2px;color:#4a8296;margin-top:9px;">SPKR</span>
             </div>
           </div>
         </div>
@@ -445,25 +441,20 @@
         <div style="position:relative;margin-top:11px;display:grid;grid-template-columns:repeat(14,1fr);gap:5px;transform:translateZ(26px);transform-style:preserve-3d;">{{ keyboardNode }}</div>
 
         <div style="position:relative;display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:0 4px;">
-          <span style="font-family:'Orbitron',sans-serif;font-weight:700;font-size:11px;letter-spacing:2px;color:#d946ef;">POSEIDON</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11px;letter-spacing:2px;color:#36f0d0;">POSEIDON</span>
           <span style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2.5px;color:#64748b;">CARDPUTER &middot; ADV &middot; ESP32-S3</span>
-          <span style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:#64748b;">v3.9 // 56-KEY</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:#64748b;">v0.9.3 // 56-KEY</span>
         </div>
       </div>
 
-      <sc-if value="{{ hudChrome }}" hint-placeholder-val="{{ true }}">
-        <div style="position:absolute;top:-7px;left:-7px;width:20px;height:20px;border-top:2px solid #e833c0;border-left:2px solid #e833c0;box-shadow:-2px -2px 10px rgba(217,70,239,0.4);pointer-events:none;z-index:3;"></div>
-        <div style="position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-top:2px solid #e833c0;border-right:2px solid #e833c0;box-shadow:2px -2px 10px rgba(217,70,239,0.4);pointer-events:none;z-index:3;"></div>
-        <div style="position:absolute;bottom:-7px;left:-7px;width:20px;height:20px;border-bottom:2px solid #e833c0;border-left:2px solid #e833c0;box-shadow:-2px 2px 10px rgba(217,70,239,0.4);pointer-events:none;z-index:3;"></div>
-        <div style="position:absolute;bottom:-7px;right:-7px;width:20px;height:20px;border-bottom:2px solid #e833c0;border-right:2px solid #e833c0;box-shadow:2px 2px 10px rgba(217,70,239,0.4);pointer-events:none;z-index:3;"></div>
-      </sc-if>
+      
     </div>
 
     <sc-if value="{{ hudChrome }}" hint-placeholder-val="{{ true }}">
-      <div style="position:relative;z-index:3;width:100%;overflow:hidden;border-top:1px solid rgba(217,70,239,0.12);border-bottom:1px solid rgba(217,70,239,0.12);background:rgba(6,4,14,0.5);padding:7px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);">
+      <div style="position:relative;z-index:3;width:100%;overflow:hidden;border-top:1px solid rgba(54,240,208,0.12);border-bottom:1px solid rgba(54,240,208,0.12);background:rgba(6,4,14,0.5);padding:7px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);">
         <div style="display:flex;gap:38px;width:max-content;animation:ticker 28s linear infinite;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;color:#64748b;white-space:nowrap;">
-          <span>WIFI <span style="color:#38bdf8;">online</span></span><span>BLE <span style="color:#a78bfa;">online</span></span><span>SUB-GHZ <span style="color:#fbbf24;">online</span></span><span>NRF24 <span style="color:#22d3ee;">online</span></span><span>LORA <span style="color:#34d399;">online</span></span><span>NETWORK <span style="color:#f59e0b;">online</span></span><span>IR&#47;USB <span style="color:#7dd3fc;">online</span></span><span>HUNT <span style="color:#f0abfc;">armed</span></span><span>TRIDENT-C5 <span style="color:#2dd4bf;">linked</span></span>
-          <span>WIFI <span style="color:#38bdf8;">online</span></span><span>BLE <span style="color:#a78bfa;">online</span></span><span>SUB-GHZ <span style="color:#fbbf24;">online</span></span><span>NRF24 <span style="color:#22d3ee;">online</span></span><span>LORA <span style="color:#34d399;">online</span></span><span>NETWORK <span style="color:#f59e0b;">online</span></span><span>IR&#47;USB <span style="color:#7dd3fc;">online</span></span><span>HUNT <span style="color:#f0abfc;">armed</span></span><span>TRIDENT-C5 <span style="color:#2dd4bf;">linked</span></span>
+          <span>WIFI <span style="color:#38bdf8;">online</span></span><span>BLE <span style="color:#3b8cff;">online</span></span><span>SUB-GHZ <span style="color:#fbbf24;">online</span></span><span>NRF24 <span style="color:#22d3ee;">online</span></span><span>LORA <span style="color:#34d399;">online</span></span><span>NETWORK <span style="color:#f59e0b;">online</span></span><span>IR&#47;USB <span style="color:#7dd3fc;">online</span></span><span>HUNT <span style="color:#7fe7ff;">armed</span></span><span>TRIDENT-C5 <span style="color:#2dd4bf;">linked</span></span>
+          <span>WIFI <span style="color:#38bdf8;">online</span></span><span>BLE <span style="color:#3b8cff;">online</span></span><span>SUB-GHZ <span style="color:#fbbf24;">online</span></span><span>NRF24 <span style="color:#22d3ee;">online</span></span><span>LORA <span style="color:#34d399;">online</span></span><span>NETWORK <span style="color:#f59e0b;">online</span></span><span>IR&#47;USB <span style="color:#7dd3fc;">online</span></span><span>HUNT <span style="color:#7fe7ff;">armed</span></span><span>TRIDENT-C5 <span style="color:#2dd4bf;">linked</span></span>
         </div>
       </div>
     </sc-if>
@@ -471,7 +462,7 @@
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1000,&quot;height&quot;:800},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;poseidon&quot;,&quot;options&quot;:[&quot;poseidon&quot;,&quot;matrix&quot;,&quot;eink&quot;,&quot;synthwave&quot;,&quot;phantom&quot;,&quot;blood&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Display&quot;},&quot;layout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;terminal&quot;,&quot;options&quot;:[&quot;terminal&quot;,&quot;carousel&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Display&quot;},&quot;showScanlines&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Display&quot;},&quot;screensaver&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Screensaver&quot;},&quot;idleSeconds&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:40,&quot;min&quot;:8,&quot;max&quot;:180,&quot;unit&quot;:&quot;s&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Screensaver&quot;},&quot;attractMode&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;hudChrome&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;HUD&quot;},&quot;sound&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Sound&quot;},&quot;autoBoot&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1000,&quot;height&quot;:800},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;poseidon&quot;,&quot;options&quot;:[&quot;poseidon&quot;,&quot;matrix&quot;,&quot;eink&quot;,&quot;synthwave&quot;,&quot;phantom&quot;,&quot;blood&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Display&quot;},&quot;layout&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;terminal&quot;,&quot;options&quot;:[&quot;terminal&quot;,&quot;carousel&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Display&quot;},&quot;showScanlines&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Display&quot;},&quot;screensaver&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Screensaver&quot;},&quot;idleSeconds&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:40,&quot;min&quot;:8,&quot;max&quot;:180,&quot;unit&quot;:&quot;s&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Screensaver&quot;},&quot;attractMode&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;hudChrome&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;HUD&quot;},&quot;sound&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Sound&quot;},&quot;autoBoot&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
 // ================= POSEIDON ARSENAL =================
 // Faithful mirror of src/menu.cpp: same hotkeys, labels, order, hints.
 // Every leaf carries plain-language "w" (what it does) + "d" (defend).
@@ -670,7 +661,7 @@ const SYS=[
 ];
 const ROOT={l:"POSEIDON",c:[
  {k:"w",l:"WiFi",h:"WiFi recon + attacks + wardrive",acc:"#38bdf8",w:"2.4 GHz WiFi recon and attacks, scanning, handshake capture, evil portal, deauth, beacon spam, client hunting, spectrum and GPS wardriving.",c:WIFI},
- {k:"b",l:"Bluetooth",h:"BLE scan / spam / HID / tracker",acc:"#a78bfa",w:"Bluetooth LE toolkit, scan and identify, GATT explorer, HID spoofing, notification spam, tracker detection and hunting, and live CVE probes.",c:BLE},
+ {k:"b",l:"Bluetooth",h:"BLE scan / spam / HID / tracker",acc:"#3b8cff",w:"Bluetooth LE toolkit, scan and identify, GATT explorer, HID spoofing, notification spam, tracker detection and hunting, and live CVE probes.",c:BLE},
  {k:"i",l:"IR",h:"Infrared blaster + remote",acc:"#7dd3fc",w:"Infrared blaster, TV-B-Gone, virtual and multi-brand remotes and a one-shot prank library.",c:IR},
  {k:"t",l:"Argus",sim:"argus",h:"gotchi pet that hunts handshakes",acc:"#f472b6",w:"An autonomous gotchi companion that channel-hops, sniffs EAPOLs, deauths seen APs to force reconnects and captures PMKIDs and handshakes on its own, with a mood face and a reinforcement-learning layer that favors productive channels.",d:"Same as handshake capture, WPA3-SAE removes the crackable handshake and PMF blocks the deauths it uses to force them."},
  {k:"f",l:"Feather",h:"nRF52840 BLE5 / Zigbee / MITM",acc:"#2dd4bf",w:"Add-on nRF52840 radio, BLE 5 raw-PHY sniffing (incl. long-range Coded), 802.15.4 / Zigbee / Thread and BLE connection MITM the main chip can't do.",c:NRF52},
@@ -678,7 +669,7 @@ const ROOT={l:"POSEIDON",c:[
  {k:"n",l:"Network",h:"Port scan / ping / DNS / connect",acc:"#fb923c",w:"LAN tools that need a WiFi join first, port scan, ping, DNS, recon, UPnP and CCTV discovery and DHCP / WPAD / Autodiscover attacks.",c:NET},
  {k:"j",l:"SaltyJack",h:"LAN attack suite (homage 7h30th3r0n3)",acc:"#f87171",w:"LAN credential-attack suite (homage to @7h30th3r0n3), DHCP starvation, rogue DHCP, LLMNR/NBNS Responder, WPAD NTLM harvest and an on-device cracker.",c:SALTY},
  {k:"r",l:"Radio",h:"LoRa sub-GHz + GNSS (CAP-LoRa)",acc:"#34d399",w:"Sub-GHz LoRa and GPS from the CAP-LoRa hat plus CC1101 and nRF24 radios, scan, record and replay, analyze and satellite tracking.",c:RADIO},
- {k:"o",l:"Tools",h:"Flashlight / stopwatch / dice",acc:"#f0abfc",w:"Utilities in the Flipper tradition, the unified RF proximity hunter plus flashlight, stopwatch, dice, morse, MAC randomizer and more.",c:TOOLS},
+ {k:"o",l:"Tools",h:"Flashlight / stopwatch / dice",acc:"#7fe7ff",w:"Utilities in the Flipper tradition, the unified RF proximity hunter plus flashlight, stopwatch, dice, morse, MAC randomizer and more.",c:TOOLS},
  {k:"m",l:"Mesh",h:"PigSync ESP-NOW peer mesh",acc:"#22d3ee",w:"ESP-NOW presence mesh, broadcast name, heap and GPS to nearby POSEIDON devices; the foundation for the multi-device C2 concept.",c:MESH},
  {k:"5",l:"Nodes",h:"Remote 5GHz + Zigbee via C5",acc:"#2dd4bf",w:"Control ESP32-C5 drop-nodes over ESP-NOW, the only ESP chip with 5 GHz WiFi and 802.15.4, enabling remote 5 GHz scan, deauth and PMKID plus Zigbee sniff.",c:C5},
  {k:"x",l:"MIMIR",h:"Control MIMIR drop-box via USB-C",acc:"#c084fc",w:"Connects to the MIMIR pentest drop-box over USB-C to drive scans and attacks (deauth, handshake, PMKID, evil twin, beacon spam) and retrieve cracked creds, no wireless link, for opsec.",d:"A controller for a separate device; defenses match the underlying WiFi attacks, WPA3, PMF and strong passphrases."},
@@ -694,7 +685,7 @@ const CATS={
  defense:{lb:"DEFENSE",c:"#7bf6b0"},
  utility:{lb:"UTILITY",c:"#9fb0c2"},
  prank:{lb:"PRANK",c:"#fbbf24"},
- category:{lb:"MODULE",c:"#c9a3ff"}
+ category:{lb:"MODULE",c:"#aec8ea"}
 };
 function classify(it){
  if(!it)return "utility";
@@ -721,7 +712,7 @@ const SAVERS=[
 ];
 // ---- six curated palettes (from src/theme.cpp) ----
 const THEMES=[
- {id:"poseidon",name:"POSEIDON",paper:false,b1:"#0a0410",b2:"#040207",fg:"#eaf6ff",dim:"#5f93a6",acc:"#5ee6f5",key:"#7ff0fb",acc2:"#f0abfc",good:"#7bf6b0",warn:"#fbbf24",bad:"#ff6b8b",selbg:"rgba(46,12,64,0.92)",selbd:"#e833c0",rule:"#e833c0",txta:"#eaf6ff",txti:"#83aaba",ca1:"217,70,239",ca2:"34,211,238"},
+ {id:"poseidon",name:"POSEIDON",paper:false,b1:"#0a1426",b2:"#060b18",fg:"#eaf6ff",dim:"#9ca6b5",acc:"#4ad2ff",key:"#7ff0fb",acc2:"#aec8ea",good:"#4adab5",warn:"#ffce42",bad:"#ff6b8b",selbg:"rgba(16,40,57,0.92)",selbd:"#4ad2ff",rule:"#2d6f8c",txta:"#eaf6ff",txti:"#9ab3c0",ca1:"74,210,255",ca2:"127,231,255"},
  {id:"matrix",name:"MATRIX",paper:false,b1:"#031007",b2:"#010603",fg:"#c9ffd2",dim:"#2f9f57",acc:"#39ff88",key:"#8bffb0",acc2:"#b6ff3a",good:"#39ff88",warn:"#eaff00",bad:"#ff4d4d",selbg:"rgba(6,44,20,0.92)",selbd:"#39ff88",rule:"#0c8a3a",txta:"#d6ffd6",txti:"#3fae63",ca1:"0,255,90",ca2:"150,255,40"},
  {id:"eink",name:"E-INK",paper:true,b1:"#f6f6f1",b2:"#e7e7e1",fg:"#0a0a0a",dim:"#6b6b6b",acc:"#141414",key:"#242424",acc2:"#3a3a3a",good:"#2a2a2a",warn:"#404040",bad:"#101010",selbg:"#d6d6cf",selbd:"#141414",rule:"#8a8a8a",txta:"#0a0a0a",txti:"#6b6b6b",ca1:"60,60,60",ca2:"120,120,120"},
  {id:"synthwave",name:"SYNTHWAVE",paper:false,b1:"#1a1030",b2:"#0c0720",fg:"#ffdff7",dim:"#a99fe0",acc:"#ff5bd0",key:"#7df0ff",acc2:"#22e0ff",good:"#5ffbd0",warn:"#ffe6a0",bad:"#ff6b9a",selbg:"rgba(60,20,66,0.92)",selbd:"#ff5bd0",rule:"#ff5bd0",txta:"#ffe3fb",txti:"#a99fd6",ca1:"255,91,208",ca2:"34,224,255"},
@@ -768,7 +759,52 @@ function makeQRDataUrl(str){
     for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(m[y][x])g.fillRect(pad+x*px,pad+y*px,px,px);
     return c.toDataURL("image/png"); }catch(e){ return ""; }
 }
-const REPO_URL="github.com/poseidon-cardputer";
+// ================= BOOT SPLASH =================
+// Port of the firmware's src/splash_art.h ("Sonar sweep", BRAND art, PUIE device code):
+// same geometry, palette, 5x7 cell font, trident and 48 frames at 50 ms.
+const SPL={W:240,H:135,CX:60,CY:61,R:51,FR:48,TURN:24,VER:"0.9.3",
+ C:{panel:"#0b1016",grid:"#121a22",line:"#1d2833",sin:"#05324a",sout:"#021a28",ring:"#1e6f8c",rim:"#1c5c78",sweep:"#36f0d0",tri:"#7fe7ff",trish:"#0f3f5c",wtop:"#b4f0ff",wbot:"#17a79a",adv:"#3fd0ff",amber:"#ffb224",dim:"#8b97a4",strap:"#d4dbe3",green:"#3ddc4a",orange:"#ff9a1f",blue:"#3b8cff",mag:"#d54cf0",trimix:"#1b6f9a",extr:"#36424e"}};
+const SPL_FONT={A:".###.|#...#|#...#|#####|#...#|#...#|#...#",B:"####.|#...#|#...#|####.|#...#|#...#|####.",C:".###.|#...#|#....|#....|#....|#...#|.###.",D:"####.|#...#|#...#|#...#|#...#|#...#|####.",E:"#####|#....|#....|####.|#....|#....|#####",F:"#####|#....|#....|####.|#....|#....|#....",G:".###.|#...#|#....|#.###|#...#|#...#|.####",H:"#...#|#...#|#...#|#####|#...#|#...#|#...#",I:".###.|..#..|..#..|..#..|..#..|..#..|.###.",L:"#....|#....|#....|#....|#....|#....|#####",N:"#...#|#...#|##..#|#.#.#|#..##|#...#|#...#",O:".###.|#...#|#...#|#...#|#...#|#...#|.###.",P:"####.|#...#|#...#|####.|#....|#....|#....",R:"####.|#...#|#...#|####.|#.#..|#..#.|#...#",S:".####|#....|#....|.###.|....#|....#|####.",T:"#####|..#..|..#..|..#..|..#..|..#..|..#..",U:"#...#|#...#|#...#|#...#|#...#|#...#|.###.",V:"#...#|#...#|#...#|#...#|#...#|.#.#.|..#..",Y:"#...#|#...#|.#.#.|..#..|..#..|..#..|..#..",Z:"#####|....#|...#.|..#..|.#...|#....|#####","0":".###.|#...#|#..##|#.#.#|##..#|#...#|.###.","3":"#####|...#.|..#..|...#.|....#|#...#|.###.","9":".###.|#...#|#...#|.####|....#|...#.|.##..",".":".....|.....|.....|.....|.....|.....|..#..",' ':".....|.....|.....|.....|.....|.....|....."};
+const SPL_TRI=["..#......#",".###....##","#####..###",".###....##",".###....##",".###....##",".###....##","..###...##","...###..##","....######",".....#####","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##","........##",".......###","......####",".......###","........##"];
+const SPL_CONTACTS=[[-135,0.58,"green"],[-45,0.80,"orange"],[45,0.64,"blue"],[135,0.74,"mag"]];
+function splHex(c){return [parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)];}
+function splMix(a,b,t){t=Math.max(0,Math.min(256,t));const A=splHex(a),B=splHex(b),m=k=>Math.round((A[k]*(256-t)+B[k]*t)/256);return "#"+[m(0),m(1),m(2)].map(v=>v.toString(16).padStart(2,"0")).join("");}
+function splText(g,str,x,y,col,p){g.fillStyle=col;for(let i=0;i<str.length;i++){const gl=SPL_FONT[str[i].toUpperCase()]||SPL_FONT[" "];let c=0,r=0;for(const q of gl){if(q==="|"){r++;c=0;continue;}if(q==="#")g.fillRect(x+i*6*p+c*p,y+r*p,p,p);c++;}}}
+function splTriCells(f){for(let r=0;r<SPL_TRI.length;r++){const row=SPL_TRI[r],n=row.length;for(let c=0;c<n;c++)if(row[c]==="#")f(c,r);for(let c=n-2;c>=0;c--)if(row[c]==="#")f((n-1)+(n-2-c),r);}}
+const _splCache=[];
+function splashFrame(i){
+  if(_splCache[i])return _splCache[i];
+  const cv=document.createElement("canvas");cv.width=SPL.W;cv.height=SPL.H;const g=cv.getContext("2d");
+  const C=SPL.C,W=SPL.W,H=SPL.H,CX=SPL.CX,CY=SPL.CY,R=SPL.R,rad=d=>d*Math.PI/180;
+  g.fillStyle=C.panel;g.fillRect(0,0,W,H);
+  g.fillStyle=C.grid;for(let x=0;x<W;x+=8)g.fillRect(x,0,1,H);for(let y=0;y<H;y+=8)g.fillRect(0,y,W,1);
+  g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(1.5,1.5,W-3,H-3,6):g.rect(1.5,1.5,W-3,H-3);g.stroke();
+  for(let r=R;r>0;r--){g.fillStyle=splMix(C.sin,C.sout,Math.pow(r/R,1.5)*256);g.beginPath();g.arc(CX+0.5,CY+0.5,r,0,6.2832);g.fill();}
+  g.fillStyle=C.ring;for(let k=1;k<=2;k++){const rr=R*k/3;for(let a=0;a<360;a+=6)g.fillRect(Math.round(CX+rr*Math.cos(rad(a))),Math.round(CY+rr*Math.sin(rad(a))),1,1);}
+  g.fillStyle=splMix(C.ring,C.sout,115);g.fillRect(CX-R,CY,2*R+1,1);g.fillRect(CX,CY-R,1,2*R+1);
+  const ang=(i%SPL.TURN)*360/SPL.TURN-90;
+  for(let k=60;k>0;k-=2){const t=1-k/60;g.fillStyle=splMix(C.sin,C.sweep,0.55*t*t*256);const a0=rad(ang-k),a1=rad(ang-k+2);
+    g.beginPath();g.moveTo(CX+0.5,CY+0.5);g.lineTo(CX+0.5+R*Math.cos(a0),CY+0.5+R*Math.sin(a0));g.lineTo(CX+0.5+R*Math.cos(a1),CY+0.5+R*Math.sin(a1));g.closePath();g.fill();}
+  g.strokeStyle=C.sweep;g.beginPath();g.moveTo(CX+0.5,CY+0.5);g.lineTo(CX+0.5+R*Math.cos(rad(ang)),CY+0.5+R*Math.sin(rad(ang)));g.stroke();
+  g.strokeStyle=C.rim;for(const rr of [R+2,R+1]){g.beginPath();g.arc(CX+0.5,CY+0.5,rr,0,6.2832);g.stroke();}
+  const tx=CX-9,ty=CY-19;
+  g.fillStyle=C.trish;splTriCells((c,r)=>g.fillRect(tx+c+1,ty+r+1,1,1));
+  splTriCells((c,r)=>{g.fillStyle=splMix(C.tri,C.trimix,r/38*256);g.fillRect(tx+c,ty+r,1,1);});
+  for(const [deg,frac,key] of SPL_CONTACTS){const col=C[key],d=R*frac,bx=Math.round(CX+d*Math.cos(rad(deg))),by=Math.round(CY+d*Math.sin(rad(deg)));
+    let since=(ang-deg)%360;if(since<0)since+=360;const glow=Math.max(0.25,1-since/300);
+    g.fillStyle=splMix(C.sout,col,glow*256);g.fillRect(bx-2,by-2,4,4);
+    if(since<40){g.strokeStyle=splMix(C.sout,col,(1-since/40)*256);g.beginPath();g.arc(bx+0.5,by+0.5,3+since/8,0,6.2832);g.stroke();}}
+  const word="POSEIDON",wx=130,wy=30,p=2,reveal=i>=SPL.TURN?1:(i+1)/SPL.TURN,maxc=word.length*6-1;
+  for(let ci=0;ci<word.length;ci++){const gl=SPL_FONT[word[ci]];let c=0,r=0;for(const q of gl){if(q==="|"){r++;c=0;continue;}
+    if(q==="#"){const cc=ci*6+c;if(cc<=maxc*reveal){g.fillStyle=splMix(C.panel,C.extr,205);g.fillRect(wx+cc*p+1,wy+r*p+1,p,p);g.fillStyle=splMix(C.wtop,C.wbot,r/6*256);g.fillRect(wx+cc*p,wy+r*p,p,p);}}c++;}}
+  if(reveal>=1){splText(g,"ADV",wx,wy+20,C.adv,2);splText(g,"RF TEST LAB",wx,wy+42,C.strap,1);}
+  const segs=16,lit=Math.min(segs,Math.round(segs*(i+1)/SPL.FR));
+  for(let k=0;k<segs;k++){const c=splMix(C.green,C.amber,k/(segs-1)*256);g.fillStyle=k<lit?c:splMix(C.panel,c,0.14*256);g.fillRect(130+k*6,98,4,6);}
+  splText(g,"V"+SPL.VER,130,112,C.dim,1);
+  splText(g,"AUTHORIZED USE ONLY",6,124,splMix(C.amber,C.panel,0.2*256),1);
+  _splCache[i]=cv;return cv;
+}
+const REPO_URL="github.com/wilcox101-maker/poseidon_adv";
 
 const SHIFT_MAP={"!":"1","@":"2","#":"3","$":"4","%":"5","^":"6","&":"7","*":"8","(":"9",")":"0","_":"-","+":"=","{":"[","}":"]","|":"\\",":":";","\"":"'","<":",",">":".","?":"/","~":"`"};
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -798,11 +834,11 @@ function keyStyle(meta,pressed,i){
   const action=(r==="enter"||r==="space");
   const mod=(r==="mod"||r==="del");
   let color,bg,border,shadow,anim=null;
-  if(pressed){color="#fce7f6";bg="linear-gradient(180deg,#c026a8,#5c1250)";border="rgba(240,171,252,0.95)";shadow="0 0 24px rgba(217,70,239,0.95),0 0 58px rgba(34,211,238,0.4),inset 0 0 14px rgba(240,171,252,0.4),inset 0 1px 0 rgba(255,255,255,0.2)";}
-  else if(dpad){color="#f0abfc";bg="linear-gradient(180deg,#2a0a37,#160622)";border="rgba(217,70,239,0.45)";shadow="inset 0 1px 0 rgba(255,255,255,0.05),inset 0 0 11px rgba(217,70,239,0.16),0 2px 5px rgba(0,0,0,0.6)";}
+  if(pressed){color="#e6fbff";bg="linear-gradient(180deg,#1c8fa8,#0c3448)";border="rgba(127,231,255,0.95)";shadow="0 0 24px rgba(54,240,208,0.95),0 0 58px rgba(34,211,238,0.4),inset 0 0 14px rgba(127,231,255,0.4),inset 0 1px 0 rgba(255,255,255,0.2)";}
+  else if(dpad){color="#7fe7ff";bg="linear-gradient(180deg,#0e2230,#08141e)";border="rgba(54,240,208,0.45)";shadow="inset 0 1px 0 rgba(255,255,255,0.05),inset 0 0 11px rgba(54,240,208,0.16),0 2px 5px rgba(0,0,0,0.6)";}
   else if(action){color="#7ff0fb";bg="linear-gradient(180deg,#0a2a33,#06181f)";border="rgba(34,211,238,0.5)";shadow="inset 0 1px 0 rgba(255,255,255,0.05),inset 0 0 11px rgba(34,211,238,0.16),0 2px 5px rgba(0,0,0,0.6)";}
-  else if(mod){color="#6a7488";bg="linear-gradient(180deg,#0e1119,#080a0f)";border="rgba(217,70,239,0.2)";shadow="inset 0 1px 0 rgba(255,255,255,0.04),0 0 9px rgba(217,70,239,0.05),0 2px 5px rgba(0,0,0,0.55)";anim="keyGlowB";}
-  else{color="#a9b2c4";bg="linear-gradient(180deg,#161a23,#0e1118)";border="rgba(217,70,239,0.26)";shadow="inset 0 1px 0 rgba(255,255,255,0.06),0 0 11px rgba(217,70,239,0.09),0 2px 5px rgba(0,0,0,0.55)";anim="keyGlowA";}
+  else if(mod){color="#6a7488";bg="linear-gradient(180deg,#0e1119,#080a0f)";border="rgba(54,240,208,0.2)";shadow="inset 0 1px 0 rgba(255,255,255,0.04),0 0 9px rgba(54,240,208,0.05),0 2px 5px rgba(0,0,0,0.55)";anim="keyGlowB";}
+  else{color="#a9b2c4";bg="linear-gradient(180deg,#161a23,#0e1118)";border="rgba(54,240,208,0.26)";shadow="inset 0 1px 0 rgba(255,255,255,0.06),0 0 11px rgba(54,240,208,0.09),0 2px 5px rgba(0,0,0,0.55)";anim="keyGlowA";}
   const st={
     width:"100%",aspectRatio:"1 / 0.84",minWidth:"0",borderRadius:"7px",
     display:"flex",alignItems:"center",justifyContent:"center",position:"relative",cursor:"pointer",userSelect:"none",overflow:"hidden",
@@ -983,7 +1019,7 @@ class Component extends DCLogic {
     this.idleMs=Math.max(8000,(this.props.idleSeconds||40)*1000);
     this.battStart=performance.now(); this.battPct0=87;
     this.qrUrl=makeQRDataUrl(REPO_URL);
-    this.logoImg=new Image(); this.logoImg.src="assets/poseidon-crop.png";
+    this.logoImg=null;
     this._onResize=()=>{this.resize();this.applyScale();}; window.addEventListener("resize",this._onResize);
     this.onKeyDown=this.onKeyDown.bind(this); window.addEventListener("keydown",this.onKeyDown);
     this._onMove=(e)=>{this.markInput();if(!this.dragging)this.onPointer(e.clientX,e.clientY);}; window.addEventListener("mousemove",this._onMove);
@@ -1026,10 +1062,10 @@ class Component extends DCLogic {
 
   initScene(){
     this.parts=[];
-    for(let i=0;i<80;i++){const roll=Math.random();this.parts.push({x:Math.random(),y:Math.random(),r:Math.random()*2.2+0.6,s:Math.random()*0.012+0.004,ph:Math.random()*6.28,dr:Math.random()*0.3-0.15,c:roll<0.55?"217,70,239":(roll<0.82?"34,211,238":"240,171,252")});}
+    for(let i=0;i<80;i++){const roll=Math.random();this.parts.push({x:Math.random(),y:Math.random(),r:Math.random()*2.2+0.6,s:Math.random()*0.012+0.004,ph:Math.random()*6.28,dr:Math.random()*0.3-0.15,c:roll<0.55?"54,240,208":(roll<0.82?"34,211,238":"127,231,255")});}
     this.stars=[];
     for(let i=0;i<30;i++){this.stars.push({x:Math.random(),y:Math.random()*0.55+0.02,vx:(Math.random()-0.5)*0.0006,vy:(Math.random()-0.5)*0.0006});}
-    this.nextBolt=3+Math.random()*5;this.boltHue="217,70,239";
+    this.nextBolt=3+Math.random()*5;this.boltHue="54,240,208";
     this.ambParts=Array.from({length:16},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+0.5,s:Math.random()*0.01+0.003,ph:Math.random()*6.28}));
   }
   resize(){
@@ -1149,25 +1185,25 @@ class Component extends DCLogic {
     try{
       const th=this.theme(), rr=(g,a,b,ww,hh,r)=>{g.beginPath();g.moveTo(a+r,b);g.arcTo(a+ww,b,a+ww,b+hh,r);g.arcTo(a+ww,b+hh,a,b+hh,r);g.arcTo(a,b+hh,a,b,r);g.arcTo(a,b,a+ww,b,r);g.closePath();};
       const W=1200,H=750,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
-      const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b0514");g.addColorStop(1,"#02010a");x.fillStyle=g;x.fillRect(0,0,W,H);
+      const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#0b1016");g.addColorStop(1,"#05080c");x.fillStyle=g;x.fillRect(0,0,W,H);
       const rg=x.createRadialGradient(W/2,H*0.28,0,W/2,H*0.28,W*0.6);rg.addColorStop(0,"rgba("+th.ca1+",0.20)");rg.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=rg;x.fillRect(0,0,W,H);
-      x.textAlign="center";x.fillStyle="#ffffff";x.font='900 66px Orbitron, sans-serif';x.fillText("POSEIDON",W/2,112);
+      x.textAlign="center";x.fillStyle="#ffffff";x.font='900 66px JetBrains Mono, sans-serif';x.fillText("POSEIDON",W/2,112);
       x.fillStyle="rgba("+th.ca2+",0.9)";x.font='500 21px "JetBrains Mono", monospace';x.fillText("CARDPUTER \u00b7 multi-radio security workbench",W/2,146);
       const sw=780,sh=sw*9/16,sx=(W-sw)/2,sy=188;
       x.strokeStyle="rgba("+th.ca1+",0.7)";x.lineWidth=3;rr(x,sx-9,sy-9,sw+18,sh+18,18);x.stroke();
       x.save();rr(x,sx,sy,sw,sh,10);x.clip();
       const sc=this.screenRef.current;if(sc)x.drawImage(sc,sx,sy,sw,sh);
       if(this.state.view==="menu"){
-        x.textAlign="left";x.fillStyle="rgba("+th.ca2+",1)";x.font='600 24px Orbitron, sans-serif';
+        x.textAlign="left";x.fillStyle="rgba("+th.ca2+",1)";x.font='600 24px JetBrains Mono, sans-serif';
         x.fillText(this.state.path.length?this.currentNode().l:"POSEIDON",sx+22,sy+38);
         const menu=this.currentChildren(),cur=this.state.cursor;let first=Math.max(0,Math.min(cur-3,Math.max(0,menu.length-7)));
         for(let r2=0;r2<7&&first+r2<menu.length;r2++){const i=first+r2,it=menu[i],yy=sy+72+r2*((sh-84)/7),act=i===cur;
           if(act){x.fillStyle="rgba("+th.ca1+",0.22)";rr(x,sx+16,yy-19,sw-32,30,6);x.fill();}
           x.fillStyle=CATS[classify(it)].c;x.beginPath();x.arc(sx+30,yy-5,4.5,0,6.28);x.fill();
-          x.fillStyle=act?"#ffffff":"rgba(200,215,230,0.72)";x.font=(act?"700 ":"500 ")+'21px Rajdhani, sans-serif';x.fillText("["+(it.k||"?").toUpperCase()+"] "+it.l,sx+44,yy);}
+          x.fillStyle=act?"#ffffff":"rgba(200,215,230,0.72)";x.font=(act?"700 ":"500 ")+'21px JetBrains Mono, sans-serif';x.fillText("["+(it.k||"?").toUpperCase()+"] "+it.l,sx+44,yy);}
       }
       x.restore();
-      x.textAlign="center";x.fillStyle="rgba("+th.ca1+",1)";x.font='700 27px Orbitron, sans-serif';
+      x.textAlign="center";x.fillStyle="rgba("+th.ca1+",1)";x.font='700 27px JetBrains Mono, sans-serif';
       const cap=this.state.view==="sim"?((this.simLabel||"tool")+" \u00b7 SIMULATED"):(this.state.path.length?this.currentNode().l:"POSEIDON");
       x.fillText(cap.toUpperCase(),W/2,sy+sh+62);
       x.fillStyle="#7bf6b0";x.font='500 18px "JetBrains Mono", monospace';x.fillText("EDU // authorized testing only",W/2,sy+sh+92);
@@ -1286,7 +1322,7 @@ class Component extends DCLogic {
     this.initAudio();
     this.sfxClick();
     const p=this.state.power;
-    if(p==="off"){this.bootAt=performance.now();this.setState({power:"booting"});this.sfxPowerOn();clearTimeout(this.bootTimer);this.bootTimer=setTimeout(()=>this.finishBoot(),this.reduced()?1500:3200);}
+    if(p==="off"){this.bootAt=performance.now();this.setState({power:"booting"});this.sfxPowerOn();clearTimeout(this.bootTimer);this.bootTimer=setTimeout(()=>this.finishBoot(),this.reduced()?1200:2800);}
     else if(p==="on"){this.setState({power:"off",view:"menu",help:false,saverActive:false});this.sfxPowerOff();this.stopAmbient();}
   }
   finishBoot(){ clearTimeout(this.bootTimer); if(this.state.power==="on")return; this.crtFlash=performance.now(); this.setState({power:"on",cursor:0,view:"menu"}); this.sfxReady(); this.lastInput=performance.now(); if(!this.state.muted)this.startAmbient(); this.applyPending(); if(this.props.attractMode)this.attractTimer=setTimeout(()=>this.startAttract(),1600); clearTimeout(this.hintTimer); this.hintTimer=setTimeout(()=>{if(this.state.hint1)this.setState({hint1:false});},7000); }
@@ -1311,7 +1347,7 @@ class Component extends DCLogic {
       pl.style.transform="rotateX("+rx+"deg) rotateY("+ry+"deg)";
       const gl=this.glareRef&&this.glareRef.current; if(gl)gl.style.transform="translate("+((this.parallax.x+idX)*22).toFixed(1)+"px,"+((this.parallax.y+idY)*16).toFixed(1)+"px)";
       const lx=this.parallax.x+idX, ly=this.parallax.y+idY;
-      const bz=this.bezelRef&&this.bezelRef.current; if(bz)bz.style.boxShadow="inset "+(-lx*11).toFixed(1)+"px "+(-ly*11-2).toFixed(1)+"px 15px rgba(190,235,255,0.16), inset "+(lx*9).toFixed(1)+"px "+(ly*9).toFixed(1)+"px 16px rgba(217,70,239,0.13)";
+      const bz=this.bezelRef&&this.bezelRef.current; if(bz)bz.style.boxShadow="inset "+(-lx*11).toFixed(1)+"px "+(-ly*11-2).toFixed(1)+"px 15px rgba(190,235,255,0.16), inset "+(lx*9).toFixed(1)+"px "+(ly*9).toFixed(1)+"px 16px rgba(54,240,208,0.13)";
       const sh=this.shadowRef&&this.shadowRef.current; if(sh){ sh.style.transform="translate("+(-lx*30).toFixed(1)+"px,"+(22-ly*12).toFixed(1)+"px)"; sh.style.opacity=(0.5+Math.min(0.28,(Math.abs(lx)+Math.abs(ly))*0.4)).toFixed(2); } }
     if(this.bgctx)this.drawBG(this.bgctx,this.bw,this.bh,t);
     if(this.sctx){
@@ -1358,40 +1394,21 @@ class Component extends DCLogic {
   }
   makeBolt(w,h){const pts=[];let x=w*(0.15+Math.random()*0.7),y=0;const seg=9;for(let i=0;i<seg;i++){pts.push({x:x,y:y});x+=(Math.random()-0.5)*w*0.07;y+=(h*0.5)/seg;}return pts;}
   drawBG(ctx,w,h,t){
-    const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#0b0514");g.addColorStop(0.34,"#08040f");g.addColorStop(0.62,"#050308");g.addColorStop(1,"#020207");
-    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    const hz=h*0.62;
-    ctx.save();ctx.globalCompositeOperation="lighter";
-    const rt=ctx.createRadialGradient(w*0.5,-h*0.12,0,w*0.5,-h*0.12,h*0.95);rt.addColorStop(0,"rgba(217,70,239,0.18)");rt.addColorStop(1,"rgba(217,70,239,0)");ctx.fillStyle=rt;ctx.fillRect(0,0,w,h);
-    const rb=ctx.createRadialGradient(w*0.5,h*1.05,0,w*0.5,h*1.05,h*0.7);rb.addColorStop(0,"rgba(34,211,238,0.09)");rb.addColorStop(1,"rgba(34,211,238,0)");ctx.fillStyle=rb;ctx.fillRect(0,0,w,h);
-    ctx.restore();
-    ctx.save();ctx.globalCompositeOperation="lighter";
-    const cxr=w*0.5;
-    for(let i=0;i<8;i++){const off=(i-3.5)/3.5;const sway=Math.sin(t*0.14+i*1.3)*w*0.014;const topX=cxr+off*w*0.14+sway;const botX=cxr+off*w*0.5+sway;const col=(i%3===0)?"34,211,238":"217,70,239";const sw=w*0.018+w*0.005*Math.abs(off);const grd=ctx.createLinearGradient(0,0,0,hz*0.92);grd.addColorStop(0,"rgba("+col+",0.06)");grd.addColorStop(0.6,"rgba("+col+",0.022)");grd.addColorStop(1,"rgba("+col+",0)");ctx.fillStyle=grd;ctx.beginPath();ctx.moveTo(topX-sw,0);ctx.lineTo(topX+sw,0);ctx.lineTo(botX+sw*2.2,hz*0.92);ctx.lineTo(botX-sw*2.2,hz*0.92);ctx.closePath();ctx.fill();}
-    ctx.restore();
-    this.drawConstellation(ctx,w,h,t);
-    ctx.save();ctx.globalCompositeOperation="lighter";ctx.textAlign="center";ctx.font="900 "+Math.round(w*0.06)+'px "Orbitron", sans-serif';
-    const wm=0.10+0.05*(Math.sin(t*0.8)*0.5+0.5);ctx.fillStyle="rgba(217,70,239,"+(wm*0.5)+")";ctx.strokeStyle="rgba(240,171,252,"+(wm+0.06)+")";ctx.lineWidth=1;ctx.shadowColor="rgba(217,70,239,0.5)";ctx.shadowBlur=24;ctx.fillText("POSEIDON",w*0.5,h*0.15);ctx.strokeText("POSEIDON",w*0.5,h*0.15);ctx.restore();
-    this.drawTronGrid(ctx,w,h,hz,t);
-    const dt=this._lb?clamp(t-this._lb,0,0.05):0.016;this._lb=t;
-    ctx.save();ctx.globalCompositeOperation="lighter";
-    for(const p of this.parts){p.y-=p.s*dt*10;p.x+=Math.sin(t*0.3+p.ph)*0.0003+p.dr*0.0006;if(p.y<-0.02){p.y=1.02;p.x=Math.random();}
-      const px=p.x*w,py=p.y*h,a=0.5*(p.r/2.8);
-      const rg=ctx.createRadialGradient(px,py,0,px,py,p.r*3.2);rg.addColorStop(0,"rgba("+p.c+","+a+")");rg.addColorStop(1,"rgba("+p.c+",0)");ctx.fillStyle=rg;ctx.beginPath();ctx.arc(px,py,p.r*3.2,0,6.28);ctx.fill();}
-    ctx.restore();
-    const seat=ctx.createRadialGradient(w*0.5,h*0.5,0,w*0.5,h*0.5,Math.min(w,h)*0.66);seat.addColorStop(0,"rgba(2,2,7,0.72)");seat.addColorStop(0.5,"rgba(2,2,7,0.42)");seat.addColorStop(1,"rgba(2,2,7,0)");ctx.fillStyle=seat;ctx.fillRect(0,0,w,h);
-    const vg=ctx.createRadialGradient(w*0.5,h*0.46,Math.min(w,h)*0.28,w*0.5,h*0.5,Math.max(w,h)*0.72);vg.addColorStop(0,"rgba(2,2,8,0)");vg.addColorStop(1,"rgba(1,1,6,0.62)");ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
-    if(t>this.nextBolt){this.boltAt=performance.now();this.bolt=this.makeBolt(w,h);this.boltHue=Math.random()<0.5?"217,70,239":"34,211,238";this.nextBolt=t+6+Math.random()*8;}
-    const fl=env(performance.now(),this.boltAt,5.5);
-    if(fl>0.01){ctx.save();ctx.fillStyle="rgba("+this.boltHue+","+(fl*0.16)+")";ctx.fillRect(0,0,w,h);
-      if(this.bolt){ctx.globalCompositeOperation="lighter";ctx.strokeStyle="rgba("+this.boltHue+","+fl+")";ctx.lineWidth=2.2;ctx.shadowColor="rgba("+this.boltHue+",1)";ctx.shadowBlur=26;ctx.beginPath();ctx.moveTo(this.bolt[0].x,this.bolt[0].y);for(const pt of this.bolt)ctx.lineTo(pt.x,pt.y);ctx.stroke();}ctx.restore();}
-  }
-  drawConstellation(ctx,w,h,t){
+     const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#0b1016");g.addColorStop(0.5,"#080d14");g.addColorStop(1,"#05080c");
+     ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+     ctx.save();ctx.strokeStyle="rgba(74,210,255,0.035)";ctx.lineWidth=1;
+     for(let x=0;x<w;x+=36){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+     for(let y=0;y<h;y+=36){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+     ctx.restore();
+     const rt=ctx.createRadialGradient(w*0.5,h*0.18,0,w*0.5,h*0.18,h*0.85);rt.addColorStop(0,"rgba(54,240,208,0.06)");rt.addColorStop(1,"rgba(54,240,208,0)");ctx.fillStyle=rt;ctx.fillRect(0,0,w,h);
+     const vg=ctx.createRadialGradient(w*0.5,h*0.46,Math.min(w,h)*0.3,w*0.5,h*0.5,Math.max(w,h)*0.78);vg.addColorStop(0,"rgba(3,6,10,0)");vg.addColorStop(1,"rgba(2,4,8,0.66)");ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
+   }
+   drawConstellation(ctx,w,h,t){
     const S=this.stars;if(!S)return;
     for(const n of S){n.x+=n.vx;n.y+=n.vy;if(n.x<0.02||n.x>0.98)n.vx*=-1;if(n.y<0.02||n.y>0.6)n.vy*=-1;}
     ctx.save();
-    for(let i=0;i<S.length;i++){for(let j=i+1;j<S.length;j++){const dx=(S[i].x-S[j].x)*w,dy=(S[i].y-S[j].y)*h,d=Math.hypot(dx,dy);if(d<165){ctx.strokeStyle="rgba(217,70,239,"+(0.2*(1-d/165))+")";ctx.lineWidth=0.6;ctx.beginPath();ctx.moveTo(S[i].x*w,S[i].y*h);ctx.lineTo(S[j].x*w,S[j].y*h);ctx.stroke();}}}
-    for(const n of S){const px=n.x*w,py=n.y*h;ctx.fillStyle="rgba(232,51,192,0.7)";ctx.beginPath();ctx.arc(px,py,1.6,0,6.28);ctx.fill();ctx.fillStyle="rgba(232,51,192,0.08)";ctx.beginPath();ctx.arc(px,py,5,0,6.28);ctx.fill();}
+    for(let i=0;i<S.length;i++){for(let j=i+1;j<S.length;j++){const dx=(S[i].x-S[j].x)*w,dy=(S[i].y-S[j].y)*h,d=Math.hypot(dx,dy);if(d<165){ctx.strokeStyle="rgba(54,240,208,"+(0.2*(1-d/165))+")";ctx.lineWidth=0.6;ctx.beginPath();ctx.moveTo(S[i].x*w,S[i].y*h);ctx.lineTo(S[j].x*w,S[j].y*h);ctx.stroke();}}}
+    for(const n of S){const px=n.x*w,py=n.y*h;ctx.fillStyle="rgba(54,240,208,0.7)";ctx.beginPath();ctx.arc(px,py,1.6,0,6.28);ctx.fill();ctx.fillStyle="rgba(54,240,208,0.08)";ctx.beginPath();ctx.arc(px,py,5,0,6.28);ctx.fill();}
     ctx.globalCompositeOperation="lighter";
     const cx=w*0.5,cy=h*0.24,maxR=Math.max(w,h)*0.5,now=performance.now()*0.001;
     for(let k=0;k<2;k++){const rr=((now+k*1.7)%4.5)/4.5*maxR;ctx.strokeStyle="rgba(34,211,238,"+(0.15*(1-rr/maxR))+")";ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,rr,0,6.28);ctx.stroke();}
@@ -1400,12 +1417,12 @@ class Component extends DCLogic {
   drawTronGrid(ctx,w,h,hz,t){
     const vx=w*0.5,span=w*1.25;
     ctx.save();ctx.globalCompositeOperation="lighter";
-    const hg=ctx.createLinearGradient(0,hz-52,0,hz+52);hg.addColorStop(0,"rgba(217,70,239,0)");hg.addColorStop(0.5,"rgba(217,70,239,0.32)");hg.addColorStop(1,"rgba(34,211,238,0)");ctx.fillStyle=hg;ctx.fillRect(0,hz-52,w,104);
-    ctx.strokeStyle="rgba(240,171,252,0.5)";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,hz);ctx.lineTo(w,hz);ctx.stroke();
+    const hg=ctx.createLinearGradient(0,hz-52,0,hz+52);hg.addColorStop(0,"rgba(54,240,208,0)");hg.addColorStop(0.5,"rgba(54,240,208,0.32)");hg.addColorStop(1,"rgba(34,211,238,0)");ctx.fillStyle=hg;ctx.fillRect(0,hz-52,w,104);
+    ctx.strokeStyle="rgba(127,231,255,0.5)";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,hz);ctx.lineTo(w,hz);ctx.stroke();
     ctx.lineWidth=1.4;
-    for(let i=-18;i<=18;i++){const bx=vx+(i/18)*span;const hue=(i%2===0)?"217,70,239":"34,211,238";const grd=ctx.createLinearGradient(vx,hz,bx,h);grd.addColorStop(0,"rgba("+hue+",0)");grd.addColorStop(1,"rgba("+hue+",0.55)");ctx.strokeStyle=grd;ctx.beginPath();ctx.moveTo(vx,hz);ctx.lineTo(bx,h);ctx.stroke();}
+    for(let i=-18;i<=18;i++){const bx=vx+(i/18)*span;const hue=(i%2===0)?"54,240,208":"34,211,238";const grd=ctx.createLinearGradient(vx,hz,bx,h);grd.addColorStop(0,"rgba("+hue+",0)");grd.addColorStop(1,"rgba("+hue+",0.55)");ctx.strokeStyle=grd;ctx.beginPath();ctx.moveTo(vx,hz);ctx.lineTo(bx,h);ctx.stroke();}
     const scroll=(t*0.3)%1;
-    for(let j=0;j<20;j++){const f=(j+scroll)/20;const y=hz+(h-hz)*(f*f);const a=f*0.6;ctx.strokeStyle="rgba(217,70,239,"+a+")";ctx.lineWidth=0.6+f*1.6;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    for(let j=0;j<20;j++){const f=(j+scroll)/20;const y=hz+(h-hz)*(f*f);const a=f*0.6;ctx.strokeStyle="rgba(54,240,208,"+a+")";ctx.lineWidth=0.6+f*1.6;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
     ctx.restore();
   }
   drawScreenBase(ctx,w,h,t,th){
@@ -1417,9 +1434,7 @@ class Component extends DCLogic {
   }
   blend(a,b,t){a=a.match(/\d+/g).map(Number);b=b.match(/\d+/g).map(Number);return "rgb("+Math.round(a[0]+(b[0]-a[0])*t)+","+Math.round(a[1]+(b[1]-a[1])*t)+","+Math.round(a[2]+(b[2]-a[2])*t)+")";}
   drawOff(ctx,w,h,t){
-    ctx.fillStyle="#050308";ctx.fillRect(0,0,w,h);
-    const s=(Math.sin(t*0.5)*0.5+0.5);ctx.fillStyle="rgba(60,20,70,"+(0.03+0.03*s)+")";ctx.fillRect(0,0,w,h);
-    const lg=this.logoImg;if(lg&&lg.complete&&lg.naturalWidth){const iw=lg.naturalWidth,ih=lg.naturalHeight;let dh=h*0.58,dw=dh*iw/ih;if(dw>w*0.42){dw=w*0.42;dh=dw*ih/iw;}ctx.save();ctx.globalAlpha=0.10+0.06*s;ctx.drawImage(lg,w/2-dw/2,h*0.5-dh/2,dw,dh);ctx.restore();}else this.drawTrident(ctx,w*0.5,h*0.5,52,0.05,t,"#2a1236",1);
+    ctx.fillStyle="#05080c";ctx.fillRect(0,0,w,h);
   }
   drawTrident(ctx,cx,cy,s,glow,t,color,alpha){
     alpha=alpha==null?1:alpha;
@@ -1442,39 +1457,14 @@ class Component extends DCLogic {
     ctx.restore();
   }
   drawBoot(ctx,w,h,e,t){
-    const th=this.theme();const RGB=th.ca1;
-    const total=this.reduced()?1.5:3.2, postDur=total*0.5;
-    ctx.fillStyle="#050308";ctx.fillRect(0,0,w,h);
-    if(e<postDur){
-      ctx.textAlign="left";
-      ctx.fillStyle="rgba("+RGB+",0.95)";ctx.font='700 11px "Orbitron", sans-serif';ctx.fillText("POSEIDON",10,15);
-      ctx.fillStyle="rgba(150,170,190,0.7)";ctx.font='8px "JetBrains Mono", monospace';ctx.fillText("abyssal core // self-test",90,15);
-      ctx.strokeStyle="rgba("+RGB+",0.45)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(10,20);ctx.lineTo(w-10,20);ctx.stroke();
-      const POST=[["WiFi 2.4GHz radio","OK"],["NimBLE host stack","OK"],["nRF52840 BLE5","OK"],["CC1101 sub-GHz","OK"],["SX1262 LoRa","OK"],["nRF24L01+","OK"],["GPS / GNSS","OK"],["ESP32-C5 5GHz","--"]];
-      const per=postDur/(POST.length+0.6);
-      const shown=Math.min(POST.length,Math.floor(e/per));
-      ctx.font='9px "JetBrains Mono", monospace';
-      for(let i=0;i<shown;i++){const y=33+i*12;
-        ctx.fillStyle="rgba(160,178,196,0.92)";ctx.fillText(POST[i][0],14,y);
-        const lx=14+ctx.measureText(POST[i][0]).width+3;ctx.fillStyle="rgba(120,140,160,0.3)";
-        for(let x=lx;x<w-40;x+=4)ctx.fillText("\u00b7",x,y);
-        const ok=POST[i][1]==="OK";ctx.fillStyle=ok?"#39ff88":"#fbbf24";ctx.fillText(ok?"[OK]":"[--]",w-36,y);}
-      if(shown<POST.length&&Math.floor(t*3)%2===0){ctx.fillStyle="rgba("+RGB+",0.9)";ctx.fillRect(14,33+shown*12-8,5,10);}
-    }else{
-      const p=Math.min(1,(e-postDur)/(total-postDur));
-      const lg=this.logoImg;
-      if(lg&&lg.complete&&lg.naturalWidth){const iw=lg.naturalWidth,ih=lg.naturalHeight;let dh=h*0.66,dw=dh*iw/ih;if(dw>w*0.52){dw=w*0.52;dh=dw*ih/iw;}ctx.save();ctx.globalAlpha=p;ctx.shadowColor="rgba("+RGB+",0.55)";ctx.shadowBlur=26*p;ctx.drawImage(lg,w/2-dw/2,h*0.44-dh/2,dw,dh);ctx.restore();}
-      else this.drawTrident(ctx,w/2,h*0.40,58,p,t,th.acc,p);
-      const n=48,bw=w/n;ctx.save();ctx.globalCompositeOperation="lighter";
-      for(let i=0;i<n;i++){const d=Math.abs(i-n/2)/(n/2);const amp=(1-d)*(Math.sin(t*8+i*0.5)*0.5+0.5)*32*p+2;ctx.fillStyle="rgba("+RGB+",0.7)";ctx.fillRect(i*bw,h-13-amp,bw-1.5,amp);}
-      ctx.restore();
-      ctx.textAlign="center";
-      ctx.fillStyle="rgba(123,246,176,"+(p*0.92)+")";ctx.font='8px "JetBrains Mono", monospace';ctx.fillText("EDU // AUTHORIZED TESTING ONLY",w/2,h*0.9);
-      ctx.textAlign="left";
-    }
+    const i=this.reduced()?SPL.FR-1:Math.min(SPL.FR-1,Math.floor(e/0.05));
+    const f=splashFrame(i);
+    ctx.save();ctx.fillStyle=SPL.C.panel;ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
+    const sc=Math.min(w/SPL.W,h/SPL.H),dw=SPL.W*sc,dh=SPL.H*sc;
+    ctx.drawImage(f,(w-dw)/2,(h-dh)/2,dw,dh);ctx.restore();
   }
   hexToRgb(hex){
-    const m=(hex||"#d946ef").replace("#","");
+    const m=(hex||"#36f0d0").replace("#","");
     const r=parseInt(m.substring(0,2),16)||217,g=parseInt(m.substring(2,4),16)||70,b=parseInt(m.substring(4,6),16)||239;
     return r+","+g+","+b;
   }
@@ -1572,7 +1562,7 @@ class Component extends DCLogic {
     if(t*1000-S.tC>950&&S.clients>0){S.tC=t*1000;S.clients--;}
     ctx.textAlign="left";ctx.fillStyle=pal.fg;ctx.font='9px "JetBrains Mono", monospace';ctx.fillText("target: Linksys_2G",4,27);
     ctx.fillStyle=pal.dim;ctx.font='7px "JetBrains Mono", monospace';ctx.fillText("AA:BB:CC:11:22:33 \u00b7 ch 6",4,36);
-    const pulse=(Math.sin(t*10)*0.5+0.5);ctx.globalAlpha=0.5+pulse*0.5;ctx.fillStyle=pal.bad;ctx.font='700 20px "Orbitron", sans-serif';ctx.textAlign="center";ctx.fillText("DEAUTH \u26a1",w/2,h/2+4);ctx.globalAlpha=1;
+    const pulse=(Math.sin(t*10)*0.5+0.5);ctx.globalAlpha=0.5+pulse*0.5;ctx.fillStyle=pal.bad;ctx.font='700 20px "JetBrains Mono", sans-serif';ctx.textAlign="center";ctx.fillText("DEAUTH \u26a1",w/2,h/2+4);ctx.globalAlpha=1;
     ctx.textAlign="left";ctx.font='9px "JetBrains Mono", monospace';ctx.fillStyle=pal.warn;ctx.fillText("pkts sent: "+S.pkts,4,h-28);ctx.fillText("rate: ~"+(((Math.random()*40)|0)+180)+"/s",4,h-18);
     ctx.fillStyle=pal.acc;ctx.textAlign="right";ctx.fillText("clients: "+S.clients,w-4,h-28);
     for(let i=0;i<6;i++){ctx.fillStyle=i<S.clients?pal.good:pal.dim;ctx.globalAlpha=i<S.clients?1:0.3;ctx.beginPath();ctx.arc(w-58+i*10,h-16,3,0,6.28);ctx.fill();}ctx.globalAlpha=1;ctx.textAlign="left";
@@ -1583,7 +1573,7 @@ class Component extends DCLogic {
     for(let i=0;i<3;i++){const age=((t*(0.6+prox*1.6)+i*0.4)%1),r=age*maxR;ctx.strokeStyle=this.blend(pal.b1,pal.acc,1-age);ctx.beginPath();ctx.arc(cx,cy,r,0,6.28);ctx.stroke();}
     ctx.fillStyle=pal.acc2;ctx.beginPath();ctx.arc(cx,cy,4,0,6.28);ctx.fill();
     ctx.textAlign="left";ctx.fillStyle=pal.fg;ctx.font='9px "JetBrains Mono", monospace';ctx.fillText("AirTag \u00b7 Find My",4,27);
-    ctx.fillStyle=pal.warn;ctx.font='700 15px "Orbitron", sans-serif';ctx.textAlign="right";ctx.fillText("~"+S.d.toFixed(1)+"m",w-4,29);ctx.textAlign="left";
+    ctx.fillStyle=pal.warn;ctx.font='700 15px "JetBrains Mono", sans-serif';ctx.textAlign="right";ctx.fillText("~"+S.d.toFixed(1)+"m",w-4,29);ctx.textAlign="left";
     const barw=w-8;ctx.strokeStyle=pal.dim;ctx.strokeRect(4,h-12,barw,6);ctx.fillStyle=prox>0.7?pal.bad:prox>0.4?pal.warn:pal.acc;ctx.fillRect(5,h-11,(barw-2)*prox,4);
     ctx.fillStyle=pal.dim;ctx.font='7px "JetBrains Mono", monospace';ctx.fillText("beep "+(prox>0.7?"\u25cf\u25cf\u25cf\u25cf":prox>0.4?"\u25cf\u25cf\u25cf":prox>0.2?"\u25cf\u25cf":"\u25cf"),4,h-16);
   }
@@ -1622,10 +1612,10 @@ class Component extends DCLogic {
     ctx.textAlign="left";ctx.fillStyle=pal.dim;ctx.font='8px "JetBrains Mono", monospace';ctx.fillText("captive portal \u00b7 accounts.google.com",4,25);
     const fx=6,fy=31,fw=118;
     ctx.strokeStyle=pal.dim;ctx.globalAlpha=0.5;ctx.strokeRect(fx,fy,fw,h-fy-8);ctx.globalAlpha=1;
-    ctx.fillStyle=pal.fg;ctx.font='11px "Rajdhani", sans-serif';ctx.fillText("Sign in",fx+9,fy+16);
+    ctx.fillStyle=pal.fg;ctx.font='11px "JetBrains Mono", sans-serif';ctx.fillText("Sign in",fx+9,fy+16);
     ctx.strokeStyle=pal.acc2;ctx.strokeRect(fx+9,fy+22,fw-18,13);ctx.strokeRect(fx+9,fy+40,fw-18,13);
     ctx.fillStyle=pal.dim;ctx.font='7px "JetBrains Mono", monospace';ctx.fillText("email",fx+12,fy+31);ctx.fillText("\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",fx+12,fy+49);
-    ctx.fillStyle=pal.acc;ctx.fillRect(fx+9,fy+58,38,12);ctx.fillStyle=pal.b1;ctx.font='9px "Rajdhani", sans-serif';ctx.fillText("Next",fx+18,fy+67);
+    ctx.fillStyle=pal.acc;ctx.fillRect(fx+9,fy+58,38,12);ctx.fillStyle=pal.b1;ctx.font='9px "JetBrains Mono", sans-serif';ctx.fillText("Next",fx+18,fy+67);
     ctx.textAlign="left";ctx.fillStyle=pal.bad;ctx.font='8px "JetBrains Mono", monospace';ctx.fillText("\u25cf CAPTURED",fx+fw+12,fy+6);
     for(let i=0;i<S.log.length;i++){const y=fy+22+i*18;ctx.fillStyle=pal.good;ctx.fillText(S.log[i].u,fx+fw+12,y);ctx.fillStyle=pal.warn;ctx.font='7px "JetBrains Mono", monospace';ctx.fillText("pw: "+S.log[i].p,fx+fw+12,y+8);ctx.font='8px "JetBrains Mono", monospace';}
   }
@@ -1675,7 +1665,7 @@ class Component extends DCLogic {
     ctx.textAlign="left";ctx.fillStyle=pal.dim;ctx.font='8px "JetBrains Mono", monospace';ctx.fillText("flooding fake SSIDs",4,25);
     for(let i=0;i<S.list.length;i++){const y=37+i*15,a=1-i*0.08;ctx.globalAlpha=a;
       ctx.fillStyle=pal.acc;ctx.font='7px "JetBrains Mono", monospace';ctx.fillText("\uD83D\uDCF6",4,y);
-      ctx.fillStyle=i===0?pal.fg:pal.txti||pal.dim;ctx.font='10px "Rajdhani", sans-serif';ctx.fillText(S.list[i].n,16,y);
+      ctx.fillStyle=i===0?pal.fg:pal.txti||pal.dim;ctx.font='10px "JetBrains Mono", sans-serif';ctx.fillText(S.list[i].n,16,y);
       ctx.fillStyle=pal.dim;ctx.font='7px "JetBrains Mono", monospace';ctx.textAlign="right";ctx.fillText("ch"+S.list[i].c,w-4,y);ctx.textAlign="left";}
     ctx.globalAlpha=1;
     ctx.fillStyle=pal.warn;ctx.font='700 10px "JetBrains Mono", monospace';ctx.textAlign="right";ctx.fillText(S.total+" SSIDs",w-4,25);ctx.textAlign="left";
@@ -1819,7 +1809,7 @@ class Component extends DCLogic {
     const MSG=["ACCESS DENIED","ROOT GAINED","INTRUSION DETECTED","AUTH BYPASS","PORT 22 OPEN","HASH CRACKED","SYSTEM COMPROMISED","PMKID CAPTURED","DEAUTH BURST","PWNED","0xDEADBEEF"];
     for(let i=0;i<20;i++){ctx.fillStyle=(Math.random()<0.5)?pal.dim:pal.acc;ctx.globalAlpha=0.5;ctx.fillRect((Math.random()*w)|0,(Math.random()*h)|0,1.5,1.5);}ctx.globalAlpha=1;
     if(e-S.mt>1.4){S.mt=e;S.msg=MSG[(Math.random()*MSG.length)|0];S.dy=-3+((Math.random()*7)|0);}
-    if(e-S.mt<0.7){ctx.textAlign="center";ctx.font='700 15px "Orbitron", sans-serif';const sh=((Math.random()*3)|0)-1;
+    if(e-S.mt<0.7){ctx.textAlign="center";ctx.font='700 15px "JetBrains Mono", sans-serif';const sh=((Math.random()*3)|0)-1;
       ctx.fillStyle=pal.acc;ctx.fillText(S.msg,w/2-2+sh,h/2+S.dy);ctx.fillStyle=pal.acc2;ctx.fillText(S.msg,w/2+2+sh,h/2+S.dy);ctx.fillStyle=pal.fg;ctx.fillText(S.msg,w/2+sh,h/2+S.dy);ctx.textAlign="left";
       for(let s=0;s<4;s++){const y=(Math.random()*h)|0;ctx.strokeStyle=pal.acc2;ctx.globalAlpha=0.6;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.globalAlpha=1;}}
     ctx.fillStyle=pal.b1;ctx.fillRect(0,0,w,14);ctx.fillStyle=pal.acc;ctx.font='9px "JetBrains Mono", monospace';ctx.textAlign="left";ctx.fillText("// SYSTEM",4,11);ctx.fillStyle=pal.bad;ctx.textAlign="right";ctx.fillText("STATUS: HOT",w-4,11);ctx.textAlign="left";
@@ -1839,7 +1829,7 @@ class Component extends DCLogic {
       return h("div",{key:meta.id+(pressed?"-p"+stamp:"-u"),onClick:()=>this.pressKey(meta.id),style:keyStyle(meta,pressed,idx)},
         h("span",{style:{position:"relative",zIndex:2,pointerEvents:"none",fontSize:meta.arrow?"14px":undefined}},main),
         corner?h("span",{style:{position:"absolute",top:"3px",right:"5px",fontSize:"8px",lineHeight:1,color:cornerColor,pointerEvents:"none"}},corner):null,
-        pressed?h("span",{key:stamp,style:{position:"absolute",left:"50%",top:"50%",width:"16px",height:"16px",borderRadius:"50%",background:"rgba(240,171,252,0.6)",pointerEvents:"none",animation:"rippleAnim 0.55s ease-out forwards"}}):null
+        pressed?h("span",{key:stamp,style:{position:"absolute",left:"50%",top:"50%",width:"16px",height:"16px",borderRadius:"50%",background:"rgba(127,231,255,0.6)",pointerEvents:"none",animation:"rippleAnim 0.55s ease-out forwards"}}):null
       );
     }));
 
@@ -1912,7 +1902,7 @@ class Component extends DCLogic {
     return {
       bgCanvasRef:this.bgRef, screenCanvasRef:this.screenRef, panelRef:this.panelRef, scalerRef:this.scalerRef, aboutRef:this.aboutRef, glareRef:(this.glareRef||(this.glareRef=React.createRef())), bezelRef:(this.bezelRef||(this.bezelRef=React.createRef())), shadowRef:(this.shadowRef||(this.shadowRef=React.createRef())),
       powered:on, dormant:power==="off",
-      scanlines:this.props.showScanlines!==false && !th.paper,
+      scanlines:this.props.showScanlines===true && !th.paper,
       notPaper:!th.paper,
       hudChrome:this.props.hudChrome!==false,
       keyboardNode:keyboardNode,
@@ -1961,7 +1951,7 @@ class Component extends DCLogic {
       onOpenCard:()=>this.select(),
       soundOn:soundOn,
       sfxDotStyle:{width:"7px",height:"7px",borderRadius:"50%",background:soundOn?"#22d3ee":"#1a2634",boxShadow:soundOn?"0 0 8px rgba(34,211,238,0.95)":"none",transition:"all 0.2s ease"},
-      sigilStyle:{position:"relative",width:"68px",height:"68px",borderRadius:"17px",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",background:"radial-gradient(circle at 50% 32%, rgba(60,14,72,0.92), rgba(16,8,22,0.96))",border:"1px solid "+(on?"rgba(34,211,238,0.9)":"rgba(217,70,239,0.55)"),animation:"powerPulse 4s ease-in-out infinite",boxShadow:on?"0 0 30px rgba(34,211,238,0.5), 0 0 16px rgba(217,70,239,0.5), inset 0 0 14px rgba(217,70,239,0.3)":"0 0 14px rgba(217,70,239,0.4), inset 0 0 10px rgba(162,28,175,0.25)"}
+      sigilStyle:{position:"relative",width:"68px",height:"68px",borderRadius:"17px",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",background:"radial-gradient(circle at 50% 32%, rgba(60,14,72,0.92), rgba(16,8,22,0.96))",border:"1px solid "+(on?"rgba(34,211,238,0.9)":"rgba(54,240,208,0.55)"),animation:"powerPulse 4s ease-in-out infinite",boxShadow:on?"0 0 30px rgba(34,211,238,0.5), 0 0 16px rgba(54,240,208,0.5), inset 0 0 14px rgba(54,240,208,0.3)":"0 0 14px rgba(54,240,208,0.4), inset 0 0 10px rgba(28,92,122,0.25)"}
     };
   }
 }
