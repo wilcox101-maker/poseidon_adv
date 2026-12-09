@@ -391,6 +391,95 @@ static void handle_resp_det(const uint8_t *mac, const c5_msg_t *m, uint8_t kind)
     portEXIT_CRITICAL(&s_mux);
 }
 
+/* ---- Hub feed for the link monitor (POSEIDON_DEBUG_C5 builds only) --------
+ * One "[nx]" serial line per ESP-NOW frame the hub receives, accepted or
+ * dropped, so docs/monitor can see every Yo-Ho-Ho and detection batch arrive
+ * and every frame the header checks reject (e.g. a node still on protocol v4).
+ * The recv callback runs on the Wi-Fi task, which must not block on USB-CDC
+ * (see POS-AUDIT-273 at send_simple_cmd), so it only copies a 16-byte record
+ * into a queue with a zero timeout; a low-priority task prints the lines. A
+ * full queue counts the frame as lost and the task reports the count.
+ * Line formats (parsed by docs/monitor/index.html):
+ *   [nx] rx t=<ms> type=<n> seq=<n> len=<n> rssi=<dBm> from=<mac>
+ *   [nx] drop t=<ms> reason=<short|magic|version|payload> v=<n> len=<n> from=<mac>
+ *   [nx] lost=<total frames not logged because the queue was full> */
+#ifdef POSEIDON_DEBUG_C5
+#include <freertos/FreeRTOS.h>
+#include <freertos/queue.h>
+#include <freertos/task.h>
+
+enum { NX_OK = 0, NX_SHORT, NX_MAGIC, NX_VERSION, NX_PAYLOAD };
+struct nx_rec_t {
+    uint32_t ms;
+    uint8_t  mac[6];
+    int8_t   rssi;
+    uint8_t  reason;
+    uint8_t  type;
+    uint8_t  version;
+    uint16_t seq;
+    uint16_t len;
+};
+static QueueHandle_t     s_nx_q = nullptr;
+static volatile uint32_t s_nx_lost = 0;
+
+static void nx_task(void *)
+{
+    static const char *const why[] = {"ok", "short", "magic", "version", "payload"};
+    uint32_t lost_shown = 0;
+    nx_rec_t r;
+    for (;;) {
+        if (xQueueReceive(s_nx_q, &r, pdMS_TO_TICKS(1000)) == pdTRUE) {
+            if (r.reason == NX_OK)
+                Serial.printf("[nx] rx t=%lu type=%u seq=%u len=%u rssi=%d from=%02x:%02x:%02x:%02x:%02x:%02x\n",
+                              (unsigned long)r.ms, (unsigned)r.type, (unsigned)r.seq, (unsigned)r.len, (int)r.rssi,
+                              r.mac[0], r.mac[1], r.mac[2], r.mac[3], r.mac[4], r.mac[5]);
+            else
+                Serial.printf("[nx] drop t=%lu reason=%s v=%u len=%u from=%02x:%02x:%02x:%02x:%02x:%02x\n",
+                              (unsigned long)r.ms, why[r.reason < 5 ? r.reason : 0], (unsigned)r.version, (unsigned)r.len,
+                              r.mac[0], r.mac[1], r.mac[2], r.mac[3], r.mac[4], r.mac[5]);
+        }
+        uint32_t lost = s_nx_lost;
+        if (lost != lost_shown) { Serial.printf("[nx] lost=%lu\n", (unsigned long)lost); lost_shown = lost; }
+    }
+}
+
+static void nx_start(void)
+{
+    if (s_nx_q) return;
+    s_nx_q = xQueueCreate(48, sizeof(nx_rec_t));
+    if (!s_nx_q) return;
+    if (xTaskCreate(nx_task, "c5_nx", 3072, nullptr, 1, nullptr) != pdPASS) {
+        vQueueDelete(s_nx_q);
+        s_nx_q = nullptr;
+    }
+}
+
+/* Called from the recv callback for every frame, before any handler. */
+static void nx_note(const uint8_t *mac, const uint8_t *data, int len, int8_t rssi)
+{
+    if (!s_nx_q) return;
+    nx_rec_t r = {};
+    r.ms = millis();
+    memcpy(r.mac, mac, 6);
+    r.rssi = rssi;
+    r.len = (uint16_t)(len < 0 ? 0 : len);
+    if (len < (int)C5_HEADER_SZ) {
+        r.reason = NX_SHORT;
+    } else {
+        const c5_msg_t *m = (const c5_msg_t *)data;
+        r.version = m->version;
+        r.type = m->type;
+        r.seq = m->seq;
+        if (m->magic != C5_MAGIC)                                r.reason = NX_MAGIC;
+        else if (m->version != C5_VERSION)                       r.reason = NX_VERSION;
+        else if (m->payload_len > C5_PAYLOAD_MAX ||
+                 (int)(C5_HEADER_SZ + m->payload_len) > len)     r.reason = NX_PAYLOAD;
+        else                                                     r.reason = NX_OK;
+    }
+    if (xQueueSend(s_nx_q, &r, 0) != pdTRUE) s_nx_lost = s_nx_lost + 1;
+}
+#endif
+
 /* ESP-NOW recv callback signature differs by ESP-IDF major version.
  *   IDF 4.x (stock espressif32@6.7.0): void(const uint8_t *mac, data, len)
  *   IDF 5.x (pioarduino 55.x):         void(const esp_now_recv_info_t*, ...)
@@ -410,6 +499,9 @@ static void on_recv(const esp_now_recv_info_t *recv_info,
 static void on_recv(const uint8_t *mac, const uint8_t *data, int len)
 {
     int8_t rssi_now = 0;
+#endif
+#ifdef POSEIDON_DEBUG_C5
+    nx_note(mac, data, len, rssi_now);
 #endif
     /* v5: variable-length frame — validate the fixed header, then bound the
      * declared payload against what actually arrived before any handler reads
@@ -532,6 +624,9 @@ bool c5_begin(void)
         free(s_dets);   s_dets = nullptr;
         return false;
     }
+#ifdef POSEIDON_DEBUG_C5
+    nx_start();   /* before the callback, so the first frame is logged */
+#endif
     esp_now_register_recv_cb(on_recv);
 
     /* v5 rollout check: confirm ESP-NOW v2 is active on this (S3) side. v2 is

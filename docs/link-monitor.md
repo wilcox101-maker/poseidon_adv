@@ -42,7 +42,8 @@ Nothing found does a merged, decoded, cross-device view, so this is small and pu
 | Godzilla | Always: boot banner, `heap:` line, `[link] send FAIL ESP_ERR_...`. With `-DGZ_LINK_DIAG=1`: `[link] ... yo-ho-ho ok/FAIL \| sends ok= fail= \| ch= \| heap_int= min= blk=` per Yo-Ho-Ho and `[alert] raise/hide` | Send-failure deltas between Yo-Ho-Hos are flagged. Without the flag there is no per-Yo-Ho-Ho line, so Godzilla's Yo-Ho-Ho cadence is checked only through what the C5 logs. |
 
 Builds from before the Yo-Ho-Ho rename print `hello` / `HELLO` in these lines; the monitor reads both.
-| Hub (Cardputer) | boot banner, `[c5] RESP_STATUS`, `[c5] HS captured`, ESP-NOW version | Build with `-DPOSEIDON_DEBUG_C5` to add `[c5-tx] type= seq=` and per-peer `rc=`, which the TX→RX matching needs. |
+| Hub (Cardputer) | boot banner, `[c5] RESP_STATUS`, `[c5] HS captured`, ESP-NOW version | Flash the **`cardputer-linkdebug`** build (stock plus `-DPOSEIDON_DEBUG_C5`; CI uploads `single-cardputer-linkdebug`) to add `[c5-tx] type= seq=` with per-peer `rc=`, and the hub feed below. |
+| Hub feed (`cardputer-linkdebug`) | `[nx] rx t= type= seq= len= rssi= from=`, `[nx] drop t= reason= v= len= from=`, `[nx] lost=` | One line per ESP-NOW frame the hub receives or rejects. Flags a node the hub hasn't heard a Yo-Ho-Ho from in 12 s, any frame dropped for the wrong protocol version (a node still on v4), and matches each node reply to the hub command it answers by seq. |
 | Any | reset reason, Guru Meditation, abort, backtrace, brownout, watchdog, `ESP_ERR_*`, `NO_MEM`, ESP-IDF `E`/`W` lines | |
 
 Flags: Yo-Ho-Ho gaps (Trident over 25 s, Godzilla over 12 s; the hub evicts at 30 s), Yo-Ho-Ho or TX off
@@ -63,27 +64,28 @@ node tools/test_link_monitor.mjs
 
 ## Limits
 
-- It sees only what the firmware prints. The hub prints nothing when it **receives** a frame, so hub-side
-  receipt of Yo-Ho-Hos and detection batches (types 60/61) is invisible today.
+- It sees only what the firmware prints. The stock hub prints nothing when it **receives** a frame; the
+  `cardputer-linkdebug` build adds the hub feed. It costs a little Wi-Fi-task headroom, so it is a bench build.
 - Times are PC arrival times. USB CDC buffering adds a few milliseconds, so cross-board latency is
   approximate (good to roughly 10 ms, not to the frame).
 - The C5 prints only the first two bytes of the sender's MAC; the monitor resolves them against MACs
   boards print at boot (`wifi:mode : sta (...)`). The Arduino hub prints none by default.
 
-## Scoped, not built: hub feed and sniffer modes
+## Hub feed (built, 2026-12-09)
 
-**Hub feed** (best value, small firmware change, PSPE's call). Under the existing
-`POSEIDON_DEBUG_C5` flag, the hub's `on_recv` and `send_simple_cmd` print one compact line per frame:
+Under `POSEIDON_DEBUG_C5` (env `cardputer-linkdebug`), the hub's ESP-NOW receive callback copies a
+16-byte record per frame into a 48-entry queue with a zero timeout, and a priority-1 task prints it.
+The callback never waits on USB-CDC (the reason `[c5-tx]` is debug-only, POS-AUDIT-273); if the queue
+fills, the frame is counted and `[nx] lost=N` reports the total. Every frame is logged, 60/61
+batches included, since the queue absorbs the bursts.
 
 ```text
 [nx] rx t=<ms> type=<n> seq=<n> len=<n> rssi=<dBm> from=<mac>
-[nx] tx t=<ms> type=<n> seq=<n> len=<n> to=<mac|bcast> rc=<n>
+[nx] drop t=<ms> reason=<short|magic|version|payload> v=<n> len=<n> from=<mac>
+[nx] lost=<n>
 ```
 
-The monitor would then see every Yo-Ho-Ho and detection batch arrive at the hub, compute per-node
-Yo-Ho-Ho loss from the hub's own view, and match node TX to hub RX. Parsing is one more rule in the
-PARSER block. Rate limiting matters: Godzilla publishes batches every few hundred ms, so print
-types 60/61 as a once-a-second count rather than per frame.
+## Scoped, not built: sniffer modes
 
 **Air sniffer.** A spare ESP32 (S3 or C5) in promiscuous mode on channel 1, printing every ESP-NOW
 vendor action frame whose payload starts with the `POSE` magic, gives ground truth independent of

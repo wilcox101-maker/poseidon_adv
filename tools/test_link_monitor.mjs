@@ -145,6 +145,38 @@ t('engine: C5 learns the Godzilla MAC prefix from a 60/61 batch', () => {
   assert.equal(h.cat, 'yohoho'); assert.equal(h.dir, 'rx');
 });
 
+t('hub feed: [nx] lines', () => {
+  let e = classify('[nx] rx t=5000 type=1 seq=0 len=30 rssi=-41 from=7c:df:a1:00:11:22');
+  assert.equal(e.dir, 'rx'); assert.ok(e.hubFeed); assert.equal(e.type, 1); assert.equal(e.devMs, 5000);
+  assert.equal(identify('[nx] rx t=1 type=1 seq=0 len=30 rssi=-41 from=7c:df:a1:00:11:22').role, 'hub');
+  e = classify('[nx] drop t=6000 reason=version v=4 len=240 from=24:6f:28:aa:1a:2b');
+  assert.equal(e.sev, 'err'); assert.match(e.notes[0], /v4/);
+  e = classify('[nx] drop t=6000 reason=magic v=0 len=20 from=24:6f:28:aa:1a:2b');
+  assert.ok(!e.issue);
+  e = classify('[nx] lost=3');
+  assert.equal(e.sev, 'warn');
+});
+
+t('hub feed: node silence, Godzilla learning, reply matching', () => {
+  const g = new Engine();
+  g.addSource(1, {}); g.addSource(2, {});
+  g.ingest(1, '[POSEIDON] v0.9.3 (x) boot', 0);
+  g.ingest(2, 'POSEIDON GODZILLA node — P3', 0);
+  g.ingest(1, '[nx] rx t=100 type=61 seq=9 len=300 rssi=-50 from=7c:df:a1:00:11:22', 100);
+  const y = g.ingest(1, '[nx] rx t=200 type=1 seq=0 len=30 rssi=-50 from=7c:df:a1:00:11:22', 200);
+  assert.ok(y.notes.some(n => n === 'from Godzilla'));
+  const late = g.ingest(1, '[nx] rx t=20000 type=1 seq=0 len=30 rssi=-50 from=7c:df:a1:00:11:22', 20000);
+  assert.ok(late.issue && late.notes.some(n => /no Yo-Ho-Ho from this node/.test(n)));
+  assert.equal(g.tick(25000).length, 0);
+  const r = g.tick(33000);
+  assert.equal(r.length, 1); assert.equal(r[0].sum, 'NODE SILENT');
+  const tx = g.ingest(1, '[c5-tx] type=10 seq=44 peers=1 started=1 mode=1 ch=1', 40000);
+  const rp = g.ingest(1, '[nx] rx t=40010 type=40 seq=44 len=10 rssi=-45 from=24:6f:28:aa:1a:2b', 40015);
+  assert.equal(rp.link, tx.id);
+  assert.ok(rp.notes.some(n => /reply to CMD_PING seq 44, 15 ms/.test(n)));
+  assert.ok(tx.notes.some(n => /answered with RESP_PONG/.test(n)));
+});
+
 t('masking', () => {
   const m = new Masker();
   const a = m.mask('BSSID: 24:6F:28:AA:BB:CC ch 6 SSID: HomeNet-5G');

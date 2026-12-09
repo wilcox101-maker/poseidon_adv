@@ -20,6 +20,7 @@ jobs:
           - cardputer-launcher
           - cardputer-launcher-dual
           - cardputer-ota
+          - cardputer-linkdebug
           - godzilla
           - godzilla-amoled206
           - godzilla-es3c28p
@@ -77,7 +78,7 @@ jobs:
           b=.pio/build/$env
           mkdir -p single
           case "$env" in
-            cardputer|cardputer-ota|cardputer-launcher-dual) size=8MB ;;
+            cardputer|cardputer-ota|cardputer-launcher-dual|cardputer-linkdebug) size=8MB ;;
             godzilla-launcher|godzilla-es3c28p-launcher) size= ;;
             godzilla*) size=16MB ;;
             *) size= ;;

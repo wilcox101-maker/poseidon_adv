@@ -134,7 +134,7 @@ footer input[type=text]{flex:1;min-width:200px;font-family:var(--mono)}
       <ul>
         <li><b>Trident C5</b>: <code>c5_node: yo-ho-ho #N ch=C</code> (logged every second Yo-Ho-Ho, so every 10 s; older builds print <code>hello #N</code>), <code>cmd type=T seq=S from aa:bb:...</code> (S3→C5 commands; builds before #208 also logged Godzilla's Yo-Ho-Hos and 60/61 batches, which current builds drop at debug level), <code>unknown CMD</code>, scan busy and duplicate drops, <code>node_host_eth</code> link, IP and TIMESET lines.</li>
         <li><b>Godzilla</b>: boot banner, heap line and <code>[link] send FAIL ESP_ERR_...</code> always; built with <code>-DGZ_LINK_DIAG=1</code>, also one <code>[link] ... yo-ho-ho ok|FAIL | sends ok= fail= | ch= | heap_int=</code> line per Yo-Ho-Ho and <code>[alert] raise/hide</code>.</li>
-        <li><b>Hub</b>: boot banner, <code>[c5] RESP_STATUS</code>, <code>[c5] HS captured</code>, ESP-NOW version; with <code>-DPOSEIDON_DEBUG_C5</code> also <code>[c5-tx] type= seq=</code> and per-peer <code>rc=</code>, which lets the monitor match each command to the node that logged receiving it.</li>
+        <li><b>Hub</b>: boot banner, <code>[c5] RESP_STATUS</code>, <code>[c5] HS captured</code>, ESP-NOW version; with the <code>cardputer-linkdebug</code> build (<code>-DPOSEIDON_DEBUG_C5</code>) also <code>[c5-tx] type= seq=</code> with per-peer <code>rc=</code>, and the hub feed: <code>[nx] rx</code> for every ESP-NOW frame it receives and <code>[nx] drop</code> for every frame it rejects. That lets the monitor match commands to the node that logged them and replies to the command they answer, and see every node's Yo-Ho-Hos from the hub's side.</li>
         <li>Any board: resets and their reason, Guru Meditation, abort, backtraces, brownout, <code>ESP_ERR_*</code>, <code>NO_MEM</code>, ESP-IDF <code>E</code>/<code>W</code> lines.</li>
       </ul>
       <h3>What it flags</h3>
@@ -142,11 +142,12 @@ footer input[type=text]{flex:1;min-width:200px;font-family:var(--mono)}
         <li>A Yo-Ho-Ho that comes late: Trident over 25 s between logged Yo-Ho-Hos, Godzilla over 12 s. The hub drops a node after 30 s.</li>
         <li>Yo-Ho-Ho or command traffic on a channel other than 1, a Yo-Ho-Ho counter that went backwards (reboot), Godzilla sends that failed between two Yo-Ho-Hos.</li>
         <li>A command the hub sent (<code>[c5-tx]</code>) that no connected node logged within 3 s; an unknown command type; a non-zero send <code>rc</code>.</li>
+        <li>Hub feed: a node the hub has heard no Yo-Ho-Ho from for 12 s, a frame the hub dropped because the sender speaks an old protocol version, frames the hub could not log.</li>
         <li>Crashes, resets other than power-on, low internal heap (under 16 KB free or an 8 KB largest block).</li>
       </ul>
       <h3>Limits</h3>
       <ul>
-        <li>The monitor only sees what the firmware prints. The hub prints nothing on receive today, so hub-side receipt of Yo-Ho-Hos and detections is invisible; a hub feed line is scoped in <code>docs/link-monitor.md</code>.</li>
+        <li>The monitor only sees what the firmware prints. The stock hub prints nothing on receive; flash <code>cardputer-linkdebug</code> on the bench to get the hub feed.</li>
         <li>Time stamps are the PC's arrival time. USB buffering adds a few milliseconds, so cross-device latency is approximate.</li>
         <li>Saved logs without time stamps load in file order and are not checked for Yo-Ho-Ho gaps unless their lines carry ESP-IDF or <code>t=</code> times.</li>
       </ul>
@@ -470,6 +471,7 @@ const ROLE_INFO = {
 };
 const LINK_CHANNEL = 1;
 const CMD_TIMEOUT_MS = 3000;
+const HUB_YOHOHO_GAP_MS = 12000;   // every node sends a Yo-Ho-Ho every 5 s
 const HEAP_LOW_KB = 16, BLOCK_LOW_KB = 8;
 const CATS = ['yohoho', 'cmd', 'resp', 'det', 'link', 'alert', 'eth', 'boot', 'crash', 'log'];
 
@@ -503,7 +505,7 @@ function identify(line) {
   if ((m = line.match(/POSEIDON C5 Node '([^']+)' online/))) return {role: 'trident', name: m[1]};
   if (/\b(c5_node|node_host_eth): /.test(line)) return {role: 'trident'};
   if (/^\[(link|alert)\] /.test(line)) return {role: 'godzilla'};
-  if (/^\[(c5|c5-tx|c5_status|c5_pmkid|mesh|mesh-cmd)\] /.test(line)) return {role: 'hub'};
+  if (/^\[(c5|c5-tx|c5_status|c5_pmkid|mesh|mesh-cmd|nx)\] /.test(line)) return {role: 'hub'};
   if ((m = line.match(/^\s+board: (.+)$/))) return {variant: m[1].trim()};
   return null;
 }
@@ -613,6 +615,34 @@ function classify(line) {
   if (/^!! /.test(line)) { ev.sev = 'err'; ev.issue = true; ev.sum = 'ERROR'; return ev; }
 
   // ---- Hub (Cardputer, Arduino) ----
+  // Hub feed (cardputer-linkdebug / -DPOSEIDON_DEBUG_C5): one line per ESP-NOW frame received.
+  if ((m = line.match(/^\[nx\] rx t=(\d+) type=(\d+) seq=(\d+) len=(\d+) rssi=(-?\d+) from=([0-9a-f]{2}(?::[0-9a-f]{2}){5})/i))) {
+    const ti = typeInfo(+m[2]);
+    ev.cat = ti.kind === 'other' ? 'link' : ti.kind; ev.dir = 'rx'; ev.hubFeed = true;
+    ev.devMs = +m[1]; ev.type = +m[2]; ev.seq = +m[3]; ev.fromPrefix = m[6].toLowerCase();
+    ev.sum = 'HUB RX ' + ti.name + (ti.kind === 'yohoho' ? '' : ' seq ' + m[3]);
+    ev.notes.push(m[4] + ' B, ' + (+m[5] ? m[5] + ' dBm' : 'rssi n/a'));
+    if (!ti.known) { ev.sev = 'err'; ev.issue = true; ev.notes.push('type ' + m[2] + ' is not in protocol v' + PROTO.version); }
+    return ev;
+  }
+  if ((m = line.match(/^\[nx\] drop t=(\d+) reason=(\w+) v=(\d+) len=(\d+) from=([0-9a-f]{2}(?::[0-9a-f]{2}){5})/i))) {
+    ev.cat = 'link'; ev.dir = 'rx'; ev.hubFeed = true; ev.devMs = +m[1]; ev.fromPrefix = m[5].toLowerCase();
+    ev.sum = 'HUB DROP ' + m[2];
+    if (m[2] === 'version') {
+      ev.sev = 'err'; ev.issue = true;
+      ev.notes.push('sender speaks protocol v' + m[3] + ', the hub needs v' + PROTO.version + ': reflash that node from current master');
+    } else if (m[2] === 'magic') {
+      ev.notes.push('not a Poseidon frame (other ESP-NOW traffic on ch' + LINK_CHANNEL + ')');
+    } else {
+      ev.sev = 'warn'; ev.issue = true; ev.notes.push(m[4] + ' B frame failed the ' + (m[2] === 'short' ? 'header length' : 'payload length') + ' check');
+    }
+    return ev;
+  }
+  if ((m = line.match(/^\[nx\] lost=(\d+)/))) {
+    ev.cat = 'link'; ev.sev = 'warn'; ev.issue = true; ev.sum = 'HUB FEED LOST ' + m[1];
+    ev.notes.push('frames the hub received but could not log (queue full); totals since boot');
+    return ev;
+  }
   if ((m = line.match(/^\[POSEIDON\] (\S+) \(([^)]*)\) boot/))) { ev.cat = 'boot'; ev.sum = 'HUB BOOT ' + m[1]; return ev; }
   if ((m = line.match(/^\[POSEIDON\] boot heap free=(\d+) KB/))) { ev.cat = 'boot'; ev.sum = 'HEAP'; ev.heap = {free: +m[1] * 1024}; return ev; }
   if ((m = line.match(/^\[c5-tx\] type=(\d+) seq=(\d+) peers=(\d+) started=(\d+) mode=(\d+) ch=(\d+)/))) {
@@ -666,7 +696,9 @@ class Engine {
     this.events = [];
     this.issues = [];
     this.pending = new Map();   // "type:seq" -> tx event
-    this.prefixOwner = new Map(); // "aa:bb" MAC prefix -> source id
+    this.prefixOwner = new Map(); // "aa:bb" prefix or full MAC -> source id
+    this.heard = new Map();       // full MAC -> {last, flagged, hub} : Yo-Ho-Hos the hub logged ([nx])
+    this.hubTx = new Map();       // "src:seq" -> hub [c5-tx] event, for matching node replies
     this.nextId = 1;
     this.maxEvents = 100000;
     this.t0 = null;
@@ -710,7 +742,9 @@ class Engine {
 
     if (ev.cat === 'yohoho' && ev.dir === 'tx') this.onYohoho(s, ev);
     if (ev.dir === 'tx' && ev.seq !== undefined && ev.type >= 10 && ev.type <= 29) this.pending.set(ev.type + ':' + ev.seq, ev);
-    if (ev.dir === 'rx' && ev.seq !== undefined) this.onRx(s, ev);
+    if (ev.dir === 'tx' && ev.seq !== undefined && ev.type >= 10 && ev.type <= 29) { this.hubTx.set(id + ':' + ev.seq, ev); if (this.hubTx.size > 512) this.hubTx.delete(this.hubTx.keys().next().value); }
+    if (ev.hubFeed) this.onHubFeed(s, ev);
+    else if (ev.dir === 'rx' && ev.seq !== undefined) this.onRx(s, ev);
 
     if (ev.issue) this.addIssue(ev, ev.sum + (ev.notes.length ? ': ' + ev.notes.join('; ') : ''), ev.sev === 'err' ? 'err' : 'warn');
     this.events.push(ev);
@@ -764,11 +798,51 @@ class Engine {
         const gz = [...this.sources.values()].filter(o => o.role === 'godzilla');
         if (gz.length === 1) this.prefixOwner.set(ev.fromPrefix, gz[0].id);
       }
-      const owner = this.sources.get(this.prefixOwner.get(ev.fromPrefix));
-      if (owner && owner.id !== s.id) { ev.notes.push('from ' + owner.label); return; }
-      for (const o of this.sources.values()) {
-        if (o.id === s.id) continue;
-        for (const mac of o.macs) if (mac.startsWith(ev.fromPrefix)) { ev.notes.push('from ' + o.label); return; }
+      const owner = this.ownerOf(ev.fromPrefix, s.id);
+      if (owner) ev.notes.push('from ' + owner.label);
+    }
+  }
+  /* Which connected board owns this MAC (or "aa:bb" prefix)? Learned from boot
+   * "wifi:mode" lines and from 60/61 senders (only GODZILLA publishes those). */
+  ownerOf(mac, exceptId) {
+    const hit = k => k.startsWith(mac) || mac.startsWith(k);
+    for (const [k, id] of this.prefixOwner) if (id !== exceptId && hit(k)) return this.sources.get(id);
+    for (const o of this.sources.values()) {
+      if (o.id === exceptId) continue;
+      for (const k of o.macs) if (hit(k)) return o;
+    }
+    return null;
+  }
+  /* [nx] lines: what the hub itself received. */
+  onHubFeed(s, ev) {
+    const mac = ev.fromPrefix;
+    if ((ev.type === 60 || ev.type === 61) && ev.sev !== 'err' && !this.ownerOf(mac, s.id)) {
+      const gz = [...this.sources.values()].filter(o => o.role === 'godzilla');
+      if (gz.length === 1) this.prefixOwner.set(mac, gz[0].id);
+    }
+    const owner = this.ownerOf(mac, s.id);
+    if (owner) ev.notes.push('from ' + owner.label);
+    if (ev.type === 1 && !/DROP/.test(ev.sum)) {
+      const now = this.clock(s, ev);
+      const h = this.heard.get(mac) || {last: null, flagged: false, hub: s.id};
+      if (now !== null && h.last !== null && !h.flagged && now - h.last > HUB_YOHOHO_GAP_MS) {
+        ev.sev = 'warn'; ev.issue = true;
+        ev.notes.push('hub heard no Yo-Ho-Ho from this node for ' + ((now - h.last) / 1000).toFixed(1) + ' s (nodes send every 5 s; the hub drops a node after 30 s)');
+      }
+      if (now !== null) h.last = now;
+      h.flagged = false; h.hub = s.id;
+      this.heard.set(mac, h);
+    }
+    // A node's reply carries the seq of the command it answers.
+    const ti = typeInfo(ev.type);
+    if (ti.kind === 'resp' && ev.seq !== undefined) {
+      const tx = this.hubTx.get(s.id + ':' + ev.seq);
+      if (tx) {
+        const dt = ev.t - tx.t;
+        ev.link = tx.id; tx.link = tx.link || ev.id;
+        ev.notes.push('reply to ' + typeInfo(tx.type).name + ' seq ' + tx.seq + ', ' + dt + ' ms after TX');
+        if (!tx.notes.some(n => /^answered/.test(n))) tx.notes.push('answered with ' + ti.name + ' (+' + dt + ' ms)');
+        if (tx.sev === 'info') tx.sev = 'ok';
       }
     }
   }
@@ -787,6 +861,14 @@ class Engine {
       const ti = typeInfo(tx.type);
       raised.push(this.synthetic(tx.src, now, 'NO RX', 'warn',
         'no connected node logged ' + ti.name + ' seq ' + tx.seq + ' within ' + CMD_TIMEOUT_MS / 1000 + ' s', tx.id));
+    }
+    for (const [mac, h] of this.heard) {
+      const hub = this.sources.get(h.hub);
+      if (!hub || !hub.live || h.flagged || h.last === null || now - h.last <= HUB_YOHOHO_GAP_MS) continue;
+      h.flagged = true;
+      const owner = this.ownerOf(mac, h.hub);
+      raised.push(this.synthetic(h.hub, now, 'NODE SILENT', 'warn',
+        'hub has heard no Yo-Ho-Ho from ' + (owner ? owner.label + ' (' + mac + ')' : mac) + ' for ' + ((now - h.last) / 1000).toFixed(0) + ' s; it drops a node after 30 s'));
     }
     for (const s of this.sources.values()) {
       const gapMax = this.roleOf(s).yohohoGap;
