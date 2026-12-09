@@ -195,7 +195,7 @@
 <script src="assets/site.js"></script>
 <script>
 const BANDS = [
- { id:"wifi", name:"WiFi", sub:"2.4 GHz · ESP32-S3", chip:"802.11", acc:"#38bdf8", count:"17 tools",
+ { id:"wifi", name:"WiFi", sub:"2.4 GHz · ESP32-S3", chip:"802.11", acc:"#38bdf8", count:"21 tools",
    glyph:'<path d="M2 12c2-4 7-6 10-6s8 2 10 6M5 16c2-3 5-4 7-4s5 1 7 4M8 20c1-2 3-2 4-2s3 0 4 2M12 22v.01"/>',
    intro:"Scan, capture, and disrupt 2.4 GHz WiFi. The deauth core is built to actually land frames on-air.",
    tools:[
@@ -210,7 +210,7 @@ const BANDS = [
    {n:"Wardrive + GPS",w:"Maps WiFi networks as you walk or drive.",h:"Logs APs with GNSS coordinates to SD as Wigle-style CSV."},
    {n:"Argus — handshake-hunter gotchi",w:"An autonomous pet that hunts WiFi handshakes for you.",h:"RL channel-picker hops bands, fires deauths and captures handshakes unattended; mood sprite reflects hunt state; SD-persisted. Modes: HUNT / STEALTH / SURGICAL / STORM."},
  ]},
- { id:"ble", name:"Bluetooth LE", sub:"ESP32-S3 · NimBLE", chip:"BLE", acc:"#a78bfa", count:"15 tools",
+ { id:"ble", name:"Bluetooth LE", sub:"ESP32-S3 · NimBLE", chip:"BLE", acc:"#a78bfa", count:"18 tools",
    glyph:'<path d="M6 3h3l2 3 3-4 2 4 2-2v16h-12z M10 8v8 M13 8v8"/>',
    intro:"Identify, spam, clone, and probe BLE — including a real CVE check.",
    tools:[
@@ -225,7 +225,7 @@ const BANDS = [
    {n:"Clone",w:"Mimics a target BLE device's advertisement.",h:"Captures and re-broadcasts the advertising payload/address."},
    {n:"Flood",w:"Saturates an area with BLE advertisements.",h:"High-rate advertising across many randomized addresses."},
  ]},
- { id:"subghz", name:"Sub-GHz", sub:"CC1101 · 300–928 MHz", chip:"CC1101", acc:"#fbbf24", count:"10 tools",
+ { id:"subghz", name:"Sub-GHz", sub:"CC1101 · 300–928 MHz", chip:"CC1101", acc:"#fbbf24", count:"9 tools",
    glyph:'<path d="M3 12h4l2-8 4 16 2-8h6"/>',
    intro:"Capture, decode, and replay garage/car/sensor remotes, plus a big signal library.",
    tools:[
@@ -265,7 +265,7 @@ const BANDS = [
    {n:"GPS fix",w:"Shows where you are.",h:"Live page from the ATGM336H: lat, lon, alt, sats, HDOP, speed, UTC. A background NMEA poller runs from boot and tags wardrive, LoRa beacon and detection logs."},
    {n:"SATCOM",w:"Tracks satellites overhead.",h:"TLE auto-fetch from Celestrak, ISS / Tiangong / NOAA / ham favourites, polar skyplot with az/el/lat/lon/alt, next-24 h passes above 10°. Observer from GPS, time from NTP or GPS (SGP4)."},
  ]},
- { id:"network", name:"LAN / Network", sub:"STA + SaltyJack", chip:"Wi-Fi STA", acc:"#f59e0b", count:"18 tools",
+ { id:"network", name:"LAN / Network", sub:"STA + SaltyJack", chip:"Wi-Fi STA", acc:"#f59e0b", count:"28 tools",
    glyph:'<path d="M4 6h16v12H4z M4 10h16 M8 14h2 M12 14h2 M16 14h2"/>',
    intro:"LAN tools on the Wi-Fi STA link, including the SaltyJack credential arsenal. W5500 Ethernet is in development.",
    tools:[
@@ -281,7 +281,7 @@ const BANDS = [
    {n:"SaltyJack — WPAD NTLM",w:"Tricks Windows into handing over proxy creds.",h:"Serves a PAC file on :80 + HTTP 407 Proxy-Authenticate; domain clients auto-authenticate."},
    {n:"SaltyJack — on-device cracker",w:"Cracks captured NTLMv2 hashes on the device itself.",h:"Pure-C HMAC-MD5 wordlist runner over hashcat-5600 lines — no PC tether."},
  ]},
- { id:"ir", name:"IR · BadUSB · System", sub:"ESP32-S3", chip:"IR / USB", acc:"#7dd3fc", count:"12 tools",
+ { id:"ir", name:"IR · BadUSB · System", sub:"ESP32-S3", chip:"IR / USB", acc:"#7dd3fc", count:"26 tools",
    glyph:'<path d="M4 4h16v16H4z M8 8h8v2H8z M8 12h8v2H8z M8 16h4v2H8z"/>',
    intro:"HID payloads, IR remotes, and the pocket utilities that make it a daily-carry.",
    tools:[
