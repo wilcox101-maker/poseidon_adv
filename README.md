@@ -30,6 +30,19 @@ POSEIDON is a keyboard-first RF / embedded-security lab for the M5Stack Cardpute
 
 Active node + passive node + keyboard host, one protocol, is the genuinely new part. It's **passive by default wherever it can be, authorized-use-only always**, and runs on hardware with **no PSRAM**. Where the others still lead — NFC/RFID depth, on-device scripting — is tracked honestly in [the capability-gap notes](docs/proposals/2026-12-02-halehound-gap-rfid-nfc.md); this isn't a "better than" claim, it's a different shape.
 
+## On the bench
+
+Real photos of the hardware running this firmware. Nearby network names are blurred.
+
+<p align="center"><img src="docs/assets/bench/bench-overview.jpg" width="820" alt="Cardputer ADV hub, GODZILLA node and TRIDENT C5 rig in a field case"></p>
+
+The kit in its field case: the Cardputer ADV hub (left), a GODZILLA node on the 2.8″ ES3C28P (right) and the TRIDENT ESP32-C5 on a breadboard (top).
+
+| Cardputer hub: dual-band scan | GODZILLA ES3C28P: SIGNALS | TRIDENT C5 + W5500 Ethernet rig |
+| :---: | :---: | :---: |
+| <img src="docs/assets/bench/cardputer-dualband-scan.jpg" width="300" alt="Cardputer ADV dual-band Wi-Fi scan list"> | <img src="docs/assets/bench/godzilla-es3c28p-signals.jpg" width="180" alt="GODZILLA ES3C28P SIGNALS page"> | <img src="docs/assets/bench/trident-c5-ethernet-rig.jpg" width="300" alt="ESP32-C5 board wired to a W5500 Ethernet module"> |
+| 2.4 GHz and 5 GHz access points in one list, the 5 GHz side scanned by the TRIDENT C5 (bench pass POS-AUDIT-125). | Live BLE, Wi-Fi and Find My contacts ranked by signal strength (ES3C28P bench pass, see CHANGELOG). | Node-host bench rig for wired Ethernet. Bring-up is in progress and not yet bench-verified. |
+
 ## GODZILLA — the new detection node
 
 **GODZILLA** is a second POSEIDON node: a passive, full-UI **detection head** with its own touch screen. It scans Wi-Fi and BLE on its own 2.4 GHz radio, classifies what it hears with Poseidon's shared classifiers (Flock-style surveillance cameras, Remote ID drones, AirTag / Find My / Tile / SmartTag trackers, iBeacons), shows it on its own screen, and **publishes every detection to the Cardputer over ESP-NOW v2**. The Cardputer merges detections from every GODZILLA in range — `Nodes (5) → x  GODZILLA dets`. It joins the fabric additively (detection types 60/61 on wire v5): no flag day, and the TRIDENT C5's on-air format is untouched.
