@@ -615,7 +615,7 @@ const RADIO=[
  {k:"s",l:"Sub-GHz",h:"CC1101 scan/record/replay",w:"CC1101 sub-GHz radio: frequency scanner with decode, RAW record, .sub replay, spectrum and waterfall, brute force and jammer.",c:SUBGHZ},
  {k:"n",l:"nRF24",h:"2.4 GHz spectrum/MouseJack/jam",w:"nRF24L01+ 2.4 GHz radio: spectrum analyzer, MouseJack sniff and inject, BLE spam, band jammer and a hot/cold finder.",c:NRF24},
  {k:"g",l:"GPS fix",h:"Live GNSS position page",w:"Shows the current GNSS fix from the GPS module: lat, lon, alt, sats, HDOP, speed and UTC.",d:"Local receiver only, no network exposure."},
- {k:"t",l:"SATCOM",h:"Satellite tracker (TLE + SGP4)",w:"Live satellite tracking: auto-fetches TLEs, runs SGP4 and shows a polar skyplot with az/el and next-pass predictions for ISS, NOAA and ham birds.",d:"Passive tracking of public orbital data, nothing to defend."},
+ {k:"t",l:"SATCOM",h:"Node tracker (TLE + SGP4)",w:"Live node tracking: auto-fetches TLEs, runs SGP4 and shows a polar skyplot with az/el and next-pass predictions for ISS, NOAA and ham birds.",d:"Passive tracking of public orbital data, nothing to defend."},
 ];
 const HUNT=[
  {k:"b",l:"BLE tracker",h:"Geiger-style BLE tracker hunt",w:"Geiger-style proximity hunt homing in on a chosen BLE tracker.",d:"Defensive, locate a tracker planted on you."},
@@ -668,7 +668,7 @@ const ROOT={l:"POSEIDON",c:[
  {k:"u",l:"BadUSB",h:"USB-HID runner + 165+ payloads",acc:"#f59e0b",w:"USB-HID keyboard emulator, appears as a real keyboard and types DuckyScript payloads; 165+ built-in and per-OS scripts plus a prank reel.",c:BADUSB},
  {k:"n",l:"Network",h:"Port scan / ping / DNS / connect",acc:"#fb923c",w:"LAN tools that need a WiFi join first, port scan, ping, DNS, recon, UPnP and CCTV discovery and DHCP / WPAD / Autodiscover attacks.",c:NET},
  {k:"j",l:"SaltyJack",h:"LAN attack suite (homage 7h30th3r0n3)",acc:"#f87171",w:"LAN credential-attack suite (homage to @7h30th3r0n3), DHCP starvation, rogue DHCP, LLMNR/NBNS Responder, WPAD NTLM harvest and an on-device cracker.",c:SALTY},
- {k:"r",l:"Radio",h:"LoRa sub-GHz + GNSS (CAP-LoRa)",acc:"#34d399",w:"Sub-GHz LoRa and GPS from the CAP-LoRa hat plus CC1101 and nRF24 radios, scan, record and replay, analyze and satellite tracking.",c:RADIO},
+ {k:"r",l:"Radio",h:"LoRa sub-GHz + GNSS (CAP-LoRa)",acc:"#34d399",w:"Sub-GHz LoRa and GPS from the CAP-LoRa hat plus CC1101 and nRF24 radios, scan, record and replay, analyze and node tracking.",c:RADIO},
  {k:"o",l:"Tools",h:"Flashlight / stopwatch / dice",acc:"#7fe7ff",w:"Utilities in the Flipper tradition, the unified RF proximity hunter plus flashlight, stopwatch, dice, morse, MAC randomizer and more.",c:TOOLS},
  {k:"m",l:"Mesh",h:"PigSync ESP-NOW peer mesh",acc:"#22d3ee",w:"ESP-NOW presence mesh, broadcast name, heap and GPS to nearby POSEIDON devices; the foundation for the multi-device C2 concept.",c:MESH},
  {k:"5",l:"Nodes",h:"Remote 5GHz + Zigbee via C5",acc:"#2dd4bf",w:"Control ESP32-C5 drop-nodes over ESP-NOW, the only ESP chip with 5 GHz WiFi and 802.15.4, enabling remote 5 GHz scan, deauth and PMKID plus Zigbee sniff.",c:C5},
@@ -695,7 +695,7 @@ function classify(it){
  if(/prank|tv-b-gone|torture|scramble|roulette|\bchaos\b|rickroll|gaslight/.test(s))return "prank";
  if(/detect|defmon|guard|geiger|hot\/cold|locator|finder|jam detect|honeypot|deception|surveil|monitor|awareness|defensive|defense/.test(s))return "defense";
  if(/deauth|evil|portal|karma|spam|inject|flood|jammer|\bjam\b|brute|rogue|starv|poison|responder|wpad|autodiscover|mousejack|hijack|nuke|crack|pmkid|handshake|dead drop|exploit|payload|spoof|clone|mitm|bad-?kb|blueducky|sourapple|whisperpair|attack/.test(s))return "attack";
- if(/scan|sniff|spectrum|analyz|wardrive|probe|roster|listen|discover|recon|waterfall|passive|\blog\b|tracker|drone rid|find my|satellite|\bgps\b|\bsat\b|beacon|mesh|node/.test(s))return "passive";
+ if(/scan|sniff|spectrum|analyz|wardrive|probe|roster|listen|discover|recon|waterfall|passive|\blog\b|tracker|drone rid|find my|node|\bgps\b|\bsat\b|beacon|mesh|node/.test(s))return "passive";
  return "utility";
 }
 // ---- screensaver registry (ids match drawSaver switch) ----

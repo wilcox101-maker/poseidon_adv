@@ -54,35 +54,37 @@
   <p class="lede">POSEIDON is Evil0ctopus's firmware; this fork starts from upstream <b>v0.8.1</b>, and its <b>Commit #1</b> landed on <b>2026-11-04</b>. Everything from v0.9.0 on is work done since then, highlighted below. Versions and dates come from <a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md">CHANGELOG.md</a>.</p>
 </header>
 
+<!-- BEGIN GENERATED ROADMAP (tools/gen_roadmap.py) -->
 <div class="console-strip">
   <div class="console-bar">
     <span class="ck">[TIMELINE]</span>
     <span>commit #1=<span class="nm">2026-11-04 @ v0.8.1</span></span>
     <span>since=<span class="nm">v0.9.0 → v0.9.3</span></span>
     <span>current=<span class="ck">v0.9.3</span></span>
-    <span>next=<span class="vk">v0.9.4 Nodes + Yo-Ho-Ho</span></span>
+    <span>next=<span class="vk">v0.9.4 (unreleased)</span></span>
+    <span>source=<span class="nm">CHANGELOG.md</span></span>
     <span class="blink">▸</span>
   </div>
 </div>
 
-
 <section style="padding-top:1.5rem;">
   <div class="section-label reveal" style="color:#3b8cff">SINCE COMMIT #1 · 2026-11-04</div>
   <h2 class="section-title reveal">Progress since the fork</h2>
-  <p class="section-desc reveal">Upstream is the base and is credited throughout. These are the releases cut on this fork, each from CHANGELOG.md.</p>
+  <p class="section-desc reveal">Upstream is the base and is credited throughout. Each card is generated from CHANGELOG.md; the next card is its Unreleased section.</p>
   <div class="feature-grid">
-    <div class="feature-card reveal"><div class="fc-head"><h3>v0.8.1 · 2026-10-29 · fork base</h3></div><p>The upstream release this fork starts from: Hydra RF cap pin map, chip-select idle, GPS restore.</p></div>
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.8.1 · 2026-10-29 · fork base</h3></div><p>Fork revision. Hydra pin map; Chip-select idle; GPS restore. <a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#081---2026-10-29">CHANGELOG</a></p></div>
     <div class="feature-card reveal"><div class="fc-head"><h3>Commit #1 · 2026-11-04</h3></div><p>First commit on the fork: PlatformIO build + native-test CI workflow (<a href="https://github.com/wilcox101-maker/poseidon_adv/commit/0a12f4d">0a12f4d</a>).</p></div>
-    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.0 · 2026-11-05</h3></div><p>TRIDENT ESP32-C5 node over ESP-NOW: 5 GHz scan and PMKID, Zigbee sniff, reproducible C5 <code>libnet80211</code> patch, C5 hardening (POS-AUDIT-119 to 126).</p></div>
-    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.1 · 2026-11-05</h3></div><p>C5 Tier 1 passive suite (probe sniff, deauth detect, client hunt, activity sweep) and a read-only diagnostics screen.</p></div>
-    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.2 · 2026-11-16</h3></div><p>C5 Tier 2 command surface; ESP-NOW v2 wire v5 (variable-length frames, 1024-byte payload); C5 in CI with native tests.</p></div>
-    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.3 · 2026-12-04</h3></div><p>GODZILLA detection node on three ESP32-S3 boards (ES3C28P bench-verified); ESP-NOW v5 proven on silicon with all three boards (POS-AUDIT-127).</p></div>
-    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.4 · next, not tagged</h3></div><p>Node naming and the Yo-Ho-Ho hello (wire-compatible), C5 wired-Ethernet web UI (in development, not bench-verified), The Dock web flasher fed by CI.</p></div>
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.0 · 2026-11-05</h3></div><p>TRIDENT C5-node release. Reproducible C5 deauth-blob patch — <code>tools/patch_libnet80211.sh</code>; Feature inventory; C5 deauth had no stop path (POS-AUDIT-119). <a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#090---2026-11-05">CHANGELOG</a></p></div>
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.1 · 2026-11-05</h3></div><p>Phase 1 Tier 1 release: the passive C5 node features and their Cardputer UI, plus a C5 diagnostics screen and a dashboard-radar cleanup. <a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#091---2026-11-05">CHANGELOG</a></p></div>
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.2 · 2026-11-16</h3></div><p>Release that completes the C5 command surface, lands the ESP-NOW v2 (wire v5) flag day and the master TX-arm safety system, and brings in the first wave of PUIE UI work. <a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#092---2026-11-16">CHANGELOG</a></p></div>
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.3 · 2026-12-04</h3></div><p>The <b>GODZILLA detection node</b> (passive Wi-Fi/BLE head on three ESP32-S3 touch boards, publishing to the Cardputer over ESP-NOW v2), the <b>TX-arm interlock removal</b>, and the first <b>ESP-NOW v5-on-silicon</b> bench pass (A-C, POS-AUDIT-127). <a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#093---2026-12-04">CHANGELOG</a></p></div>
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.4 · next, not tagged</h3></div><p>Demo page in the fork's Tide look; The Dock serves current CI builds; C5 NODE-HOST Ethernet observability + static-IP fallback (bench). (+25 more) <a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#unreleased">CHANGELOG</a></p></div>
   </div>
 </section>
 
 <section style="padding-top:1rem;">
   <div class="section-label reveal" style="color:#94a3b8">BEFORE THE FORK · UPSTREAM HISTORY</div>
+  <p class="section-desc reveal">Every release in CHANGELOG.md up to the fork base, oldest first.</p>
   <div class="roadmap">
 
     <div class="rm-item shipped reveal-left">
@@ -92,33 +94,8 @@
           <span class="rm-date">2026-04-14</span>
           <span class="rm-tag shipped">Shipped</span>
         </div>
-        <div class="rm-title">First tagged release — the foundation</div>
-        <div class="rm-body">
-          Every radio band brought online. Full menu shell with slide transitions. Hokusai splash. 90+ features across WiFi, BLE, sub-GHz, LoRa, nRF24, IR, net attacks, BadUSB, theme engine, Argus gotchi. Initial C5 satellite scaffolding (not yet end-to-end — that lands in v0.5).
-        </div>
-      </div>
-    </div>
-
-    <div class="rm-item shipped reveal-left">
-      <div class="rm-card">
-        <div class="rm-head">
-          <span class="rm-ver">v0.2.0</span>
-          <span class="rm-date">2026-04-17</span>
-          <span class="rm-tag shipped">Shipped</span>
-        </div>
-        <div class="rm-title">Deauth correctness + LoRa stability</div>
-        <div class="rm-body">
-          Two back-to-back audits landed simultaneously — deauth wasn't kicking clients, LoRa was hard-rebooting the device. Both classes of bug found, fixed, reviewed, shipped.
-          <ul>
-            <li>Deauth: <code>addr1</code> bug fixed across 4 sites + Argus, shared frame builder with correct 802.11-2016 Sequence Control encoding</li>
-            <li>Deauth + disassoc pair with per-frame seq increment, client sniffer feeding alternating broadcast/unicast rounds</li>
-            <li>PMF / WPA3 / WPA2-Enterprise warning + driver-level TX drop counter</li>
-            <li>LoRa bandwidth unit fixed (kHz directly, not divided by 1000)</li>
-            <li>PI4IOE antenna switch driven directly via <code>M5.In_I2C</code>, bypassing a broken M5 expander API that was LoadProhibited-panic'ing the device</li>
-            <li>Null-radio boot-loop eliminated — <code>lora_radio()</code> returns a dummy instead of <code>esp_restart()</code></li>
-            <li>LoRa spectrum analyzer rewritten — no more 210-retune sweep per frame, real packet capture with RSSI/SNR/size overlay</li>
-          </ul>
-        </div>
+        <div class="rm-title">Core shell · Visuals · WiFi arsenal</div>
+        <div class="rm-body">First tagged release. <ul><li>Core shell</li><li>Visuals</li><li>WiFi arsenal</li><li>BLE arsenal</li><li>Network tools</li><li>Triton</li><li>C5 companion</li><li>Other</li></ul><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#010---2026-04-14">Full entry in CHANGELOG.md</a></div>
       </div>
     </div>
 
@@ -126,21 +103,11 @@
       <div class="rm-card">
         <div class="rm-head">
           <span class="rm-ver">v0.3.0</span>
-          <span class="rm-date">Shipped</span>
-          <span class="rm-tag shipped">Released</span>
+          <span class="rm-date">2026-04-17</span>
+          <span class="rm-tag shipped">Shipped</span>
         </div>
-        <div class="rm-title">Meshtastic node + SFX engine</div>
-        <div class="rm-body">
-          POSEIDON becomes a full Meshtastic participant — send, receive, page, show up on the mesh.
-          <ul>
-            <li>Hand-rolled minimal protobuf for MeshPacket / Data / User / Position</li>
-            <li>AES-CTR-128 with default LongFast PSK (nonce counter at bytes 12-15 — byte-exact vs fw v2.7.23)</li>
-            <li>Broadcast text + direct-to-node (paging) + position reporting</li>
-            <li>Live node roster with long/short names, SNR, hops, last-seen, GPS pin</li>
-            <li>Tron-style cyberpunk SFX engine with NVS-persisted volume (boot jingle, menu clicks, attack cues, warn/bad)</li>
-            <li>SaltyJack phase-1: DHCP Starvation shipped standalone</li>
-          </ul>
-        </div>
+        <div class="rm-title">Meshtastic node (full participant) · Mesh Chat · Mesh Nodes</div>
+        <div class="rm-body"><ul><li>Meshtastic node (full participant)</li><li>Mesh Chat</li><li>Mesh Nodes</li><li>Mesh Page</li><li>Mesh Pos</li><li>LoRa spectrum rewrite + freeze + ESC (2026-04-17)</li><li>LoRa PI4IOE antenna switch + boot loop (2026-04-17)</li><li>WiFi deauth correctness (2026-04-17)</li></ul><p>+1 more in the full entry.</p><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#030---2026-04-17">Full entry in CHANGELOG.md</a></div>
       </div>
     </div>
 
@@ -148,21 +115,35 @@
       <div class="rm-card">
         <div class="rm-head">
           <span class="rm-ver">v0.4.0</span>
-          <span class="rm-date">Shipped 2026-04-19</span>
-          <span class="rm-tag shipped">Released</span>
+          <span class="rm-date">2026-04-19</span>
+          <span class="rm-tag shipped">Shipped</span>
         </div>
-        <div class="rm-title">Deauth actually lands · SaltyJack · NimBLE 2.x · pioarduino IDF 5.5.4</div>
-        <div class="rm-body">
-          The release where deauth frames finally TX on-air, a full <b>RaspyJack</b> LAN arsenal lands, and the whole BLE stack migrates to NimBLE 2.x.
-          <ul>
-            <li><b>Deauth on-air.</b> The real blocker was <code>ieee80211_raw_frame_sanity_check</code> inside libnet80211.a — not the interface, not the mode, not the silent-AP pattern. Bypassed with a 5-line link-time symbol override + one linker flag. Credit to <a href="https://github.com/GANESH-ICMC/esp32-deauther" target="_blank" rel="noopener">GANESH-ICMC</a> for the original trick. Verified on-device: 800/800 frames TX'd, target kicks in seconds.</li>
-            <li><b>SaltyJack = RaspyJack port.</b> Direct port of <a href="https://github.com/7h30th3r0n3/Raspyjack" target="_blank" rel="noopener">@7h30th3r0n3</a>'s RaspyJack + Evil-M5Project — DHCP Starve, Rogue DHCP (STA + AP), Responder (LLMNR/NBT-NS/SMB NTLMv2), WPAD PAC harvest, on-device NTLMv2 cracker. Custom pirate UX, 16×16 sprite pack, full-screen boot splash. Press <code>j</code>.</li>
-            <li><b>NimBLE 2.x migration.</b> 1.4.1 crashed at BLE init on Core 3.3.8. Bumped to 2.3.9 and migrated 13 BLE feature files — callbacks take <code>NimBLEConnInfo&amp;</code>, scan signatures changed, HID accessors renamed, et al.</li>
-            <li><b>Platform on pioarduino.</b> <code>platform-espressif32@55.03.38</code> (Arduino 3.3.8 / IDF 5.5.4) + <code>bruce_esp32-arduino-libs-20260123</code> for stack parity with Bruce.</li>
-            <li><b>W5500 SPI Ethernet netif — in development.</b> We are building the driver so SaltyJack can run on a wired lwIP netif; today SaltyJack uses Wi-Fi STA. See <a href="saltyjack-networking.html">SaltyJack networking</a>.</li>
-            <li>Build runs from WSL2 / native Linux (pioarduino's installer trips on Git Bash MSys markers).</li>
-          </ul>
+        <div class="rm-title">deauth frames actually TX on-air · NimBLE 2.x migration (13 files) · full platform migration</div>
+        <div class="rm-body"><ul><li>deauth frames actually TX on-air</li><li>NimBLE 2.x migration (13 files)</li><li>full platform migration</li><li>SaltyJack LAN attack suite (phase 1)</li><li>SaltyJack LAN attack suite (phase 1)</li><li>SaltyJack ▸ About</li><li>SaltyJack ▸ DHCP Starve</li></ul><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#040---2026-04-19">Full entry in CHANGELOG.md</a></div>
+      </div>
+    </div>
+
+    <div class="rm-item shipped reveal-left">
+      <div class="rm-card">
+        <div class="rm-head">
+          <span class="rm-ver">v0.4.1</span>
+          <span class="rm-date">2026-04-20</span>
+          <span class="rm-tag shipped">Shipped</span>
         </div>
+        <div class="rm-title">WhisperPair probe (CVE-2025-36911)</div>
+        <div class="rm-body"><ul><li>WhisperPair probe (CVE-2025-36911)</li></ul><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#041---2026-04-20">Full entry in CHANGELOG.md</a></div>
+      </div>
+    </div>
+
+    <div class="rm-item shipped reveal-left">
+      <div class="rm-card">
+        <div class="rm-head">
+          <span class="rm-ver">v0.4.2</span>
+          <span class="rm-date">2026-04-20</span>
+          <span class="rm-tag shipped">Shipped</span>
+        </div>
+        <div class="rm-title">three-tier polish pass (15 items) · Wardrive AP table now public · Triton seeds from wardrive on entry</div>
+        <div class="rm-body"><ul><li>three-tier polish pass (15 items)</li><li>Wardrive AP table now public</li><li>Triton seeds from wardrive on entry</li><li>wifi_pmkid seeds from wardrive too</li><li>Sub-GHz last-capture global</li><li>nRF24 last-device global</li><li>In-feature <code>?</code> help</li><li>TRIDENT <code>status</code> command</li></ul><p>+6 more in the full entry.</p><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#042---2026-04-20">Full entry in CHANGELOG.md</a></div>
       </div>
     </div>
 
@@ -170,13 +151,11 @@
       <div class="rm-card">
         <div class="rm-head">
           <span class="rm-ver">v0.4.3</span>
-          <span class="rm-date">Shipped 2026-04-20</span>
+          <span class="rm-date">2026-04-20</span>
           <span class="rm-tag shipped">Shipped</span>
         </div>
-        <div class="rm-title">Sub-GHz actually transmits · WhisperPair CVE probe · Jam Detect · HUNT bundle</div>
-        <div class="rm-body">
-          Four consecutive drops across two days. Record / replay / broadcast finally fire the radio (native <code>rmt_tx.h</code> / <code>rmt_rx.h</code>). WhisperPair CVE-2025-36911 detector with real secp256r1 ECDH lands (credit COSIC @ KU Leuven). Sub-GHz Jam Detect RSSI monitor ships as peer to the WiFi deauth detector. Unified Tools → Hunt submenu. TRIDENT protocol grows <code>status</code> + <code>loot</code> commands. Meshtastic <code>!poseidon</code> command parser. Scan CSV export everywhere. Cross-feature state handoff (wardrive → Triton / PMKID). In-feature <code>?</code> help. Theme persistence + WhisperPair scan fixes.
-        </div>
+        <div class="rm-title">Sub-GHz record / replay / broadcast actually transmit · release assets</div>
+        <div class="rm-body"><ul><li>Sub-GHz record / replay / broadcast actually transmit</li><li>release assets</li></ul><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#043---2026-04-20">Full entry in CHANGELOG.md</a></div>
       </div>
     </div>
 
@@ -184,13 +163,11 @@
       <div class="rm-card">
         <div class="rm-head">
           <span class="rm-ver">v0.5.0</span>
-          <span class="rm-date">Shipped 2026-04-21</span>
+          <span class="rm-date">2026-04-21</span>
           <span class="rm-tag shipped">Shipped</span>
         </div>
-        <div class="rm-title">TRIDENT (C5 satellite) · 5 GHz deauth · LoRa end-to-end · flicker killed · M5 Launcher</div>
-        <div class="rm-body">
-          The ESP32-C5 companion node (<b>TRIDENT</b>) lands as a proper peripheral over ESP-NOW — 5 GHz deauth targeted + broadcast (binary patch bypassing <code>ieee80211_raw_frame_sanity_check</code> in <code>libnet80211.a</code>), 802.15.4 Zigbee sniffer, 5 GHz PMKID capture, dual-band WiFi scan with auth column. One-click WebSerial flasher on the install page (<code>esp-web-tools@10.2.0</code>). LoRa SX1262 now works end-to-end on the CAP-LoRa1262 hat: BUSY pin wired into RadioLib, shared HSPI with SD, antenna switch order fixed, <code>setCurrentLimit(140)</code>. Every live screen (<code>wifi_scan</code>, <code>ble_scan</code>, <code>wifi_clients</code>, <code>wifi_spectrum</code>, the C5 dashboards) is flicker-free — state caching across the board. bmorcelli Launcher integration ships as a second PIO env (<code>cardputer-launcher</code>) that links into <code>ota_0</code> at <code>0x170000</code>.
-        </div>
+        <div class="rm-title">TRIDENT (ESP32-C5 companion satellite over ESP-NOW) · 5 GHz deauth · 802.15.4 Zigbee sniffer</div>
+        <div class="rm-body"><ul><li>TRIDENT (ESP32-C5 companion satellite over ESP-NOW)</li><li>5 GHz deauth</li><li>802.15.4 Zigbee sniffer</li><li>5 GHz PMKID capture</li><li>Full-band WiFi scan</li><li>M5 Launcher integration</li><li>LoRa end-to-end on CAP-LoRa1262</li><li>Do not create a second <code>SPIClass</code></li></ul><p>+6 more in the full entry.</p><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#050---2026-04-21">Full entry in CHANGELOG.md</a></div>
       </div>
     </div>
 
@@ -198,13 +175,11 @@
       <div class="rm-card">
         <div class="rm-head">
           <span class="rm-ver">v0.6.0</span>
-          <span class="rm-date">Shipped 2026-05-28</span>
+          <span class="rm-date">2026-05-28</span>
           <span class="rm-tag shipped">Shipped</span>
         </div>
-        <div class="rm-title">Argus mood sprite · six themes · ambient motion · raw-IDF AP path · BLE cooperative tick · C5 protocol v3</div>
-        <div class="rm-body">
-          The biggest single drop since 0.5.0. Argus finally has a real character — a 96x96 <b>mood sprite</b> with twelve mood portraits (Watching, Pleased, Annoyed, Resigned, Calculating, Old Fury, Sleeping…) that maps live to hunt state. Six themes ship (POSEIDON / MATRIX / E-INK / SYNTHWAVE / PHANTOM / BLOOD), seven idle screensavers keyed off the active theme, carousel menu style with cyberpunk pictographs, ambient procedural motion painted under every menu draw. WiFi raw-TX moves to STA mode with a <code>-Wl,-zmuldefs</code> linker override of <code>ieee80211_raw_frame_sanity_check</code> (Bruce-libs-safe). Portal gets a real raw-IDF AP recipe that actually broadcasts. BLE features (Sour Apple, Spam, Karma, Flood, FindMy) move from broken <code>xTaskCreate</code> to a cooperative tick pattern that actually fires. IR LED polarity finally corrected (active-HIGH, not active-LOW), full Samsung Smart Remote keymap (~40 buttons) verified against Flipper-IRDB. <b>New features:</b> AP Signal Test, Evil Twin, BLE BlueDucky, SATCOM Tracker (SGP4 + baked TLEs), Drone Remote ID (ASTM F3411), Surveillance Hunter (Flock + Raven detection), Defensive Monitor, four nRF52 hat features. <b>C5:</b> protocol v3 with 5G scan terminator fix. <b>Removed:</b> OTA Update (M5Burner / web flasher cover the same ground without partition complexity).
-        </div>
+        <div class="rm-title">Argus mood sprite for Triton · WiFi raw-TX path moved to STA mode · BLE cooperative tick pattern</div>
+        <div class="rm-body">The biggest single drop since 0.5.0. <ul><li>Argus mood sprite for Triton</li><li>WiFi raw-TX path moved to STA mode</li><li>BLE cooperative tick pattern</li><li>WiFi Portal raw-IDF AP recipe</li><li>IR LED active-HIGH polarity fixed</li><li>Samsung Smart Remote codes verified</li><li>AP Signal Test</li><li>Evil Twin</li></ul><p>+49 more in the full entry.</p><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#060---2026-05-28">Full entry in CHANGELOG.md</a></div>
       </div>
     </div>
 
@@ -212,13 +187,11 @@
       <div class="rm-card">
         <div class="rm-head">
           <span class="rm-ver">v0.6.1</span>
-          <span class="rm-date">Shipped 2026-05-29</span>
+          <span class="rm-date">2026-05-29</span>
           <span class="rm-tag shipped">Shipped</span>
         </div>
-        <div class="rm-title">Built-in sub-GHz library (40 baked signals) · ON-AIR TX indicator · Hydra hat pre-flight</div>
-        <div class="rm-body">
-          Forty baked OOK signals ship with the firmware — no SD recordings required. Tesla Charge Port + Frunk, garage codes (Princeton / CAME / NICE / Linear / Holtek / Multicode / Stanley / Liftmaster pre-rolling), doorbells, restaurant pagers, keychain panic alarms, novelty bursts (cricket / TV-B-Gone / air horn), wireless outlet packs + master ALL ON/OFF, ceiling fan (low/med/high/off), smoke alarm test, window/PIR/glass-break sensor alerts. Baked signals merge into their natural category alongside any user recordings dropped into <code>/poseidon/signals/&lt;cat&gt;/</code>. New <b>ON-AIR TX indicator</b> drops a big red badge + frequency + play counter over the broadcast screen during every CC1101 transmit, with a green border flash on completion so you can tell "frame stuck" from "TX actually fired." <b>Hydra RF hat pre-flight</b> — six pre-arrival fixes audited against Bruce / bmorcelli's SmartRC fork / PINGEQUA pin reference: nRF24 driver moved off the FSPI display bus, CC1101 reclaims pin 13 from GPS UART, <code>Init()</code> return value checked, mousejack sniffer ports Bruce's 6-pipe noise-address table, RMT min-pulse 20 µs → 3 µs to catch fast Manchester edges. Hydra regression sweep happens the moment the hat lands.
-        </div>
+        <div class="rm-title">Built-in sub-GHz signal library · ON-AIR TX indicator · Hydra RF Cap hardware prep</div>
+        <div class="rm-body"><ul><li>Built-in sub-GHz signal library</li><li>ON-AIR TX indicator</li><li>Hydra RF Cap hardware prep</li></ul><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#061---2026-05-29">Full entry in CHANGELOG.md</a></div>
       </div>
     </div>
 
@@ -226,13 +199,11 @@
       <div class="rm-card">
         <div class="rm-head">
           <span class="rm-ver">v0.6.2</span>
-          <span class="rm-date">Shipped 2026-06-11</span>
+          <span class="rm-date">2026-06-11</span>
           <span class="rm-tag shipped">Shipped</span>
         </div>
-        <div class="rm-title">Sub-GHz analyzer modes · full-screen waterfall · Argus 5 GHz hunting · Mass Storage · stability</div>
-        <div class="rm-body">
-          The sub-GHz analyzer gains four new visual modes on the CC1101 — <b>peak-hold</b>, a <b>radar PPI scope</b>, digital-phosphor <b>persistence</b>, and a <b>blip sonar</b> — plus a <b>waterfall that fills the whole screen</b> and scales to available heap, all in a neon palette. <b>Argus</b> now hunts 5 GHz handshakes through the TRIDENT C5 when one is online, and got a proper cursed-demigod character pass. <b>Mass Storage</b> mode exposes the SD card over USB. Stability: fixed NimBLE heap-leak reboots in Defensive Monitor + Drone Remote ID (missing <code>setMaxResults(0)</code>), plus a defmon BLE-phase heap-fragmentation guard that degrades to WiFi-only instead of resetting. New gas-station + drug-store sub-GHz signal categories. Capped off with a full website + docs refresh: magenta cyberpunk re-skin, glitch accordions, and a two-lane README.
-        </div>
+        <div class="rm-title">Sub-GHz analyzer visual modes · Mass Storage mode · Gas Station + Drug Store</div>
+        <div class="rm-body"><ul><li>Sub-GHz analyzer visual modes</li><li>Mass Storage mode</li><li>Gas Station + Drug Store</li><li>Argus</li><li>NimBLE heap-leak reboots</li><li>Defensive Monitor BLE-phase heap guard</li></ul><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#062---2026-06-11">Full entry in CHANGELOG.md</a></div>
       </div>
     </div>
 
@@ -240,13 +211,23 @@
       <div class="rm-card">
         <div class="rm-head">
           <span class="rm-ver">v0.6.3</span>
-          <span class="rm-date">Shipped 2026-06-13</span>
+          <span class="rm-date">2026-06-13</span>
           <span class="rm-tag shipped">Shipped</span>
         </div>
-        <div class="rm-title">Hotfix · deauth transmits reliably · spectrum flat-line fix · Argus overlay cleanup</div>
-        <div class="rm-body">
-          Community hotfix off the first wave of real-user reports. <b>Deauth now actually lands on-air</b> — <code>esp_wifi_80211_tx</code> was returning <code>ESP_ERR_NO_MEM</code> under burst load and silently dropping ~half the frames; a retry-on-NO_MEM makes every frame resend until it sends, so handshake capture works (GitHub #7). <b>Spectrum analyzer flat-line fixed</b> — every mode re-enters RX after each frequency hop instead of reading a stale RSSI. <b>Argus</b> lost the lightning + glitch overlays that bled over his face. Covers Deauth / Deauth All / Clients / Argus hunt.
+        <div class="rm-title">Deauth now actually transmits · Spectrum analyzer flat-line fix · Argus overlay cleanup</div>
+        <div class="rm-body"><ul><li>Deauth now actually transmits</li><li>Spectrum analyzer flat-line fix</li><li>Argus overlay cleanup</li></ul><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#063---2026-06-13">Full entry in CHANGELOG.md</a></div>
+      </div>
+    </div>
+
+    <div class="rm-item shipped reveal-left">
+      <div class="rm-card">
+        <div class="rm-head">
+          <span class="rm-ver">v0.6.8</span>
+          <span class="rm-date">2026-07-03</span>
+          <span class="rm-tag shipped">Shipped</span>
         </div>
+        <div class="rm-title">KERBEROS — FIDO2 / U2F hardware security key</div>
+        <div class="rm-body"><ul><li>KERBEROS — FIDO2 / U2F hardware security key</li></ul><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#068---2026-07-03">Full entry in CHANGELOG.md</a></div>
       </div>
     </div>
 
@@ -254,13 +235,47 @@
       <div class="rm-card">
         <div class="rm-head">
           <span class="rm-ver">v0.7.0</span>
-          <span class="rm-date">Shipped 2026-09-11</span>
+          <span class="rm-date">2026-09-11</span>
           <span class="rm-tag shipped">Shipped</span>
         </div>
-        <div class="rm-title">Wardrive surveillance alarm · Triton leveling</div>
-        <div class="rm-body">Real-time Flock ALPR and Raven sensor fingerprinting in Wardrive with alarms, and persistent Triton RPG Gotchi leveling. Followed by v0.6.8-era fixes, v0.8.0 (raw AP/STA bring-up hardened) and v0.8.1, the fork base.</div>
+        <div class="rm-title">Wardrive Live Surveillance Alarm · Triton RPG Gotchi Leveling &amp; XP · GATT Explorer Suite</div>
+        <div class="rm-body"><ul><li>Wardrive Live Surveillance Alarm</li><li>Triton RPG Gotchi Leveling &amp; XP</li><li>GATT Explorer Suite</li><li>New Captive Portals</li><li>Enhanced WiFi Recon &amp; OS Fingerprinting</li><li>Network Recon Suite</li><li>IR Protocol Learning &amp; Decoder</li><li>Visuals &amp; Audio</li></ul><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#070---2026-09-11">Full entry in CHANGELOG.md</a></div>
       </div>
     </div>
+
+    <div class="rm-item shipped reveal-left">
+      <div class="rm-card">
+        <div class="rm-head">
+          <span class="rm-ver">v0.8.0</span>
+          <span class="rm-date">2026-10-03</span>
+          <span class="rm-tag shipped">Shipped</span>
+        </div>
+        <div class="rm-title">Deepwater UI · UI validation · Morse listen + decode</div>
+        <div class="rm-body"><ul><li>Deepwater UI</li><li>UI validation</li><li>Morse listen + decode</li><li>Defensive Monitor: GPS-tagged WiGLE CSV + live wifi/ble device counters</li><li>UI fit and redraw</li><li>SaltyJack icon sizing and grid paging</li><li>Wardrive stuck at the AP cache cap (96)</li><li>Two unreachable menu items</li></ul><p>+7 more in the full entry.</p><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#080---2026-10-03">Full entry in CHANGELOG.md</a></div>
+      </div>
+    </div>
+
+    <div class="rm-item shipped reveal-left">
+      <div class="rm-card">
+        <div class="rm-head">
+          <span class="rm-ver">v0.8.1</span>
+          <span class="rm-date">2026-10-29</span>
+          <span class="rm-tag shipped">Fork base</span>
+        </div>
+        <div class="rm-title">Hydra pin map · Chip-select idle · GPS restore</div>
+        <div class="rm-body">Fork revision. <ul><li>Hydra pin map</li><li>Chip-select idle</li><li>GPS restore</li></ul><a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md#081---2026-10-29">Full entry in CHANGELOG.md</a></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<!-- END GENERATED ROADMAP -->
+
+<section style="padding-top:1rem;">
+  <div class="section-label reveal" style="color:#f59e0b">PLANNED · NOT IN ANY RELEASE</div>
+  <h2 class="section-title reveal">What is next</h2>
+  <p class="section-desc reveal">Hand-written, and kept separate from the release timeline: nothing here is counted as shipped.</p>
+  <div class="roadmap">
 
     <div class="rm-item planned reveal-left">
       <div class="rm-card">
@@ -271,7 +286,7 @@
         </div>
         <div class="rm-title">nRF52840 BLE 5.0 dongle</div>
         <div class="rm-body">
-          Real BLE 5.0 via a dedicated nRF52840 dongle over USB-CDC (full advertisement decode, Coded PHY long-range, direction finding, LE Secure Connection MITM). The four nRF52 features that landed in v0.6.0 ride an Adafruit Feather hat as proof-of-concept; v0.7 hardens the path with a dedicated dongle that doesn't compete with the Feather's I/O.
+          Real BLE 5.0 via a dedicated nRF52840 dongle over USB-CDC (full advertisement decode, Coded PHY long-range, direction finding, LE Secure Connection MITM). Today the Feather row (8 actions, FEATURES.md) drives an Adafruit Feather nRF52840; that path first landed in v0.6.0. A dedicated dongle is not built yet.
           <ul>
             <li>nRF52840 dongle as USB-CDC BLE sniffer</li>
             <li>BLE connection hijacking via nRF52 + NimBLE coordination</li>
@@ -285,13 +300,13 @@
     <div class="rm-item planned reveal-left">
       <div class="rm-card">
         <div class="rm-head">
-          <span class="rm-ver">TRIDENT CSI</span>
-          <span class="rm-date">In R&amp;D</span>
-          <span class="rm-tag planned">Flagship</span>
+          <span class="rm-ver">CSI</span>
+          <span class="rm-date">no code yet</span>
+          <span class="rm-tag planned">Planned</span>
         </div>
-        <div class="rm-title">Full C5 CSI integration — WiFi sensing radar (see through walls)</div>
+        <div class="rm-title">Wi-Fi CSI motion monitor</div>
         <div class="rm-body">
-          The big one. Full WiFi <b>Channel State Information</b> capture on the ESP32-C5 turns TRIDENT into a passive radar — ambient WiFi becomes a live presence + motion map: count bodies, track movement room-to-room, even detect <b>breathing</b>, through drywall, no camera, no contact. The C5 runs the DSP on-chip and streams a real-time heatmap to POSEIDON over ESP-NOW. Clean-room implementation; the C5 firmware already inits CSI on hardware. The endgame for the satellite.
+          Wi-Fi channel state information as a passive motion monitor. It is planned as net-new work for the GODZILLA node (P3 in <code>docs/proposals/2026-11-19-godzilla-p3-orders.md</code>): a detector core over CSI frames, native-tested first. No CSI code is in the C5 or GODZILLA firmware today.
         </div>
       </div>
     </div>
@@ -299,13 +314,13 @@
     <div class="rm-item planned reveal-left">
       <div class="rm-card">
         <div class="rm-head">
-          <span class="rm-ver">aspirational</span>
+          <span class="rm-ver">MIMIR</span>
           <span class="rm-date">no ETA</span>
-          <span class="rm-tag planned">Idea</span>
+          <span class="rm-tag planned">Planned</span>
         </div>
-        <div class="rm-title">MIMIR drop-box — companion SBC</div>
+        <div class="rm-title">MIMIR drop-box daemon (companion SBC)</div>
         <div class="rm-body">
-          Unimplemented today. Future companion pentest drop-box on a Banana Pi BPI-M4 Zero running <code>hcxdumptool</code>, an on-device WPA2 cracker, and a Bjorn-style action DAG. POSEIDON would act as the USB-C control client — no wireless link, pure opsec. No code exists yet; listed here so the design intent is on record.
+          The Cardputer side ships: the <b>MIMIR</b> menu row (<code>x</code>, <code>src/features/mimir.cpp</code>) is a USB-C control client that speaks newline-delimited JSON over USB-CDC. The drop-box itself, a Banana Pi BPI-M4 Zero daemon, is not in this repo yet. Planned for that side:
           <ul>
             <li><code>hcxdumptool</code> wrapper for real scan events</li>
             <li>On-device WPA2 cracker (dual-core PBKDF2-SHA1)</li>
