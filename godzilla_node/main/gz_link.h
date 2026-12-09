@@ -28,10 +28,10 @@ bool gz_link_send(const posei_msg_t *m);
 /* Build this node's Yo-Ho-Ho (gz_yohoho.h) and broadcast it. */
 void gz_link_send_yohoho(void);
 
-/* This node's on-air pod name, "POD-XXXX" from its Wi-Fi STA MAC (read once,
+/* This node's on-air node name, "NODE-XXXX" from its Wi-Fi STA MAC (read once,
  * cached). Valid before gz_link_init(); used for Yo-Ho-Ho, the status screen and
  * the boot log. */
-const char *gz_link_pod_name(void);
+const char *gz_link_node_name(void);
 
 /* Take a pending CMD_TIMESET pushed by the Cardputer, if one arrived since the
  * last call. The receive callback only latches the (already validated) epoch +

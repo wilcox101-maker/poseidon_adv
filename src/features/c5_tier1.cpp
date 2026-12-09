@@ -287,7 +287,7 @@ void feat_c5_diag(void)
                     int y = BODY_Y + 16 + i * block;
                     /* line 1: name  caps  role  online */
                     d.setTextColor(T_ACCENT, T_BG);
-                    d.setCursor(2, y); d.print(e.name[0] ? e.name : "POD-?");
+                    d.setCursor(2, y); d.print(e.name[0] ? e.name : "NODE-?");
                     d.setTextColor(T_DIM, T_BG);
                     d.setCursor(96, y);
                     d.print(e.has_5g ? "5G " : "   ");

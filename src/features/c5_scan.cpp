@@ -258,13 +258,13 @@ void feat_c5_status(void)
                 last_age_s = 0xFFFFFFFFu;
                 ui_clear_body();
                 d.setTextColor(0xF81F, T_BG);
-                d.setCursor(4, BODY_Y + 2); d.print("PODS");
+                d.setCursor(4, BODY_Y + 2); d.print("NODES");
                 d.drawFastHLine(4, BODY_Y + 12, 80, 0xF81F);
                 if (n == 0) {
                     d.setTextColor(T_BAD, T_BG);
-                    d.setCursor(4, BODY_Y + 24); d.print("NO PODS ONLINE");
+                    d.setCursor(4, BODY_Y + 24); d.print("NO NODES ONLINE");
                     d.setTextColor(T_DIM, T_BG);
-                    d.setCursor(4, BODY_Y + 38); d.print("power on a pod (TRIDENT C5).");
+                    d.setCursor(4, BODY_Y + 38); d.print("power on a node (TRIDENT C5).");
                     d.setCursor(4, BODY_Y + 48); d.print("it broadcasts Yo-Ho-Ho every 5s.");
                     d.setCursor(4, BODY_Y + 58); d.print("will auto-connect.");
                 } else {
@@ -274,7 +274,7 @@ void feat_c5_status(void)
                     for (int i = 0; i < n; ++i) {
                         d.setTextColor(T_FG, T_BG);
                         d.setCursor(8, BODY_Y + 36 + i * 10);
-                        d.printf("* %-8s", names[i][0] ? names[i] : "POD-?");
+                        d.printf("* %-8s", names[i][0] ? names[i] : "NODE-?");
                         d.setTextColor(T_DIM, T_BG);
                         d.printf("  %s", c5_role_label(roles[i]));
                     }
