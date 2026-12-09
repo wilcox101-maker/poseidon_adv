@@ -14,10 +14,14 @@ Python 3 standard library only.
 """
 import html
 import re
+import importlib.util
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+_spec = importlib.util.spec_from_file_location("banner", ROOT / "tools" / "banner.py")
+banner = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(banner)
 CHANGELOG = ROOT / "CHANGELOG.md"
 PAGE = ROOT / "docs" / "roadmap.html"
 BEGIN = "<!-- BEGIN GENERATED ROADMAP (tools/gen_roadmap.py) -->"
@@ -93,6 +97,13 @@ def anchor(v):
     return re.sub(r"[^\w\- ]", "", raw.lower()).replace(" ", "-")
 
 
+def numsvg(n):
+    """Section number drawn as cells from the banner's 7x9 font (tools/banner.py), as on every page."""
+    t = "%02d" % n
+    return ('<svg class="num" viewBox="0 0 %d 36" aria-hidden="true"><path d="%s" style="fill:var(--brass)"/></svg>'
+            % (banner.bold_w(t) * 4, banner.bold_path(t, 0, 0, 4, 4)))
+
+
 def card(v, title, extra=""):
     items = v["items"][:4]
     # The release's own intro sentence when it has one, else its first headlines.
@@ -101,7 +112,7 @@ def card(v, title, extra=""):
     if len(v["intro"]) < 60 and items:
         text = (text + " " if text else "") + "; ".join(inline(i) for i in items[:3]) + "."
     link = f'{REPO}/blob/master/CHANGELOG.md#{anchor(v)}'
-    return (f'    <div class="feature-card reveal"><div class="fc-head"><h3>{title}</h3></div>'
+    return (f'    <div class="feature-card"><div class="fc-head"><h3>{title}</h3></div>'
             f'<p>{text}{extra} <a href="{link}">CHANGELOG</a></p></div>')
 
 
@@ -113,17 +124,10 @@ def rm_item(v):
     more = len(v["items"]) - 8
     tail = f"<p>+{more} more in the full entry.</p>" if more > 0 else ""
     tag = "Fork base" if v["ver"] == FORK_BASE else "Shipped"
-    return f"""    <div class="rm-item shipped reveal-left">
-      <div class="rm-card">
-        <div class="rm-head">
-          <span class="rm-ver">v{v['ver']}</span>
-          <span class="rm-date">{v['date']}</span>
-          <span class="rm-tag shipped">{tag}</span>
-        </div>
-        <div class="rm-title">{title}</div>
-        <div class="rm-body">{(intro + ' ') if intro else ''}<ul>{lis}</ul>{tail}<a href="{link}">Full entry in CHANGELOG.md</a></div>
-      </div>
-    </div>"""
+    return f"""    <details class="rm-item shipped">
+      <summary class="rm-head"><span class="rm-ver">v{v['ver']}</span><span class="rm-date">{v['date']}</span><span class="rm-tag">{tag}</span><span class="rm-title">{title}</span></summary>
+      <div class="rm-body">{('<p>' + intro + '</p>') if intro else ''}<ul>{lis}</ul>{tail}<p><a href="{link}">Full entry in CHANGELOG.md</a></p></div>
+    </details>"""
 
 
 def render(versions):
@@ -135,7 +139,7 @@ def render(versions):
     cur = fork[-1] if fork else base
 
     cards = [card(base, f"v{base['ver']} · {base['date']} · fork base"),
-             f'    <div class="feature-card reveal"><div class="fc-head"><h3>Commit #1 · {COMMIT1_DATE}</h3></div>'
+             f'    <div class="feature-card"><div class="fc-head"><h3>Commit #1 · {COMMIT1_DATE}</h3></div>'
              f'<p>First commit on the fork: PlatformIO build + native-test CI workflow '
              f'(<a href="{REPO}/commit/{COMMIT1_SHA}">{COMMIT1_SHA}</a>).</p></div>']
     cards += [card(v, f"v{v['ver']} · {v['date']}") for v in fork]
@@ -143,39 +147,30 @@ def render(versions):
         cards.append(card(unrel, f"v{NEXT_TAG} · next, not tagged",
                           f" (+{max(0, len(unrel['items']) - 4)} more)" if len(unrel["items"]) > 4 else ""))
 
-    strip = f"""<div class="console-strip">
-  <div class="console-bar">
-    <span class="ck">[TIMELINE]</span>
-    <span>commit #1=<span class="nm">{COMMIT1_DATE} @ v{FORK_BASE}</span></span>
-    <span>since=<span class="nm">v{fork[0]['ver']} → v{cur['ver']}</span></span>
-    <span>current=<span class="ck">v{cur['ver']}</span></span>
-    <span>next=<span class="vk">v{NEXT_TAG} (unreleased)</span></span>
-    <span>source=<span class="nm">CHANGELOG.md</span></span>
-    <span class="blink">▸</span>
-  </div>
-</div>"""
+    facts = (f'<dl class="facts"><div><dt>Commit #1</dt><dd>{COMMIT1_DATE} on v{FORK_BASE}</dd></div>'
+             f'<div><dt>Since</dt><dd>v{fork[0]["ver"]} → v{cur["ver"]}</dd></div>'
+             f'<div><dt>Current</dt><dd>v{cur["ver"]}</dd></div>'
+             f'<div><dt>Next</dt><dd>v{NEXT_TAG} (unreleased)</dd></div>'
+             f'<div><dt>Source</dt><dd>CHANGELOG.md</dd></div></dl>')
     nl = "\n"
     return f"""{BEGIN}
-{strip}
-
-<section style="padding-top:1.5rem;">
-  <div class="section-label reveal" style="color:#3b8cff">SINCE COMMIT #1 · {COMMIT1_DATE}</div>
-  <h2 class="section-title reveal">Progress since the fork</h2>
-  <p class="section-desc reveal">Upstream is the base and is credited throughout. Each card is generated from CHANGELOG.md; the next card is its Unreleased section.</p>
-  <div class="feature-grid">
+<section class="sec" id="since"><div>
+  <div class="section-label">{numsvg(1)}Since Commit #1 · {COMMIT1_DATE}</div>
+  <h2 class="section-title">Progress since the fork</h2>
+  <p class="section-desc">Upstream is the base and is credited throughout. Each card is generated from CHANGELOG.md; the next card is its Unreleased section.</p>
+  {facts}
+  <div class="cards">
 {nl.join(cards)}
   </div>
-</section>
-
-<section style="padding-top:1rem;">
-  <div class="section-label reveal" style="color:#94a3b8">BEFORE THE FORK · UPSTREAM HISTORY</div>
-  <p class="section-desc reveal">Every release in CHANGELOG.md up to the fork base, oldest first.</p>
-  <div class="roadmap">
-
-{(nl + nl).join(rm_item(v) for v in up)}
-
+</div></section>
+<section class="sec" id="history"><div>
+  <div class="section-label">{numsvg(2)}Before the fork · upstream history</div>
+  <h2 class="section-title">Upstream history</h2>
+  <p class="section-desc">Every release in CHANGELOG.md up to the fork base, oldest first. Open one for its headline items.</p>
+  <div class="releases">
+{nl.join(rm_item(v) for v in up)}
   </div>
-</section>
+</div></section>
 {END}"""
 
 
