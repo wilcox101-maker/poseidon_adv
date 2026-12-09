@@ -299,7 +299,7 @@
 
       <div class="feature-card reveal" style="border-color:rgba(217,70,239,0.35);">
         <div class="fc-head"><span class="fc-glyph" style="color:#d946ef;border-color:rgba(217,70,239,.4);"><svg viewBox="0 0 24 24"><path d="M4 14l4 4 4-4 4-8 4 4"/></svg></span><h3 style="color:#f0abfc;">C5 protocol v3 + terminator fix</h3></div>
-        <p>TRIDENT C5 satellite jumps to wire protocol v3 — 9 new commands (clients hunt, beacon spam, probe sniff, deauth detect, karma, AP clone, spectrum, CIW). Critical fix: C5 now sends a zero-payload terminator when a scan finishes so POSEIDON stops spinning forever on empty results.</p>
+        <p>TRIDENT C5 node jumps to wire protocol v3 — 9 new commands (clients hunt, beacon spam, probe sniff, deauth detect, karma, AP clone, spectrum, CIW). Critical fix: C5 now sends a zero-payload terminator when a scan finishes so POSEIDON stops spinning forever on empty results.</p>
         <div class="count" style="color:#d946ef;">v0.6 · C5</div>
       </div>
     </div>
@@ -395,7 +395,7 @@
       <div style="position:relative;">
         <div style="font-family:var(--font-mono);font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:#22d3ee;margin-bottom:.7rem;">★ FLAGSHIP · IN R&amp;D · TRIDENT C5</div>
         <h3 style="font-family:var(--font-display);font-size:clamp(1.9rem,4vw,3rem);margin:0 0 .7rem;background:linear-gradient(135deg,#e833c0 0%,#f0abfc 45%,#22d3ee 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.02em;line-height:1.05;">Full C5 CSI Integration — see through walls</h3>
-        <p style="font-size:clamp(1rem,1.4vw,1.18rem);line-height:1.62;color:#e2e8f0;max-width:840px;margin:0 0 1.6rem;">WiFi <b>Channel State Information</b> sensing on the ESP32-C5 turns the TRIDENT satellite into a passive radar. Ambient WiFi becomes a live <b>presence + motion map</b> — count bodies, track movement, even pick up <b>breathing</b> — through drywall, no camera, no contact. The C5 captures and processes CSI on-chip and streams a real-time heatmap to POSEIDON over ESP-NOW. This is the endgame for the satellite.</p>
+        <p style="font-size:clamp(1rem,1.4vw,1.18rem);line-height:1.62;color:#e2e8f0;max-width:840px;margin:0 0 1.6rem;">WiFi <b>Channel State Information</b> sensing on the ESP32-C5 turns the TRIDENT node into a passive radar. Ambient WiFi becomes a live <b>presence + motion map</b> — count bodies, track movement, even pick up <b>breathing</b> — through drywall, no camera, no contact. The C5 captures and processes CSI on-chip and streams a real-time heatmap to POSEIDON over ESP-NOW. This is the endgame for the node.</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;">
           <div class="feature-card" style="border-color:rgba(217,70,239,0.3);"><div class="fc-head"><span class="fc-glyph" style="color:#e833c0;border-color:rgba(217,70,239,.4);"><svg viewBox="0 0 24 24"><path d="M3 21h18 M5 21V8l7-5 7 5v13 M9 21v-6h6v6"/></svg></span><h3 style="color:#f0abfc;">Through-wall presence</h3></div><p>Subcarrier amplitude + phase shifts reveal bodies behind drywall — occupancy count, room-by-room, entry/exit events.</p></div>
           <div class="feature-card" style="border-color:rgba(217,70,239,0.3);"><div class="fc-head"><span class="fc-glyph" style="color:#e833c0;border-color:rgba(217,70,239,.4);"><svg viewBox="0 0 24 24"><path d="M2 12h4l2-7 4 14 2-7h6"/></svg></span><h3 style="color:#f0abfc;">Motion + breathing</h3></div><p>Micro-Doppler on the CSI stream catches movement and chest-rise — vital-sign sensing with nothing worn on the target.</p></div>
@@ -470,7 +470,7 @@
     <a class="teaser reveal" href="roadmap.html">
       <div class="t-num">03 · ROADMAP</div>
       <h3>Where we've been. Where we're going.</h3>
-      <p>v0.1 foundations → v0.4 SaltyJack + platform fork → v0.5 TRIDENT (C5 satellite) + LoRa → v0.6 Argus mood + visual overhaul → v0.7 surveillance detection → v0.9 TRIDENT and GODZILLA nodes.</p>
+      <p>v0.1 foundations → v0.4 SaltyJack + platform fork → v0.5 TRIDENT (C5 node) + LoRa → v0.6 Argus mood + visual overhaul → v0.7 surveillance detection → v0.9 TRIDENT and GODZILLA nodes.</p>
       <div class="t-arrow">See the timeline →</div>
     </a>
     <a class="teaser reveal" href="testers.html">

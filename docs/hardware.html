@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hardware — POSEIDON</title>
-<meta name="description" content="M5Stack Cardputer-Adv + four hats: LoRa/GNSS, Hydra RF (CC1101+nRF24), ESP32-C5, W5500 SPI-to-Ethernet.">
+<meta name="description" content="M5Stack Cardputer-Adv hub, LoRa/GNSS and Hydra RF hats, TRIDENT (ESP32-C5) and GODZILLA (ESP32-S3) nodes, and the W5500 Node:Buoy (in development).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
@@ -17,7 +17,7 @@
   <div class="boot-lines"><div class="boot-line"><span class="dim">[LOAD]</span> hardware.html <span class="ok">OK</span></div></div>
 </div>
 <div id="scrollProgress"></div>
-<div id="hud"><div class="hud-row"><span class="hud-dot"></span>HARDWARE · base + 4 hats</div></div>
+<div id="hud"><div class="hud-row"><span class="hud-dot"></span>HARDWARE · hub + 2 hats + 2 nodes</div></div>
 
 <nav id="mainNav">
   <a href="index.html" class="nav-logo"><span class="icon">P</span><span>POSEIDON</span></a>
@@ -38,16 +38,17 @@
 
 <header class="page-head">
   <div class="kicker">02 // HARDWARE</div>
-  <h1>Four Hats. Every Frequency. Now with Wired.</h1>
-  <p class="lede">POSEIDON runs on the M5Stack Cardputer-Adv and supports swappable hats — one at a time. A W5500 can be wired Bruce-style on the SPI header, and its Ethernet driver is <strong>in development</strong> (not in the current image). SaltyJack runs on Wi-Fi STA today. See the <a href="saltyjack-networking.html" style="color:var(--ocean-bright);">SaltyJack networking how-to</a>.</p>
+  <h1>One Hub. Two Hats. Two Nodes.</h1>
+  <p class="lede">POSEIDON runs on the M5Stack Cardputer-Adv and supports two swappable hats (one at a time) and two separate nodes, TRIDENT and GODZILLA, that report to it over ESP-NOW. A W5500 can be wired Bruce-style on the SPI header, and its Ethernet driver is <strong>in development</strong> (not in the current image). SaltyJack runs on Wi-Fi STA today. See the <a href="saltyjack-networking.html" style="color:var(--ocean-bright);">SaltyJack networking how-to</a>.</p>
 </header>
 
 <div class="console-strip">
   <div class="console-bar">
     <span class="ck">[HW]</span>
     <span>mcu=<span class="nm">esp32-s3</span></span>
-    <span>hats=<span class="nm">4</span></span>
-    <span>radios=<span class="nm">wifi+ble+lora+cc1101+nrf24+c5</span></span>
+    <span>hats=<span class="nm">2</span></span>
+    <span>nodes=<span class="nm">trident+godzilla</span></span>
+    <span>radios=<span class="nm">wifi+ble+lora+gnss+cc1101+nrf24</span></span>
     <span>wired=<span class="nm">w5500</span></span>
     <span class="blink">▸</span>
   </div>
@@ -90,13 +91,25 @@
       </table>
     </div>
     <div class="hw-card reveal">
-      <h3>ESP32-C5 Node <span class="chip">SATELLITE</span></h3>
+      <h3>TRIDENT · ESP32-C5 <span class="chip">NODE</span></h3>
       <table>
         <tr><td>WiFi</td><td>5 GHz + 2.4 GHz dual-band</td></tr>
         <tr><td>802.15.4</td><td>Zigbee / Thread</td></tr>
-        <tr><td>Link</td><td>ESP-NOW mesh to Cardputer</td></tr>
-        <tr><td>Form factor</td><td>Remote satellite (USB-powered)</td></tr>
+        <tr><td>Link</td><td>ESP-NOW (wire v5) to the Cardputer; shows as <code>NODE-XXXX</code></td></tr>
+        <tr><td>Form factor</td><td>Separate ESP32-C5 board, own firmware (USB-powered)</td></tr>
         <tr><td>Use</td><td>5G scan/deauth, Zigbee sniff, Thread enum</td></tr>
+      </table>
+    </div>
+    <div class="hw-card reveal" style="border-color:rgba(59,140,255,.45);">
+      <h3>GODZILLA <span class="chip">NODE</span></h3>
+      <table>
+        <tr><td>MCU</td><td>ESP32-S3 (separate board, own firmware)</td></tr>
+        <tr><td>Role</td><td>Passive Wi-Fi + BLE detection node</td></tr>
+        <tr><td>Link</td><td>ESP-NOW (wire v5) to the Cardputer; shows as <code>NODE-XXXX</code></td></tr>
+        <tr><td>2.8″ ES3C28P</td><td>ILI9341V 320×240, FT6336G touch, SDMMC TF · <strong>bench-verified</strong></td></tr>
+        <tr><td>Waveshare 1.85B</td><td>ST77916 QSPI round LCD, CST816S touch, PCF85063 RTC, QMI8658 IMU · CI build, not bench-verified</td></tr>
+        <tr><td>Waveshare AMOLED 2.06</td><td>CO5300 QSPI AMOLED, FT3168 touch, AXP2101 PMIC, QMI8658 IMU · CI build, not bench-verified</td></tr>
+        <tr><td>Flash</td><td>Merged 0x0 image from <a href="flash/" style="color:var(--ocean-bright);">The Dock</a></td></tr>
       </table>
     </div>
     <div class="hw-card reveal" style="border-color:rgba(245,158,11,.45);">
@@ -106,6 +119,7 @@
         <tr><td>Bus</td><td><strong>Driver in development.</strong> Shared HSPI with the microSD (SCK 40, MISO 39, MOSI 14, CS 12), not the display FSPI. Planned assignment (Bruce-style): SCS 1, INT 2, RST NC. Mini modules are 3.3&nbsp;V only.</td></tr>
         <tr><td>Firmware</td><td>No Ethernet driver and no lwIP netif. SaltyJack stays on Wi-Fi STA. <a href="saltyjack-networking.html" style="color:var(--ocean-bright);">Networking how-to</a>.</td></tr>
         <tr><td>Hats</td><td>One at a time. Do not seat Hydra or LoRa with this module; they share HSPI.</td></tr>
+        <tr><td>Node:Buoy</td><td>On TRIDENT, the C5 NODE-HOST build drives a W5500 and announces as <code>BUOY-XXXX</code>. Built in CI; the SPI link has not come up on the bench yet.</td></tr>
       </table>
     </div>
   </div>

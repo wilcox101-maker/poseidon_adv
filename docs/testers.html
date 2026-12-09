@@ -86,8 +86,8 @@
 
     <div class="test-card p1 reveal" style="border-color:rgba(245,158,11,.5);box-shadow:0 0 0 1px rgba(245,158,11,.1), 0 24px 60px -20px rgba(245,158,11,.25);">
       <div class="test-prio" style="color:#f59e0b;">&starf; Priority 1 &middot; C5 WEB FLASHER (just deployed)</div>
-      <h3>End-to-end browser flash of a TRIDENT satellite</h3>
-      <p>The flasher at <a href="flash/"><code>/flash/</code></a> is the first time we&apos;ve had a one-click install path for the ESP32-C5 satellite. esp-web-tools 10.2.1 on jsdelivr (the unpkg edge cache was serving an old bundle with no C5 support &mdash; that&apos;s now fixed). We need real-board confirmation.</p>
+      <h3>End-to-end browser flash of a TRIDENT node</h3>
+      <p>The flasher at <a href="flash/"><code>/flash/</code></a> is the first time we&apos;ve had a one-click install path for the ESP32-C5 node. esp-web-tools 10.2.1 on jsdelivr (the unpkg edge cache was serving an old bundle with no C5 support &mdash; that&apos;s now fixed). We need real-board confirmation.</p>
       <ul class="test-steps">
         <li>Open <a href="flash/">flash/</a> in Chrome / Edge / Opera</li>
         <li>Plug the C5 module directly via USB-C (not through the Cardputer)</li>
@@ -150,13 +150,13 @@
     <div class="test-card p5 reveal">
       <div class="test-prio">Priority 5 &middot; TRIDENT 5 GHz operations</div>
       <h3>Once a C5 is flashed (P1), exercise the actual attacks</h3>
-      <p>TRIDENT&apos;s job is the RF territory the S3 physically can&apos;t touch &mdash; 5 GHz WiFi, 802.15.4 Zigbee. The whole point of the C5 satellite. Each command rides ESP-NOW back to the Cardputer over channel 1.</p>
+      <p>TRIDENT&apos;s job is the RF territory the S3 physically can&apos;t touch &mdash; 5 GHz WiFi, 802.15.4 Zigbee. The whole point of the C5 node. Each command rides ESP-NOW back to the Cardputer over channel 1.</p>
       <ul class="test-steps">
         <li><b>C5 &rarr; Scan</b> &middot; full dual-band scan &middot; APs from both 2.4 + 5 GHz with auth column (WPA3 rows red)</li>
         <li><b>C5 &rarr; Deauth &rarr; broadcast</b> on a 5 GHz channel you own &middot; frames counter ticks &middot; target reconnects</li>
         <li><b>C5 &rarr; PMKID</b> &middot; M1 capture against a 5 GHz AP &middot; .22000 hashcat-format file on SD</li>
         <li><b>C5 &rarr; Zigbee sniff</b> &middot; channels 11-26 &middot; pcap dump compatible with Wireshark</li>
-        <li>After every C5 attack: <code>C5 &rarr; Status</code> should still show the satellite present and pinned to channel 1 (so POSEIDON keeps hearing HELLOs)</li>
+        <li>After every C5 attack: <code>C5 &rarr; Status</code> should still show the node present and pinned to channel 1 (so POSEIDON keeps hearing HELLOs)</li>
       </ul>
     </div>
 
@@ -182,7 +182,7 @@
     <h4>Ideal bug report</h4>
     <ul>
       <li><b>Build</b>: v0.9.3 or master + commit SHA (The Dock and the boot splash show it)</li>
-      <li><b>Hardware</b>: Cardputer-Adv + which hat attached (CAP-LoRa1262 / Hydra RF / W5500 / none / C5 satellite paired)</li>
+      <li><b>Hardware</b>: Cardputer-Adv + which hat attached (CAP-LoRa1262 / Hydra RF / W5500 / none / C5 node paired)</li>
       <li><b>Feature path</b>: e.g. <code>LoRa &rarr; Mesh Chat &rarr; T &rarr; type &rarr; ENTER</code></li>
       <li><b>What happened</b> vs <b>what you expected</b></li>
       <li><b>Reproducibility</b>: always / sometimes / once</li>

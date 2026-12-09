@@ -405,7 +405,7 @@
 "id": "k067",
 "source": "codex/trident",
 "title": "TRIDENT radio (ESP32-C5)",
-"text": "TRIDENT (ESP32-C5, ESP32-C5 satellite · 5 GHz) — satellite. A plug-in C5 node over ESP-NOW that does the 5 GHz / 802.15.4 work the S3 can't."
+"text": "TRIDENT (ESP32-C5, ESP32-C5 node · 5 GHz) — node. A plug-in C5 node over ESP-NOW that does the 5 GHz / 802.15.4 work the S3 can't."
 },
 {
 "id": "k068",
@@ -459,7 +459,7 @@
 "id": "k076",
 "source": "README.md",
 "title": "What is this?",
-"text": "## What is this? POSEIDON is keyboard-first pentesting firmware for the **M5Stack Cardputer-Advance** (ESP32-S3, real QWERTY keyboard + 240x135 color screen). **163 features** span WiFi, Bluetooth LE, sub-GHz, 2.4 GHz, LoRa & Mesh, Infrared, LAN/network, BadUSB, and recon — all reachable by typing. It's in the same genre as Flipper Zero, Bruce, Evil-M5Project, and ESP32Marauder, but the keyboard changes everything: - **Letter-mnemonic menus** — every item has a hotkey, so you jump straight to it - **Typed parameters** — enter a channel, an SSID, a frequency directly, no thumb-stick scrolling - **Six swappable themes** + a procedural ambient motion layer painted behind every menu - **Argus** — a 96x96 mood-sprite gotchi that hunts handshakes on its own while you browse the menu Runs standalone on the Cardputer-Advance. Optional snap-on satellites extend the radio range: - **TRIDENT** — ESP32-C5 node over ESP-NOW: 5 GHz deauth, Zigbee/802.15.4 sniff, PMKID - **nRF52840 Feather** — BLE 5.0 features (proof-of-concept today, hardened in v0.7)"
+"text": "## What is this? POSEIDON is keyboard-first pentesting firmware for the **M5Stack Cardputer-Advance** (ESP32-S3, real QWERTY keyboard + 240x135 color screen). **163 features** span WiFi, Bluetooth LE, sub-GHz, 2.4 GHz, LoRa & Mesh, Infrared, LAN/network, BadUSB, and recon — all reachable by typing. It's in the same genre as Flipper Zero, Bruce, Evil-M5Project, and ESP32Marauder, but the keyboard changes everything: - **Letter-mnemonic menus** — every item has a hotkey, so you jump straight to it - **Typed parameters** — enter a channel, an SSID, a frequency directly, no thumb-stick scrolling - **Six swappable themes** + a procedural ambient motion layer painted behind every menu - **Argus** — a 96x96 mood-sprite gotchi that hunts handshakes on its own while you browse the menu Runs standalone on the Cardputer-Advance. Optional snap-on nodes extend the radio range: - **TRIDENT** — ESP32-C5 node over ESP-NOW: 5 GHz deauth, Zigbee/802.15.4 sniff, PMKID - **nRF52840 Feather** — BLE 5.0 features (proof-of-concept today, hardened in v0.7)"
 },
 {
 "id": "k077",
@@ -476,8 +476,8 @@
 {
 "id": "k079",
 "source": "README.md",
-"title": "2. TRIDENT satellite (ESP32-C5)",
-"text": "### 2. TRIDENT satellite (ESP32-C5) The C5 isn't in M5Burner's chip list, so it flashes with the Espressif **esptool-js** web flasher over WebSerial. 1. Plug the C5 board into USB and open the Espressif flasher: **<https://espressif.github.io/esptool-js/>** (Chrome / Edge) 2. **Connect** and select the C5's serial port 3. Add the three TRIDENT bins from the [latest release](https://github.com/wilcox101-maker/poseidon_adv/releases/latest) at these offsets: | Offset | File | |---|---| | 0x2000 | bootloader | | 0x8000 | partition table | | 0x10000 | TRIDENT application | 4. **Program**. When it finishes, power-cycle the C5 — it pairs to POSEIDON over ESP-NOW automatically. > A one-click guided version of these steps also lives at **<https://github.com/wilcox101-maker/poseidon_adv/blob/master/docs/flash/index.html>**."
+"title": "2. TRIDENT node (ESP32-C5)",
+"text": "### 2. TRIDENT node (ESP32-C5) The C5 isn't in M5Burner's chip list, so it flashes with the Espressif **esptool-js** web flasher over WebSerial. 1. Plug the C5 board into USB and open the Espressif flasher: **<https://espressif.github.io/esptool-js/>** (Chrome / Edge) 2. **Connect** and select the C5's serial port 3. Add the three TRIDENT bins from the [latest release](https://github.com/wilcox101-maker/poseidon_adv/releases/latest) at these offsets: | Offset | File | |---|---| | 0x2000 | bootloader | | 0x8000 | partition table | | 0x10000 | TRIDENT application | 4. **Program**. When it finishes, power-cycle the C5 — it pairs to POSEIDON over ESP-NOW automatically. > A one-click guided version of these steps also lives at **<https://github.com/wilcox101-maker/poseidon_adv/blob/master/docs/flash/index.html>**."
 },
 {
 "id": "k080",
@@ -507,7 +507,7 @@
 "id": "k084",
 "source": "README.md",
 "title": "Defensive (3 new)",
-"text": "### Defensive (3 new) **Surveillance Hunter** (Flock/Raven ALPR + body-cam detector via Plume OUI tables) · **Defensive Monitor** (7-class WiFi+BLE anomaly: deauth-flood, broadcast-deauth, evil-twin, beacon-spam, WiFi-karma, BLE-spoof, BLE-flood) · **SATCOM Tracker** (baked TLE database, 14 favorited satellites — az/el/lat/lon/alt/range live, no internet)"
+"text": "### Defensive (3 new) **Surveillance Hunter** (Flock/Raven ALPR + body-cam detector via Plume OUI tables) · **Defensive Monitor** (7-class WiFi+BLE anomaly: deauth-flood, broadcast-deauth, evil-twin, beacon-spam, WiFi-karma, BLE-spoof, BLE-flood) · **SATCOM Tracker** (baked TLE database, 14 favorited nodes — az/el/lat/lon/alt/range live, no internet)"
 },
 {
 "id": "k085",
@@ -554,8 +554,8 @@
 {
 "id": "k092",
 "source": "README.md",
-"title": "TRIDENT — ESP32-C5 Satellite",
-"text": "### TRIDENT — ESP32-C5 Satellite ESP32-C5 companion over ESP-NOW for **5 GHz WiFi** + **802.15.4 Zigbee/Thread**. Dual-band scan, remote 5 GHz deauth, Zigbee sniff, PMKID. WS2812 NeoPixel status LED."
+"title": "TRIDENT — ESP32-C5 Node",
+"text": "### TRIDENT — ESP32-C5 Node ESP32-C5 companion over ESP-NOW for **5 GHz WiFi** + **802.15.4 Zigbee/Thread**. Dual-band scan, remote 5 GHz deauth, Zigbee sniff, PMKID. WS2812 NeoPixel status LED."
 },
 {
 "id": "k093",
@@ -579,7 +579,7 @@
 "id": "k096",
 "source": "README.md",
 "title": "Signature Features",
-"text": "## Signature Features **Argus — the cursed all-seeing one.** A hundred-eyed demigod bound into the deck (lore up top ↑), Argus is an autonomous gotchi with a 96x96 mood sprite — twelve portraits (Watching, Pleased, Annoyed, Calculating, Old Fury, Sleeping…), each one the curse showing through as it reacts in real time to what it's catching. Under the cute face is a reinforcement-learning channel picker that learns which channels pay off and persists its brain to SD. Leave POSEIDON in your pocket and Argus keeps hunting handshakes across HUNT / STEALTH / SURGICAL / STORM modes. **TRIDENT — snap on a second band.** A pocket-sized ESP32-C5 satellite that pairs to POSEIDON over ESP-NOW and adds the radios the S3 can't do alone: **5 GHz deauth**, **Zigbee / 802.15.4 sniffing**, and **PMKID** capture. Flash it once with the web flasher, power it up, and it auto-pairs — your Cardputer stays the keyboard, TRIDENT becomes the antenna. **SaltyJack — a pocket LAN attack arsenal.** Drop POSEIDON onto a network (WiFi STA or wired W5500) and run the kind of attacks that usually need a laptop and a Pi: **DHCP starvation**, **rogue DHCP**, **Responder** (LLMNR/NBT-NS → NTLM), **WPAD** and **Autodiscover** credential capture, plus an **on-device NTLMv2 cracker**. A faithful port that proudly credits [@7h30th3r0n3](https://github.com/7h30th3r0n3)'s RaspyJack and Evil-M5Project — go star both. **"
+"text": "## Signature Features **Argus — the cursed all-seeing one.** A hundred-eyed demigod bound into the deck (lore up top ↑), Argus is an autonomous gotchi with a 96x96 mood sprite — twelve portraits (Watching, Pleased, Annoyed, Calculating, Old Fury, Sleeping…), each one the curse showing through as it reacts in real time to what it's catching. Under the cute face is a reinforcement-learning channel picker that learns which channels pay off and persists its brain to SD. Leave POSEIDON in your pocket and Argus keeps hunting handshakes across HUNT / STEALTH / SURGICAL / STORM modes. **TRIDENT — snap on a second band.** A pocket-sized ESP32-C5 node that pairs to POSEIDON over ESP-NOW and adds the radios the S3 can't do alone: **5 GHz deauth**, **Zigbee / 802.15.4 sniffing**, and **PMKID** capture. Flash it once with the web flasher, power it up, and it auto-pairs — your Cardputer stays the keyboard, TRIDENT becomes the antenna. **SaltyJack — a pocket LAN attack arsenal.** Drop POSEIDON onto a network (WiFi STA or wired W5500) and run the kind of attacks that usually need a laptop and a Pi: **DHCP starvation**, **rogue DHCP**, **Responder** (LLMNR/NBT-NS → NTLM), **WPAD** and **Autodiscover** credential capture, plus an **on-device NTLMv2 cracker**. A faithful port that proudly credits [@7h30th3r0n3](https://github.com/7h30th3r0n3)'s RaspyJack and Evil-M5Project — go star both. **"
 },
 {
 "id": "k097",
@@ -687,7 +687,7 @@
 "id": "k114",
 "source": "docs/hardware.html",
 "title": "Hardware",
-"text": "+ PDM mic CAP-LoRa1262 HAT LoRa SX1262 (433/868/915 MHz) GNSS ATGM336H GPS (NMEA auto-baud) Antenna RP-SMA external Bus SPI (shared with SD) Use Wardrive, LoRa scan, Meshtastic leaf-node Hydra RF Cap 424 HAT Sub-GHz CC1101 (300–928 MHz) 2.4 GHz nRF24L01+ (promisc ESB + HID) Vendor PINGEQUA Bus SPI (shared with SD) Use Signal capture/replay, MouseJack, BLE spam via nRF24 ESP32-C5 Node SATELLITE WiFi 5 GHz + 2.4 GHz dual-band 802.15.4 Zigbee / Thread Link ESP-NOW mesh to Cardputer Form factor Remote satellite (USB-powered) Use 5G scan/deauth, Zigbee sniff, Thread enum W5500 SPI&thinsp;⇄&thinsp;Ethernet NEW · RJ45 PHY WIZnet W5500 10/100 full-duplex Bus SPI (shared FSPI w/ SD) Stack lwIP via Arduino Ethernet — transport-agnostic netif Unlocks Full Rasp"
+"text": "+ PDM mic CAP-LoRa1262 HAT LoRa SX1262 (433/868/915 MHz) GNSS ATGM336H GPS (NMEA auto-baud) Antenna RP-SMA external Bus SPI (shared with SD) Use Wardrive, LoRa scan, Meshtastic leaf-node Hydra RF Cap 424 HAT Sub-GHz CC1101 (300–928 MHz) 2.4 GHz nRF24L01+ (promisc ESB + HID) Vendor PINGEQUA Bus SPI (shared with SD) Use Signal capture/replay, MouseJack, BLE spam via nRF24 TRIDENT · ESP32-C5 NODE WiFi 5 GHz + 2.4 GHz dual-band 802.15.4 Zigbee / Thread Link ESP-NOW mesh to Cardputer Form factor Remote node (USB-powered) Use 5G scan/deauth, Zigbee sniff, Thread enum W5500 SPI&thinsp;⇄&thinsp;Ethernet NEW · RJ45 PHY WIZnet W5500 10/100 full-duplex Bus SPI (shared FSPI w/ SD) Stack lwIP via Arduino Ethernet — transport-agnostic netif Unlocks Full Rasp"
 },
 {
 "id": "k115",
@@ -717,7 +717,7 @@
 "id": "k119",
 "source": "docs/install.html",
 "title": "Install / flashing",
-"text": "Prefer not to install anything? Flash straight from Chrome or Edge using WebSerial. Plug the Cardputer in, hit the button, pick its port, and watch it go. WEB FLASHER · CHROME / EDGE Plug in via USB-C → click → choose the Cardputer's serial port → done in ~30 s. ▸ FLASH CARDPUTER This browser can't flash — open this page in Chrome or Edge. Web flashing needs HTTPS (use the live site, not a local file). ⚡ FIRST BOOT Unplug, plug back in — POSEIDON boots straight to the main menu. From here, the keyboard drives everything : arrow keys to move, Enter to select, and you're inside. Go explore. 🌊 DEVICE 2 · OPTIONAL ADD-ON · ESP32-C5 🛰 The TRIDENT C5 Satellite OPTIONAL — ONLY IF YOU HAVE A C5 BOARD TRIDENT is an optional sidekick. If you have an ESP32-C5 b"
+"text": "Prefer not to install anything? Flash straight from Chrome or Edge using WebSerial. Plug the Cardputer in, hit the button, pick its port, and watch it go. WEB FLASHER · CHROME / EDGE Plug in via USB-C → click → choose the Cardputer's serial port → done in ~30 s. ▸ FLASH CARDPUTER This browser can't flash — open this page in Chrome or Edge. Web flashing needs HTTPS (use the live site, not a local file). ⚡ FIRST BOOT Unplug, plug back in — POSEIDON boots straight to the main menu. From here, the keyboard drives everything : arrow keys to move, Enter to select, and you're inside. Go explore. 🌊 DEVICE 2 · OPTIONAL ADD-ON · ESP32-C5 🛰 The TRIDENT C5 Node OPTIONAL — ONLY IF YOU HAVE A C5 BOARD TRIDENT is an optional sidekick. If you have an ESP32-C5 b"
 },
 {
 "id": "k120",
@@ -771,13 +771,13 @@
 "id": "k128",
 "source": "docs/roadmap.html",
 "title": "Roadmap",
-"text": "Roadmap — POSEIDON 🔱 POSEIDON [LOAD] roadmap.html OK ROADMAP · v0.6.3 current P POSEIDON Arsenal Codex Hardware Roadmap Install Testers Credits Legal GitHub 03 // ROADMAP Where we've been. Where we're going. Six tagged releases, one landed companion (TRIDENT — the ESP32-C5 satellite over ESP-NOW). Below is everything shipped and what's queued next. [TIMELINE] shipped= v0.1 → v0.6.3 current= v0.6.3 next= v0.7 nRF52840 BLE 5.0 dongle after= v0.8 on-device WPA2 crack ▸ v0.1.0 2026-04-14 Shipped First tagged release — the foundation Every radio band brought online. Full menu shell with slide transitions. Hokusai splash. 90+ features across WiFi, BLE, sub-GHz, LoRa, nRF24, IR, net attacks, BadUSB, theme engine, Argus gotchi. Initial C5 satellite scaffoldi"
+"text": "Roadmap — POSEIDON 🔱 POSEIDON [LOAD] roadmap.html OK ROADMAP · v0.6.3 current P POSEIDON Arsenal Codex Hardware Roadmap Install Testers Credits Legal GitHub 03 // ROADMAP Where we've been. Where we're going. Six tagged releases, one landed companion (TRIDENT — the ESP32-C5 node over ESP-NOW). Below is everything shipped and what's queued next. [TIMELINE] shipped= v0.1 → v0.6.3 current= v0.6.3 next= v0.7 nRF52840 BLE 5.0 dongle after= v0.8 on-device WPA2 crack ▸ v0.1.0 2026-04-14 Shipped First tagged release — the foundation Every radio band brought online. Full menu shell with slide transitions. Hokusai splash. 90+ features across WiFi, BLE, sub-GHz, LoRa, nRF24, IR, net attacks, BadUSB, theme engine, Argus gotchi. Initial C5 node scaffoldi"
 },
 {
 "id": "k129",
 "source": "docs/roadmap.html",
 "title": "Roadmap",
-"text": ", theme engine, Argus gotchi. Initial C5 satellite scaffolding (not yet end-to-end — that lands in v0.5). v0.2.0 2026-04-17 Shipped Deauth correctness + LoRa stability Two back-to-back audits landed simultaneously — deauth wasn't kicking clients, LoRa was hard-rebooting the device. Both classes of bug found, fixed, reviewed, shipped. Deauth: addr1 bug fixed across 4 sites + Argus, shared frame builder with correct 802.11-2016 Sequence Control encoding Deauth + disassoc pair with per-frame seq increment, client sniffer feeding alternating broadcast/unicast rounds PMF / WPA3 / WPA2-Enterprise warning + driver-level TX drop counter LoRa bandwidth unit fixed (kHz directly, not divided by 1000) PI4IOE antenna switch driven directly via M5.In_I2C , bypassi"
+"text": ", theme engine, Argus gotchi. Initial C5 node scaffolding (not yet end-to-end — that lands in v0.5). v0.2.0 2026-04-17 Shipped Deauth correctness + LoRa stability Two back-to-back audits landed simultaneously — deauth wasn't kicking clients, LoRa was hard-rebooting the device. Both classes of bug found, fixed, reviewed, shipped. Deauth: addr1 bug fixed across 4 sites + Argus, shared frame builder with correct 802.11-2016 Sequence Control encoding Deauth + disassoc pair with per-frame seq increment, client sniffer feeding alternating broadcast/unicast rounds PMF / WPA3 / WPA2-Enterprise warning + driver-level TX drop counter LoRa bandwidth unit fixed (kHz directly, not divided by 1000) PI4IOE antenna switch driven directly via M5.In_I2C , bypassi"
 },
 {
 "id": "k130",
@@ -807,7 +807,7 @@
 "id": "k134",
 "source": "docs/roadmap.html",
 "title": "Roadmap",
-"text": "ols → Hunt submenu. TRIDENT protocol grows status + loot commands. Meshtastic !poseidon command parser. Scan CSV export everywhere. Cross-feature state handoff (wardrive → Triton / PMKID). In-feature ? help. Theme persistence + WhisperPair scan fixes. v0.5.0 Shipped 2026-04-21 Shipped TRIDENT (C5 satellite) · 5 GHz deauth · LoRa end-to-end · flicker killed · M5 Launcher The ESP32-C5 companion node ( TRIDENT ) lands as a proper peripheral over ESP-NOW — 5 GHz deauth targeted + broadcast (binary patch bypassing ieee80211_raw_frame_sanity_check in libnet80211.a ), 802.15.4 Zigbee sniffer, 5 GHz PMKID capture, dual-band WiFi scan with auth column. One-click WebSerial flasher on the install page ( esp-web-tools@10.2.0 ). LoRa SX1262 now works end-to-end o"
+"text": "ols → Hunt submenu. TRIDENT protocol grows status + loot commands. Meshtastic !poseidon command parser. Scan CSV export everywhere. Cross-feature state handoff (wardrive → Triton / PMKID). In-feature ? help. Theme persistence + WhisperPair scan fixes. v0.5.0 Shipped 2026-04-21 Shipped TRIDENT (C5 node) · 5 GHz deauth · LoRa end-to-end · flicker killed · M5 Launcher The ESP32-C5 companion node ( TRIDENT ) lands as a proper peripheral over ESP-NOW — 5 GHz deauth targeted + broadcast (binary patch bypassing ieee80211_raw_frame_sanity_check in libnet80211.a ), 802.15.4 Zigbee sniffer, 5 GHz PMKID capture, dual-band WiFi scan with auth column. One-click WebSerial flasher on the install page ( esp-web-tools@10.2.0 ). LoRa SX1262 now works end-to-end o"
 },
 {
 "id": "k135",
@@ -861,7 +861,7 @@
 "id": "k143",
 "source": "docs/roadmap.html",
 "title": "Roadmap",
-"text": "oom, even detect breathing , through drywall, no camera, no contact. The C5 runs the DSP on-chip and streams a real-time heatmap to POSEIDON over ESP-NOW. Clean-room implementation; the C5 firmware already inits CSI on hardware. The endgame for the satellite. aspirational no ETA Idea MIMIR drop-box — companion SBC Unimplemented today. Future companion pentest drop-box on a Banana Pi BPI-M4 Zero running hcxdumptool , an on-device WPA2 cracker, and a Bjorn-style action DAG. POSEIDON would act as the USB-C control client — no wireless link, pure opsec. No code exists yet; listed here so the design intent is on record. hcxdumptool wrapper for real scan events On-device WPA2 cracker (dual-core PBKDF2-SHA1) FENRIR RL policy head selecting exploit strategy"
+"text": "oom, even detect breathing , through drywall, no camera, no contact. The C5 runs the DSP on-chip and streams a real-time heatmap to POSEIDON over ESP-NOW. Clean-room implementation; the C5 firmware already inits CSI on hardware. The endgame for the node. aspirational no ETA Idea MIMIR drop-box — companion SBC Unimplemented today. Future companion pentest drop-box on a Banana Pi BPI-M4 Zero running hcxdumptool , an on-device WPA2 cracker, and a Bjorn-style action DAG. POSEIDON would act as the USB-C control client — no wireless link, pure opsec. No code exists yet; listed here so the design intent is on record. hcxdumptool wrapper for real scan events On-device WPA2 cracker (dual-core PBKDF2-SHA1) FENRIR RL policy head selecting exploit strategy"
 },
 {
 "id": "k144",

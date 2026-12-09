@@ -8,6 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<style>
+  .credits-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.55rem}
+  .credits-grid .credit-card{padding:.55rem .7rem;gap:.6rem}
+  .credits-grid .credit-card .avatar{width:30px;height:30px}
+  .credits-grid .credit-card .role{font-size:.74rem;-webkit-line-clamp:2}
+</style>
 </head>
 <body data-matrix>
 
@@ -45,7 +51,8 @@
 <div class="console-strip">
   <div class="console-bar">
     <span class="ck">[ATTR]</span>
-    <span>pinned=<span class="vk">@7h30th3r0n3 · saltyjack architect</span></span>
+    <span>upstream=<span class="vk">@Evil0ctopus</span></span>
+    <span>pinned=<span class="vk">@7h30th3r0n3 · saltyjack</span></span>
     <span>bands=<span class="nm">bruce / marauder / ghost-esp / evil-m5</span></span>
     <span>platform=<span class="nm">espressif / m5stack / flipper devs</span></span>
     <span class="blink">▸</span>
@@ -54,7 +61,21 @@
 
 <!-- SaltyJack origin spotlight — pinned at the top since it's the v0.4 headline credit -->
 <section style="padding-top:1rem;">
-  <div class="reveal frame" style="padding:clamp(1.5rem,3vw,2.2rem);border:1px solid rgba(245,158,11,0.35);border-radius:18px;background:linear-gradient(135deg,rgba(245,158,11,0.08) 0%,rgba(14,165,233,0.04) 100%);position:relative;overflow:hidden;margin-bottom:3rem;">
+    <h2 class="section-title reveal" style="margin-top:0;">Upstream</h2>
+  <div class="credits-grid" style="margin-bottom:2rem;">
+    <a class="credit-card reveal" href="https://github.com/Evil0ctopus/poseidon_adv" target="_blank" rel="noopener" style="border-color:rgba(59,140,255,.45);">
+      <div class="avatar"><img src="https://github.com/Evil0ctopus.png?size=80" alt="Evil0ctopus" onerror="this.style.display='none';this.parentNode.textContent='E0'"></div>
+      <div class="meta"><div class="handle">@Evil0ctopus</div><div class="role">Upstream POSEIDON — this fork starts from its v0.8.1</div></div>
+      <div class="arrow">↗</div>
+    </a>
+    <a class="credit-card reveal" href="https://github.com/valleytechsolutions/Dragon-Detector" target="_blank" rel="noopener" style="border-color:rgba(59,140,255,.45);">
+      <div class="avatar"><img src="https://github.com/valleytechsolutions.png?size=80" alt="Valleytech" onerror="this.style.display='none';this.parentNode.textContent='VT'"></div>
+      <div class="meta"><div class="handle">@valleytechsolutions</div><div class="role">Dragon Detector (MIT) — feature set GODZILLA reimplements natively; no source included</div></div>
+      <div class="arrow">↗</div>
+    </a>
+  </div>
+
+  <div class="reveal frame" style="padding:clamp(1.5rem,3vw,2.2rem);border:1px solid rgba(245,158,11,0.35);border-radius:18px;background:linear-gradient(135deg,rgba(245,158,11,0.08) 0%,rgba(14,165,233,0.04) 100%);position:relative;overflow:hidden;margin-bottom:2rem;">
     <div style="position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(245,158,11,0.25) 0%,transparent 70%);pointer-events:none;"></div>
     <div style="display:flex;gap:clamp(1.2rem,3vw,2.2rem);align-items:flex-start;flex-wrap:wrap;position:relative;">
       <a href="https://github.com/7h30th3r0n3" target="_blank" rel="noopener" style="flex:0 0 auto;text-decoration:none;">
@@ -75,7 +96,7 @@
   </div>
 
   <h2 class="section-title reveal" style="margin-top:1rem;">The wall</h2>
-  <p class="section-desc reveal">Alphabetical-ish. Missing someone? PR your name in.</p>
+  <p class="section-desc reveal">Libraries in <code>platformio.ini</code>, and the projects our code ports from or cites. Missing someone? PR your name in.</p>
 
   <div class="credits-grid">
     <a class="credit-card reveal" href="https://www.esat.kuleuven.be/cosic/news/whisperpair-hijacking-bluetooth-accessories-using-google-fast-pair/" target="_blank" rel="noopener" style="border-color:rgba(220,38,38,.35);background:linear-gradient(135deg,rgba(220,38,38,.08),var(--bg-card));">
@@ -168,11 +189,6 @@
       <div class="meta"><div class="handle">@aircrack-ng</div><div class="role">aircrack-ng — deauth canonical reference</div></div>
       <div class="arrow">↗</div>
     </a>
-    <a class="credit-card reveal" href="https://github.com/ZerBea/hcxdumptool" target="_blank" rel="noopener">
-      <div class="avatar"><img src="https://github.com/ZerBea.png?size=80" alt="ZerBea" onerror="this.style.display='none';this.parentNode.textContent='ZB'"></div>
-      <div class="meta"><div class="handle">@ZerBea</div><div class="role">hcxdumptool / hcxtools — WPA capture format</div></div>
-      <div class="arrow">↗</div>
-    </a>
     <a class="credit-card reveal" href="https://github.com/hashcat/hashcat" target="_blank" rel="noopener">
       <div class="avatar"><img src="https://github.com/hashcat.png?size=80" alt="hashcat" onerror="this.style.display='none';this.parentNode.textContent='HC'"></div>
       <div class="meta"><div class="handle">@hashcat</div><div class="role">hashcat — 22000 + 5600 output target formats</div></div>
@@ -195,7 +211,7 @@
     </a>
     <a class="credit-card reveal" href="https://github.com/UberGuidoZ/Flipper" target="_blank" rel="noopener">
       <div class="avatar"><img src="https://github.com/UberGuidoZ.png?size=80" alt="UberGuidoZ" onerror="this.style.display='none';this.parentNode.textContent='UG'"></div>
-      <div class="meta"><div class="handle">@UberGuidoZ</div><div class="role">Sub-GHz signal library — 3,190+ .sub files</div></div>
+      <div class="meta"><div class="handle">@UberGuidoZ</div><div class="role">Flipper payload library — source of the BadUSB payload sets</div></div>
       <div class="arrow">↗</div>
     </a>
     <a class="credit-card reveal" href="https://github.com/0ct0sec/M5PORKCHOP" target="_blank" rel="noopener">
@@ -216,6 +232,16 @@
     <a class="credit-card reveal" href="https://github.com/SpiderLabs/Responder" target="_blank" rel="noopener">
       <div class="avatar"><img src="https://github.com/SpiderLabs.png?size=80" alt="SpiderLabs" onerror="this.style.display='none';this.parentNode.textContent='SL'"></div>
       <div class="meta"><div class="handle">@SpiderLabs</div><div class="role">Responder — LLMNR / NBT-NS protocol</div></div>
+      <div class="arrow">↗</div>
+    </a>
+    <a class="credit-card reveal" href="https://github.com/adammelancon/cardputer-satellite-tracker" target="_blank" rel="noopener">
+      <div class="avatar"><img src="https://github.com/adammelancon.png?size=80" alt="adammelancon" onerror="this.style.display='none';this.parentNode.textContent='AM'"></div>
+      <div class="meta"><div class="handle">@adammelancon</div><div class="role">cardputer-satellite-tracker — SATCOM is patterned after it</div></div>
+      <div class="arrow">↗</div>
+    </a>
+    <a class="credit-card reveal" href="https://github.com/sparkfun/SparkFun_SGP4_Arduino_Library" target="_blank" rel="noopener">
+      <div class="avatar"><img src="https://github.com/sparkfun.png?size=80" alt="sparkfun" onerror="this.style.display='none';this.parentNode.textContent='SF'"></div>
+      <div class="meta"><div class="handle">@sparkfun</div><div class="role">SGP4 Arduino Library — SATCOM orbit propagation</div></div>
       <div class="arrow">↗</div>
     </a>
     <a class="credit-card reveal" href="https://github.com/JesseCHale/HaleHound-CYD" target="_blank" rel="noopener">

@@ -46,7 +46,7 @@ addEventListener('DOMContentLoaded',function(){document.querySelectorAll('canvas
   const SEQ = {
     index:    { acc:'#38bdf8', name:'POSEIDON', tag:'COMMANDER OF THE DEEP',
       art:['        ╲     │     ╱','         ╲   ‖‖‖   ╱','      ◣════╗ ‖‖‖ ╔════◢','          ╚══╪╪╪══╝','             ‖‖‖','       ≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈'],
-      log:['mounting six-band RF core','wifi · ble · sub-ghz · 2.4 · lora · ir','cc1101 + nrf24 + sx1262 linked','TRIDENT C5 satellite handshake','80+ modules registered'] },
+      log:['mounting six-band RF core','wifi · ble · sub-ghz · 2.4 · lora · ir','cc1101 + nrf24 + sx1262 linked','TRIDENT C5 node handshake','80+ modules registered'] },
     arsenal:  { acc:'#f0abfc', name:'ARSENAL', tag:'EVERY TOOL, ARMED',
       art:['   ┌────┬────┬────┬────┐','   │ ⚷  │ ▚▚ │ ◎  │ ☢  │','   ├────┼────┼────┼────┤','   │ ▟▙ │ ⌁  │ ⟿  │ ▒▒ │','   └────┴────┴────┴────┘'],
       log:['indexing module registry','arming wifi / ble / sub-ghz suites','loading 80+ attack + recon tools','safety gates: DISARMED by default'] },
