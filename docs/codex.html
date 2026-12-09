@@ -258,6 +258,13 @@ const BANDS = [
    {n:"LoRa analyzer",w:"Live capture and inspection of LoRa packets.",h:"Streams decoded headers/payloads as they arrive."},
    {n:"GPS fix",w:"Gets a location lock for wardrive/beacon.",h:"Parses NMEA from the GNSS module with automatic baud detection."},
  ]},
+ { id:"gps", name:"GPS & SATCOM", sub:"ATGM336H GNSS · SGP4", chip:"GNSS", acc:"#a3e635", count:"2 tools",
+   glyph:'<path d="M12 12m-3 0a3 3 0 106 0a3 3 0 10-6 0 M12 2v4 M12 18v4 M2 12h4 M18 12h4"/>',
+   intro:"Position from the LoRa-GNSS hat, and satellite tracking from it. Both sit on the Radio menu.",
+   tools:[
+   {n:"GPS fix",w:"Shows where you are.",h:"Live page from the ATGM336H: lat, lon, alt, sats, HDOP, speed, UTC. A background NMEA poller runs from boot and tags wardrive, LoRa beacon and detection logs."},
+   {n:"SATCOM",w:"Tracks satellites overhead.",h:"TLE auto-fetch from Celestrak, ISS / Tiangong / NOAA / ham favourites, polar skyplot with az/el/lat/lon/alt, next-24 h passes above 10°. Observer from GPS, time from NTP or GPS (SGP4)."},
+ ]},
  { id:"network", name:"LAN / Network", sub:"STA + SaltyJack", chip:"Wi-Fi STA", acc:"#f59e0b", count:"18 tools",
    glyph:'<path d="M4 6h16v12H4z M4 10h16 M8 14h2 M12 14h2 M16 14h2"/>',
    intro:"LAN tools on the Wi-Fi STA link, including the SaltyJack credential arsenal. W5500 Ethernet is in development.",
