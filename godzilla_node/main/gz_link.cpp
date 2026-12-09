@@ -162,10 +162,10 @@ static const uint8_t *gz_link_sta_mac(void)
     return have ? mac : nullptr;
 }
 
-const char *gz_link_pod_name(void)
+const char *gz_link_node_name(void)
 {
-    static char name[POD_NAME_LEN];
-    pod_name_from_mac(name, sizeof(name), gz_link_sta_mac());
+    static char name[NODE_NAME_LEN];
+    node_name_from_mac(name, sizeof(name), gz_link_sta_mac());
     return name;
 }
 

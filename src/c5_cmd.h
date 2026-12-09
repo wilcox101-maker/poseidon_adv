@@ -24,14 +24,15 @@
 #define C5_ROLE_C5            1
 #define C5_ROLE_DETECT_NODE   2
 
-/* Remote nodes are "pods" and all announce as POD-XXXX (c5_node/main/
- * pod_name.h), so the hub shows the product name from the Yo-Ho-Ho role. */
+/* Remote nodes announce as NODE-XXXX, or BUOY-XXXX for a wired W5500 C5
+ * (Node:Buoy) (c5_node/main/node_name.h), so the hub shows the product name
+ * from the Yo-Ho-Ho role. */
 static inline const char *c5_role_label(uint8_t role)
 {
     switch (role) {
     case C5_ROLE_C5:          return "TRIDENT";
     case C5_ROLE_DETECT_NODE: return "GODZILLA";
-    default:                  return "POD";
+    default:                  return "NODE";
     }
 }
 
