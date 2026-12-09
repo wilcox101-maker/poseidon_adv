@@ -37,7 +37,7 @@ static void test_caps_json(void)
 static void test_status_json_shape(void)
 {
     c5_status_t st = {};
-    st.name = "POD-3F7A";
+    st.name = "NODE-3F7A";
     st.fw_version = "v0.9.3";
     st.uptime_s = 3661;
     st.heap_free = 123456;
@@ -57,7 +57,7 @@ static void test_status_json_shape(void)
     TEST_ASSERT_EQUAL_UINT(n, strlen(b));
 
     /* Keys the page's JS depends on. */
-    TEST_ASSERT_NOT_NULL(strstr(b, "\"name\":\"POD-3F7A\""));
+    TEST_ASSERT_NOT_NULL(strstr(b, "\"name\":\"NODE-3F7A\""));
     TEST_ASSERT_NOT_NULL(strstr(b, "\"fw\":\"v0.9.3\""));
     TEST_ASSERT_NOT_NULL(strstr(b, "\"uptime_s\":3661"));
     TEST_ASSERT_NOT_NULL(strstr(b, "\"link\":true"));

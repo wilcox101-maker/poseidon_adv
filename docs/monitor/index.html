@@ -152,7 +152,7 @@ footer input[type=text]{flex:1;min-width:200px;font-family:var(--mono)}
         <li>Saved logs without time stamps load in file order and are not checked for Yo-Ho-Ho gaps unless their lines carry ESP-IDF or <code>t=</code> times.</li>
       </ul>
       <h3>Privacy</h3>
-      <p>Everything stays in this browser tab; nothing is uploaded. Exports mask MAC addresses, SSIDs, IP addresses and pod names (POD-XXXX, and C5-XXXX from older builds) by default, with stable aliases (MAC-1, SSID-2) so correlations survive. Untick <b>Mask exports</b> to keep the originals.</p>
+      <p>Everything stays in this browser tab; nothing is uploaded. Exports mask MAC addresses, SSIDs, IP addresses and node names (NODE-XXXX and BUOY-XXXX; POD-XXXX and C5-XXXX from older builds) by default, with stable aliases (MAC-1, SSID-2) so correlations survive. Untick <b>Mask exports</b> to keep the originals.</p>
       <h3>Tips</h3>
       <ul>
         <li>Opening a port on some boards resets them; on others use <b>Reset</b> (toggles RTS/DTR like esptool) to see the boot banner that labels the board.</li>
@@ -906,7 +906,7 @@ class Masker {
     s = s.replace(/\b(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})\b/g, v => (v === '0.0.0.0' ? v : this.alias('IP', v)));
     s = s.replace(/\b(e?ssid\s*(?:[:=]\s*|\s+))('[^']*'|"[^"]*"|[^\s|,]+)/gi, (_, p, v) => p + this.alias('SSID', v.replace(/^['"]|['"]$/g, '')));
     s = s.replace(/\b(apclone|cloning|SoftAP|connected to|AP) '([^']*)'/gi, (_, p, v) => p + " '" + this.alias('SSID', v) + "'");
-    s = s.replace(/\b(?:POD|C5)-[0-9A-F]{4}\b/g, v => this.alias('NODE', v));
+    s = s.replace(/\b(?:NODE|BUOY|POD|C5)-[0-9A-F]{4}\b/g, v => this.alias('NODE', v));
     return s;
   }
 }

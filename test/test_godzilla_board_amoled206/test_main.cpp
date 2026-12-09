@@ -87,7 +87,7 @@ static void test_yohoho_name(void)
     posei_yohoho_t h;
     static const uint8_t mac[6] = { 0, 0, 0, 0, 0xBE, 0xEF };
     gz_build_yohoho(&h, 123, mac);
-    TEST_ASSERT_EQUAL_STRING("POD-BEEF", h.name);   /* board-independent */
+    TEST_ASSERT_EQUAL_STRING("NODE-BEEF", h.name);   /* board-independent */
     TEST_ASSERT_EQUAL_UINT8(GZ_ROLE, h.role);
     TEST_ASSERT_TRUE(strlen(h.name) < sizeof h.name);
 }

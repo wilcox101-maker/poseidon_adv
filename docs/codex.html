@@ -260,9 +260,9 @@ const BANDS = [
  ]},
  { id:"network", name:"LAN / Network", sub:"STA + SaltyJack", chip:"Wi-Fi STA", acc:"#f59e0b", count:"18 tools",
    glyph:'<path d="M4 6h16v12H4z M4 10h16 M8 14h2 M12 14h2 M16 14h2"/>',
-   intro:"LAN tools on the Wi-Fi STA link, including the SaltyJack credential arsenal. The W5500 driver is not wired in this tree.",
+   intro:"LAN tools on the Wi-Fi STA link, including the SaltyJack credential arsenal. W5500 Ethernet is in development.",
    tools:[
-   {n:"Port scan",w:"Finds open ports on a host or across the LAN.",h:"TCP connect scan over the Wi-Fi STA link. The W5500 is not wired in this tree."},
+   {n:"Port scan",w:"Finds open ports on a host or across the LAN.",h:"TCP connect scan over the Wi-Fi STA link. W5500 Ethernet is in development."},
    {n:"Ping / DNS",w:"Basic reachability and name-lookup checks.",h:"ICMP echo + DNS resolution."},
    {n:"SSDP poisoner",w:"Interferes with UPnP device discovery.",h:"Spoofs SSDP responses to discovery queries."},
    {n:"Honeypot",w:"Fake service that catches whoever's scanning.",h:"Opens listening ports and logs connection attempts."},
@@ -303,9 +303,9 @@ const BANDS = [
    {n:"5 GHz PMKID",w:"Handshake capture on 5 GHz networks.",h:"PMKID / EAPOL capture on the C5 radio."},
    {n:"Dual-band scan",w:"Lists 2.4 + 5 GHz networks with their security.",h:"Scans both bands and red-flags WPA3; results stream to POSEIDON over ESP-NOW (auto-pairs on channel 1)."},
  ]},
- { id:"godzilla", name:"GODZILLA", sub:"detection pod · passive", chip:"ESP32-S3", acc:"#3b8cff", count:"pod",
+ { id:"godzilla", name:"GODZILLA", sub:"detection node · passive", chip:"ESP32-S3", acc:"#3b8cff", count:"node",
    glyph:'<path d="M12 12m-8 0a8 8 0 1016 0a8 8 0 10-16 0 M12 12m-4 0a4 4 0 108 0a4 4 0 10-8 0 M12 12l6-6"/>',
-   intro:"A touchscreen pod that scans passively on its own 2.4 GHz radio and publishes what it sees to the Cardputer over ESP-NOW. Runs on the 2.8\u2033 ES3C28P (bench-verified), Waveshare 1.85B and AMOLED 2.06 (both build in CI, bench pass pending).",
+   intro:"A touchscreen node that scans passively on its own 2.4 GHz radio and publishes what it sees to the Cardputer over ESP-NOW. Runs on the 2.8\u2033 ES3C28P (bench-verified), Waveshare 1.85B and AMOLED 2.06 (both build in CI, bench pass pending).",
    tools:[
    {n:"Passive BLE + Wi-Fi detection",w:"Spots trackers, surveillance gear and Remote ID nearby without transmitting at them.",h:"Continuous NimBLE passive scan plus promiscuous management-frame capture hopping channels 1-13; classified detections batched and published about once a second."},
    {n:"Radar",w:"A live map of what's around you.",h:"Home screen: each detection is a dot, radius from RSSI, coloured by family. Tap a dot for its detail card."},

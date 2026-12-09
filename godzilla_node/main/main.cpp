@@ -89,7 +89,7 @@ void setup()
 
     /* P2a: status screen. Identity first, then the panel + LVGL task. The
      * radios below start either way — headless is still a working node. */
-    gz_stats_set_static(gz_link_pod_name(), GZ_LINK_CHANNEL,
+    gz_stats_set_static(gz_link_node_name(), GZ_LINK_CHANNEL,
                         (uint32_t)(psram / 1024), i2c_found);
 #if GZ_BOARD_HAS_UI
     gz_ui_start();
@@ -116,7 +116,7 @@ void setup()
     Serial.printf("  link: WiFi STA ch%u, ESP-NOW, broadcast peer\n",
                   (unsigned)GZ_LINK_CHANNEL);
     Serial.printf("  Yo-Ho-Ho '%s' role=%u every %lu ms\n",
-                  gz_link_pod_name(), (unsigned)GZ_ROLE,
+                  gz_link_node_name(), (unsigned)GZ_ROLE,
                   (unsigned long)GZ_YOHOHO_PERIOD_MS);
     Serial.printf("  BLE: passive scan, publish every %u ms\n",
                   (unsigned)GZ_BLE_PUBLISH_MS);
