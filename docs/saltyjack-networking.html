@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SaltyJack networking — POSEIDON</title>
-<meta name="description" content="How SaltyJack uses Wi-Fi STA on this fork, how SoftAP rogue DHCP differs, why the W5500 is not wired in this tree, and how the ESP32-C5 TRIDENT stays off the SaltyJack path.">
+<meta name="description" content="How SaltyJack uses Wi-Fi STA on this fork, how SoftAP rogue DHCP differs, where the W5500 Ethernet driver stands (in development), and how the ESP32-C5 TRIDENT stays off the SaltyJack path.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
@@ -42,7 +42,7 @@
   <div class="boot-lines"><div class="boot-line"><span class="dim">[LOAD]</span> saltyjack-networking.html <span class="ok">OK</span></div></div>
 </div>
 <div id="scrollProgress"></div>
-<div id="hud"><div class="hud-row"><span class="hud-dot"></span>SALTYJACK · STA now · W5500 not wired</div></div>
+<div id="hud"><div class="hud-row"><span class="hud-dot"></span>SALTYJACK · STA now · W5500 in development</div></div>
 
 <nav id="mainNav">
   <a href="index.html" class="nav-logo"><span class="icon">P</span><span>POSEIDON</span></a>
@@ -108,8 +108,8 @@
       <tr>
         <td>W5500 RJ45</td>
         <td>Whatever is on the Ethernet segment</td>
-        <td>Would be an SPI Ethernet netif, if a driver existed.</td>
-        <td class="no">Not implemented. Pinout only. <a href="hardware.html">hardware.html</a>: “Not wired in this tree.”</td>
+        <td>Is an SPI Ethernet netif: we are building the driver.</td>
+        <td class="no">In development. Not in the current image yet; pinout in <a href="hardware.html">hardware.html</a>.</td>
       </tr>
       <tr>
         <td>ESP32-C5</td>
@@ -158,7 +158,7 @@
       </tr>
       <tr>
         <td>W5500 / RJ45 as the lwIP interface</td>
-        <td class="no">No Ethernet begin, no W5500 driver, no second netif.</td>
+        <td class="no">In development: W5500 driver and second netif are being built, not in the current image.</td>
         <td class="later">Comments in <code>saltyjack.h</code> and <code>saltyjack_responder.cpp</code> call this future: “once the SPI Ethernet hat is wired up”, “when that hat lands.”</td>
       </tr>
       <tr>
@@ -291,8 +291,8 @@
   </ol>
 
   <h2 id="w5500">How-to B — W5500 RJ45</h2>
-  <p>The module can be wired. <strong>This firmware does not drive it.</strong> <a href="hardware.html">docs/hardware.html</a> marks the hat <strong>Not wired in this tree</strong>. <code>src/features/saltyjack/saltyjack.h</code> says attacks follow “whichever L2 lwIP is attached to — WiFi STA for now, W5500 wired once the SPI Ethernet hat is wired up.” There is no <code>Ethernet.begin</code>, no W5500 register setup, and no Ethernet netif. The jack will not move SaltyJack off Wi-Fi, and it will not clear “Not connected.”</p>
-  <p>Until a driver exists, use <a href="#sta">How-to A</a>.</p>
+  <p>The module can be wired. <strong>The driver is in development;</strong> the current image does not drive it yet. <a href="hardware.html">docs/hardware.html</a> marks the hat <strong>In development</strong>. <code>src/features/saltyjack/saltyjack.h</code> says attacks follow “whichever L2 lwIP is attached to — WiFi STA for now, W5500 wired once the SPI Ethernet hat is wired up.” There is no <code>Ethernet.begin</code>, no W5500 register setup, and no Ethernet netif. The jack will not move SaltyJack off Wi-Fi, and it will not clear “Not connected.”</p>
+  <p>Until the driver ships, use <a href="#sta">How-to A</a>.</p>
 
   <h3>Pin table (Bruce / Cardputer-Adv)</h3>
   <p>SPI matches the microSD bus in <code>src/sd_helper.cpp</code> (SCK 40, MISO 39, MOSI 14, SD chip-select 12). Chip-select and interrupt are the Bruce-style W5500 assignment for this header. Reset is left open. The firmware does not claim these GPIOs for Ethernet.</p>
@@ -303,7 +303,7 @@
       <tr><td>MOSI</td><td>14</td><td>Shared HSPI MOSI</td></tr>
       <tr><td>MISO</td><td>39</td><td>Shared HSPI MISO</td></tr>
       <tr><td>SCS</td><td>1</td><td>W5500 chip-select. Not the SD CS on GPIO 12.</td></tr>
-      <tr><td>INT</td><td>2</td><td>W5500 interrupt. Unused until a driver exists.</td></tr>
+      <tr><td>INT</td><td>2</td><td>W5500 interrupt. Unused until the driver ships.</td></tr>
       <tr><td>RST</td><td>NC</td><td>Do not tie reset to a GPIO. Leave it open.</td></tr>
       <tr><td>5V</td><td>5V</td><td>Full-size modules that expect 5 V, plus GND.</td></tr>
       <tr><td>GND</td><td>GND</td><td>Common ground with the Cardputer.</td></tr>
