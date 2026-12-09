@@ -186,7 +186,7 @@
   <div class="suite-links">
     <a href="legal.html">LEGAL</a>
     <a href="install.html">INSTALL</a>
-    <a href="flash/">C5 FLASH</a>
+    <a href="flash/">WEB FLASHER</a>
   </div>
   <div class="copy">&copy; 2026 POSEIDON &mdash; commander of the deep &mdash; MIT</div>
 </footer>
@@ -302,6 +302,15 @@ const BANDS = [
    {n:"802.15.4 Zigbee sniffer",w:"Captures Zigbee / Thread radio traffic.",h:"C5 802.15.4 PHY capture."},
    {n:"5 GHz PMKID",w:"Handshake capture on 5 GHz networks.",h:"PMKID / EAPOL capture on the C5 radio."},
    {n:"Dual-band scan",w:"Lists 2.4 + 5 GHz networks with their security.",h:"Scans both bands and red-flags WPA3; results stream to POSEIDON over ESP-NOW (auto-pairs on channel 1)."},
+ ]},
+ { id:"godzilla", name:"GODZILLA", sub:"detection pod · passive", chip:"ESP32-S3", acc:"#3b8cff", count:"pod",
+   glyph:'<path d="M12 12m-8 0a8 8 0 1016 0a8 8 0 10-16 0 M12 12m-4 0a4 4 0 108 0a4 4 0 10-8 0 M12 12l6-6"/>',
+   intro:"A touchscreen pod that scans passively on its own 2.4 GHz radio and publishes what it sees to the Cardputer over ESP-NOW. Runs on the 2.8\u2033 ES3C28P (bench-verified), Waveshare 1.85B and AMOLED 2.06 (both build in CI, bench pass pending).",
+   tools:[
+   {n:"Passive BLE + Wi-Fi detection",w:"Spots trackers, surveillance gear and Remote ID nearby without transmitting at them.",h:"Continuous NimBLE passive scan plus promiscuous management-frame capture hopping channels 1-13; classified detections batched and published about once a second."},
+   {n:"Radar",w:"A live map of what's around you.",h:"Home screen: each detection is a dot, radius from RSSI, coloured by family. Tap a dot for its detail card."},
+   {n:"Hunt",w:"Follow one contact's signal strength.",h:"RSSI trace of one device with a stronger / weaker / steady trend over the last minute. A strength meter, not a direction finder."},
+   {n:"Recon log",w:"Writes a session log to microSD.",h:"Long-press the radar to start or stop; CSV rows per device to /recon/<year>/. Never formats the card."},
  ]},
 ];
 
@@ -460,6 +469,13 @@ const ART = {
     "         ╲__|__╱",
     "            |     ((( ESP-NOW )))",
     "         5 GHz · 802.15.4",
+  ],
+  godzilla: [
+    "        .-~~~-.",
+    "      /    ·    \\",
+    "     |  ·  ◉  ·  |   passive · 2.4 GHz",
+    "      \\    ·    /",
+    "        '-...-'      ((( ESP-NOW )))",
   ],
 };
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
