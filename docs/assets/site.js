@@ -147,7 +147,7 @@ window.addEventListener('scroll', () => {
   if (!links.id) links.id = 'navLinks';
   nav.appendChild(btn);
 
-  const mq = matchMedia('(max-width:768px)');
+  const mq = matchMedia('(max-width:1360px)');
   const isMobile = () => mq.matches;
 
   function close() {
