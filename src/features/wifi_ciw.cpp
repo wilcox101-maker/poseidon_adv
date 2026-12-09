@@ -7,7 +7,7 @@
  * vulnerabilities: command injection, buffer overflow, format string,
  * Log4Shell JNDI, XSS, CRLF, path traversal, heap spray, etc.
  *
- * 14 payload categories, ~157 payloads. Rotates SSID on a configurable
+ * 14 payload categories, 108 payloads. Rotates SSID on a configurable
  * interval. Monitors for fast disconnects as potential crash indicators.
  */
 #include "app.h"

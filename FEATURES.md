@@ -48,7 +48,7 @@ Scan, Clients, AP Clients, Deauth, Deauth all, Deauth det., AP Clone, Portal, Ev
 
 Portal templates in `s_templates[]` (`src/features/wifi_portal.cpp`): **19** — Google, Facebook, Microsoft, Free WiFi, Apple ID, Office 365, LinkedIn, Amazon, Netflix, Instagram, Hotel WiFi, Starbucks, Airport WiFi, Router Admin, Router Firmware, Starlink, Tesla WiFi, Zoom, Company SSO. The WiFi menu blurb still says 16.
 
-CIW categories in `wifi_ciw.cpp`: **14**. The `PAYLOADS[]` table has **108** entries (CMD 25, FMT 13, SERIAL 9, OVFL 8, ESC 8, CHAIN 8, XSS 8, JNDI 6, NoSQL 6, PROBE 5, PATH 4, ENC 3, CRLF 3, HEAP 2). The file header still says ~157 and the menu blurb still says ~120.
+CIW categories in `wifi_ciw.cpp`: **14**. The `PAYLOADS[]` table has **108** entries (CMD 25, FMT 13, SERIAL 9, OVFL 8, ESC 8, CHAIN 8, XSS 8, JNDI 6, NoSQL 6, PROBE 5, PATH 4, ENC 3, CRLF 3, HEAP 2). The file header and the menu blurb now say 108 (fixed in #239; were ~157 and ~120).
 
 ### Bluetooth (18)
 
@@ -82,7 +82,7 @@ Script counts from the arrays:
 | ChromeOS | `BADUSB_CHROMEOS_PAYLOADS` | 8 |
 | Pranks | 7 categories in `badusb_pranks_data.h` | 52 (8, 8, 7, 7, 8, 7, 7) |
 
-Per-OS total is **109**. With built-in and pranks, **166**. The BadUSB blurb still says 165+, the Windows blurb still says 44, and the prank blurb still says 59. Prank categories: GASLIGHT, VISIBLE CHAOS, LOCKERS, BROWSER DOOM, FAKE HACK, LOUD, CLASSIC.
+Per-OS total is **109**. With built-in and pranks, **166**. The BadUSB blurb now says 166, the Windows blurb 47, and the prank blurb 52 (fixed in #239; were 165+, 44, 59). Prank categories: GASLIGHT, VISIBLE CHAOS, LOCKERS, BROWSER DOOM, FAKE HACK, LOUD, CLASSIC.
 
 ### Network (16 + 6 attacks)
 
@@ -128,7 +128,7 @@ One root entry. Rank titles in `triton_rank_title()`: **10** — Novice, Scout, 
 
 ### KERBEROS
 
-One root entry. `feat_kerberos` registers a U2F handler and a CTAP2 CBOR handler. CTAP2 commands in `lib/kerberos_core/ctap2.cpp`: getInfo, makeCredential, getAssertion, clientPIN, reset. Resident credentials and the PIN hash go to NVS. The menu blurb and the top of `kerberos.cpp` still describe Phase 1 U2F only.
+One root entry. `feat_kerberos` registers a U2F handler and a CTAP2 CBOR handler. CTAP2 commands in `lib/kerberos_core/ctap2.cpp`: getInfo, makeCredential, getAssertion, clientPIN, reset. Resident credentials and the PIN hash go to NVS. The menu blurb now says "U2F + CTAP2" (fixed in #239); the top of `kerberos.cpp` still describes Phase 1 U2F only.
 
 ### MIMIR and PC Bridge
 

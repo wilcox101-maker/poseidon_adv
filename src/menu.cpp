@@ -249,10 +249,11 @@ static const menu_node_t MENU_WIFI[] = {
     { 'c', "AP Clone", "Mirror scanned AP, lure clients", nullptr, feat_wifi_apclone,
       "Spins up a SoftAP using the last-scanned target's SSID. Devices that "
       "saved the real network may auto-roam to us. Pair with Portal for creds." },
-    { 'p', "Portal", "Evil captive portal (16 templates)", nullptr, feat_wifi_portal,
-      "Captive portal with DNS hijack. 16 templates: Google, Facebook, "
+    { 'p', "Portal", "Evil captive portal (19 templates)", nullptr, feat_wifi_portal,
+      "Captive portal with DNS hijack. 19 templates: Google, Facebook, "
       "Microsoft, Free WiFi, Apple ID, Office 365, LinkedIn, Amazon, Netflix, "
-      "Instagram, Hotel, Starbucks, Airport, Router Admin, Zoom, Company SSO. "
+      "Instagram, Hotel WiFi, Starbucks, Airport WiFi, Router Admin, "
+      "Router Firmware, Starlink, Tesla WiFi, Zoom, Company SSO. "
       "Logs creds to /poseidon/credentials/creds.log on SD. NOTE: brings up the AP via "
       "raw IDF (Bruce libs crash WiFi.softAP), which releases the BTDM heap "
       "one-way -- BLE features will be dead until reboot." },
@@ -326,7 +327,7 @@ static const menu_node_t MENU_WIFI[] = {
       "Broadcasts beacon frames with SSID payloads targeting WiFi driver "
       "vulnerabilities: command injection, buffer overflow, format strings, "
       "Log4Shell JNDI, XSS, CRLF, path traversal, heap spray, ANSI escape, "
-      "template injection, NoSQL injection. 14 categories, ~120 payloads. "
+      "template injection, NoSQL injection. 14 categories, 108 payloads. "
       "Rotates SSID on configurable interval. +/- adjust speed." },
     { 0, nullptr, nullptr, nullptr, nullptr, nullptr },
 };
@@ -715,7 +716,7 @@ static const menu_node_t MENU_IR[] = {
 /* BadUSB sub-arsenal. Original 5 built-in payloads stay behind
  * "Built-in"; the per-OS submenus pull from badusb_extras.h (106
  * UberGuidoZ-derived); the Pranks entry opens the vibe-organized
- * highlight reel (badusb_pranks_data.h, 59 entries × 7 categories). */
+ * highlight reel (badusb_pranks_data.h, 52 entries × 7 categories). */
 static const menu_node_t MENU_BADUSB[] = {
     { 'k', "Live Keyboard", "Type on Cardputer -> host in real time (unlock a dead-touch phone)",
       nullptr, feat_badusb_live,
@@ -736,16 +737,16 @@ static const menu_node_t MENU_BADUSB[] = {
       "or T to type freeform. Best for quick demos." },
     { 'p', "Pranks", "Vibe-organized chaos: Gaslight / Chaos / Lockers / Doom / Hack / Loud / Classic",
       nullptr, feat_badusb_pranks,
-      "The showpiece. 59 prank payloads across 7 vibe categories — "
+      "The showpiece. 52 prank payloads across 7 vibe categories — "
       "GASLIGHT (subtle slow-burn like auto-correct sabotage + cursor jiggle), "
       "VISIBLE CHAOS (notepad spam, explorer bomb), LOCKERS (instant lock + "
       "delayed-fuse), BROWSER DOOM (rickrolls, tab floods, hampter), "
       "FAKE HACK (BSOD drops, matrix rain, ransom sim), LOUD (TTS + siren), "
       "CLASSIC (the all-time greats). Each prank tagged with target OS — "
       "pick one that matches the target's machine." },
-    { 'w', "Windows", "44 payloads — info-gathering, opens, vandalism",
+    { 'w', "Windows", "47 payloads — info-gathering, opens, vandalism",
       nullptr, feat_badusb_win,
-      "44 Windows-specific payloads from the UberGuidoZ library. Run-dialog "
+      "47 Windows-specific payloads from the UberGuidoZ library. Run-dialog "
       "openers, WiFi-profile dumpers (local file only — no exfil), browser "
       "opens, theme/wallpaper changes, system-info printouts to Desktop. "
       "All payloads are self-contained: no URLs to attacker-hosted servers, "
@@ -1077,7 +1078,7 @@ const menu_node_t MENU_ROOT_CHILDREN[] = {
       "802.15.4 / Zigbee / Thread sniff+inject, and BLE connection MITM — "
       "capabilities the ESP32-S3 NimBLE stack can't reach. Mutually "
       "exclusive with LoRa / Hydra hats." },
-    { 'u', "BadUSB", "USB-HID payload runner + 165+ payloads", MENU_BADUSB, nullptr,
+    { 'u', "BadUSB", "USB-HID payload runner + 166 payloads", MENU_BADUSB, nullptr,
       "USB HID keyboard emulator. Plug into a target computer and it appears "
       "as a real keyboard — types DuckyScript-lite payloads from the built-in "
       "library, the OS-organized UberGuidoZ subset, or the curated PRANK reel. "
@@ -1126,12 +1127,12 @@ const menu_node_t MENU_ROOT_CHILDREN[] = {
       "up as a USB stick for drag-and-drop file transfer. While active the "
       "host owns the card and POSEIDON's own SD logging pauses; ESC ejects "
       "cleanly and hands the card back (no reboot). Serial console stays up." },
-    { 'k', "KERBEROS", "FIDO2 security key (U2F)", nullptr, feat_kerberos,
+    { 'k', "KERBEROS", "FIDO2 security key (U2F + CTAP2)", nullptr, feat_kerberos,
       "Turns the Cardputer into a USB security key. Enter this mode, plug "
       "into a PC, and register it at a site's security key settings. The "
-      "screen shows the sign in prompt and ENTER approves. Phase 1 speaks "
-      "U2F, so it works as a second factor on Google, GitHub, and any site "
-      "that accepts a security key." },
+      "screen shows the sign in prompt and ENTER approves. Speaks both U2F "
+      "(second factor on Google, GitHub, and any site that accepts a security "
+      "key) and CTAP2/FIDO2 for passkey-style sign-in." },
     { 0, nullptr, nullptr, nullptr, nullptr, nullptr },
 };
 
