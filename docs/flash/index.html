@@ -157,6 +157,27 @@
 </style>
 </head>
 <body>
+<style>
+@font-face{font-family:"Pixelify Sans";src:url("../assets/fonts/pixelify-sans.woff2") format("woff2");font-weight:400 700;font-display:swap}
+.cr-bar{font-family:"Pixelify Sans",ui-monospace,monospace;background:#0b1016;border-bottom:1px solid #1c3a44;display:flex;align-items:center;gap:1.1rem;padding:.55rem 1.1rem;flex-wrap:wrap;position:relative;z-index:50}
+.cr-bar a{color:#9fb2bf;text-decoration:none;font-size:.82rem;letter-spacing:.04em}
+.cr-bar a:hover{color:#5fd6ec}
+.cr-bar .cr-home{color:#5fd6ec;font-size:1rem;font-weight:700;letter-spacing:.08em;margin-right:.3rem}
+.cr-bar .cr-sp{flex:1}
+.cr-bar .cr-here{color:#ffb224}
+</style>
+<nav class="cr-bar" aria-label="POSEIDON site">
+  <a class="cr-home" href="../index.html">⌁ POSEIDON</a>
+  <a href="../arsenal.html">Arsenal</a>
+  <a href="../codex.html">Codex</a>
+  <a href="../hardware.html">Hardware</a>
+  <a href="../install.html">Install</a>
+  <span class="cr-sp"></span>
+  <a class="CR_DEMO" href="../demo/">Demo</a>
+  <a class="cr-here" aria-current="page" href="../flash/">Web Flasher</a>
+  <a class="CR_MON" href="../monitor/">Link Monitor</a>
+</nav>
+
 <main class="dock">
   <div class="frame">
     <div class="ticker" aria-hidden="true">
