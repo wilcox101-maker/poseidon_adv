@@ -44,7 +44,7 @@ a:hover{color:var(--ocean-vivid);text-shadow:0 0 8px rgba(56,189,248,.5)}
 #scrollProgress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--ocean-core),var(--ocean-vivid),var(--bio));box-shadow:var(--glow-medium);z-index:1001;transition:width .1s;width:0}
 
 /* HUD (top-right floating status) */
-#hud{position:fixed;top:1rem;right:1rem;z-index:999;font-family:var(--font-mono);font-size:.7rem;color:var(--ocean-bright);background:rgba(6,8,16,.7);backdrop-filter:blur(10px);border:1px solid rgba(14,165,233,.15);border-radius:6px;padding:.4rem .7rem;letter-spacing:.05em;display:none;opacity:0;transition:opacity .4s}
+#hud{position:fixed;top:4.6rem;right:1rem;z-index:999;font-family:var(--font-mono);font-size:.7rem;color:var(--ocean-bright);background:rgba(6,8,16,.7);backdrop-filter:blur(10px);border:1px solid rgba(14,165,233,.15);border-radius:6px;padding:.4rem .7rem;letter-spacing:.05em;display:none;opacity:0;transition:opacity .4s}
 #hud.visible{display:block;opacity:1}
 #hud .hud-row{display:flex;gap:.5rem;align-items:center}
 #hud .hud-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 4px #22c55e;animation:pulse 1.5s infinite}
@@ -117,7 +117,7 @@ section{padding:7rem 2rem;max-width:1200px;margin:0 auto;position:relative}
 .wave-divider{display:block;width:100%;height:60px;margin:-30px 0}
 
 /* Stats ticker */
-.ticker{overflow:hidden;border-top:1px solid rgba(14,165,233,.1);border-bottom:1px solid rgba(14,165,233,.1);background:rgba(6,8,16,.5);padding:.75rem 0;margin:0 -2rem}
+.ticker{overflow:hidden;border-top:1px solid rgba(14,165,233,.1);border-bottom:1px solid rgba(14,165,233,.1);background:rgba(6,8,16,.5);padding:.75rem 0;margin:0}
 .ticker-track{display:flex;gap:4rem;animation:ticker 60s linear infinite;font-family:var(--font-mono);font-size:.85rem;color:var(--ocean-muted);white-space:nowrap;padding-left:4rem}
 .ticker-track span{letter-spacing:.1em}
 .ticker-track .val{color:var(--ocean-vivid)}
@@ -506,4 +506,44 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;o
 /* --- Touch devices: disable cursor-follow spotlight regardless of width --- */
 @media(pointer:coarse){
   #spotlight{display:none!important}
+}
+
+/* Eleven nav links no longer fit beside the logo below ~1360px CSS width (a
+ * 1920px screen at 150% zoom is 1280), so the hamburger menu takes over there
+ * too, not only on phones. Same rules as the phone block above. 2026-12-09. */
+@media(max-width:1360px){
+  .nav-links{display:none}
+  nav{padding:.85rem 1.1rem}
+  .nav-toggle{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:44px;height:44px;flex-shrink:0;
+    background:rgba(6,8,16,.6);border:1px solid rgba(217,70,239,.3);
+    border-radius:8px;color:var(--ocean-vivid);cursor:pointer;
+    -webkit-tap-highlight-color:transparent;backdrop-filter:blur(8px);
+    transition:border-color .2s,box-shadow .2s}
+  .nav-toggle:hover,.nav-toggle:focus-visible{border-color:var(--ocean-bright);box-shadow:var(--glow-subtle);outline:none}
+  .nav-toggle .nt-bars,.nav-toggle .nt-bars::before,.nav-toggle .nt-bars::after{
+    content:'';display:block;width:20px;height:2px;background:currentColor;
+    border-radius:2px;transition:transform .25s var(--ease-smooth),opacity .2s}
+  .nav-toggle .nt-bars{position:relative}
+  .nav-toggle .nt-bars::before{position:absolute;top:-6px;left:0}
+  .nav-toggle .nt-bars::after{position:absolute;top:6px;left:0}
+  .nav-toggle[aria-expanded="true"] .nt-bars{background:transparent}
+  .nav-toggle[aria-expanded="true"] .nt-bars::before{transform:translateY(6px) rotate(45deg)}
+  .nav-toggle[aria-expanded="true"] .nt-bars::after{transform:translateY(-6px) rotate(-45deg)}
+
+  /* When toggled open, the nav list drops down as a full-width panel. */
+  #mainNav .nav-links.open{
+    display:flex;flex-direction:column;align-items:stretch;gap:0;
+    position:absolute;top:100%;left:0;right:0;
+    background:rgba(0,0,0,.96);backdrop-filter:blur(20px) saturate(1.2);
+    border-bottom:1px solid rgba(217,70,239,.18);
+    box-shadow:0 18px 40px -18px rgba(0,0,0,.8);
+    padding:.4rem .9rem 1rem;max-height:calc(100vh - 60px);overflow-y:auto}
+  #mainNav .nav-links.open li{width:100%}
+  #mainNav .nav-links.open a{
+    display:flex;align-items:center;min-height:44px;width:100%;
+    padding:.55rem .25rem;font-size:.95rem;
+    border-bottom:1px solid rgba(217,70,239,.08)}
+  #mainNav{position:relative}
 }
