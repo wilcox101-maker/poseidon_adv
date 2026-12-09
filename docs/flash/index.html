@@ -176,6 +176,8 @@
       <button type="button" class="chip" role="radio" data-target="s3"   style="--c:#3ddc4a">S3 Cardputer <small>ESP32-S3</small></button>
       <button type="button" class="chip" role="radio" data-target="c5"   style="--c:#ff9a1f">C5 Trident <small>pod · ESP32-C5</small></button>
       <button type="button" class="chip" role="radio" data-target="gz28" style="--c:#3b8cff">Godzilla ES3C28P <small>pod · ESP32-S3</small></button>
+      <button type="button" class="chip" role="radio" data-target="gz185" style="--c:#7a6cff" hidden>Godzilla 1.85B <small>pod · ESP32-S3</small></button>
+      <button type="button" class="chip" role="radio" data-target="gz206" style="--c:#c86cff" hidden>Godzilla AMOLED 2.06 <small>pod · ESP32-S3</small></button>
     </fieldset>
 
     <div class="bay" id="bay">
@@ -235,7 +237,13 @@
   <details>
     <summary>Manual fallback — other browser or command line</summary>
     <p>Use Espressif's web flasher <a href="https://espressif.github.io/esptool-js/" target="_blank" rel="noopener">espressif.github.io/esptool-js</a>
-    or Python <code>esptool</code>. The images are under <a href="bin/">bin/</a>.</p>
+    or Python <code>esptool</code>.</p>
+    <div id="downloads" hidden>
+      <p><b>Current images</b> <span id="build"></span> — every merged image goes at <code>0x0</code>
+      (<a href="bin/latest/SHA256SUMS.txt">SHA256SUMS.txt</a>):</p>
+      <ul id="dl"></ul>
+    </div>
+    <p id="legacy-note">The commands below use the older images committed under <code>bin/</code>.</p>
     <p><b>Cardputer-Adv (ESP32-S3)</b> — one image at <code>0x0</code>:</p>
     <pre>esptool --chip esp32s3 -p &lt;PORT&gt; --baud 460800 write_flash 0x0 bin/cardputer/poseidon-factory.bin</pre>
     <p><b>TRIDENT (ESP32-C5)</b> — three parts:</p>
@@ -344,7 +352,8 @@ function drawWord(svg, s){
  * bench-proven values from the previous page — do not "simplify" them.
  * `ver` is what the served image itself reports (checked with `strings` on
  * 2026-12-07), not the release number: the Cardputer image says 0.9.2 and the
- * C5 image says v0.9.1-64. Update `ver` whenever the images in bin/ change. */
+ * C5 image says v0.9.1-64. Update `ver` whenever the images in bin/ change.
+ * On Pages these are replaced by the live CI images (firmware.json, below). */
 const TARGETS = {
   s3: {
     chip: "ESP32-S3", name: "S3 Cardputer", color: "#3ddc4a", ver: "0.9.2",
@@ -369,7 +378,41 @@ const TARGETS = {
     flashSize: "16MB", flashMode: "keep", flashFreq: "keep", baud: null,
     parts: [{ url: "bin/godzilla-es3c28p/godzilla-es3c28p-factory.bin", offset: 0x0 }],
   },
+  // Live-only boards: shown once firmware.json (below) supplies an image.
+  gz185: { chip: "ESP32-S3", name: "Godzilla 1.85B", color: "#7a6cff", ver: "-",
+    flashSize: "16MB", flashMode: "keep", flashFreq: "keep", baud: null, parts: [] },
+  gz206: { chip: "ESP32-S3", name: "Godzilla AMOLED 2.06", color: "#c86cff", ver: "-",
+    flashSize: "16MB", flashMode: "keep", flashFreq: "keep", baud: null, parts: [] },
 };
+
+/* ------------------------------------------------------------------ live images
+ * On GitHub Pages, .github/workflows/pages.yml publishes the merged 0x0 BINs of
+ * the newest green master build next to this page and describes them in
+ * firmware.json (tools/build_flash_site.py): URL, offset, SHA-256, size, commit.
+ * When it loads, those images replace the committed ones above and each one's
+ * SHA-256 is checked in the browser before anything is written. Without it
+ * (opened from disk, or served from the branch) the page falls back to bin/. */
+let LIVE = null;
+try {
+  const res = await fetch("firmware.json", { cache: "no-cache" });
+  if (res.ok) LIVE = await res.json();
+} catch {}
+if (LIVE && LIVE.targets){
+  const short = String(LIVE.commit || "").slice(0, 7);
+  for (const [key, t] of Object.entries(LIVE.targets)){
+    if (!TARGETS[key] || !t.parts || !t.parts.length) continue;
+    Object.assign(TARGETS[key], {
+      ver: `${LIVE.version}-${short}`, parts: t.parts.map(p => ({ ...p, offset: Number(p.offset) })),
+      flashSize: t.flashSize, flashMode: t.flashMode, flashFreq: t.flashFreq, baud: t.baud,
+      verified: t.verified, live: true,
+    });
+  }
+}
+// Hide any board that has nothing to flash; show the live-only ones that do.
+for (const [key, t] of Object.entries(TARGETS)){
+  const chipEl = document.querySelector(`.chip[data-target="${key}"]`);
+  if (chipEl) chipEl.hidden = !t.parts.length;
+}
 
 /* ------------------------------------------------------------------ depth gauge */
 const STOPS = [
@@ -435,14 +478,16 @@ function selectTarget(key){
 }
 function renderPlan(){
   const t = TARGETS[current];
-  const lines = t.parts.map(p => `  ${hex(p.offset).padEnd(9)} ${p.url.split("/").pop()}`).join("\n");
+  const lines = t.parts.map(p => `  ${hex(p.offset).padEnd(9)} ${p.url.split("/").pop()}` +
+    (p.sha256 ? `\n            sha256 ${p.sha256.slice(0, 16)}…` : "")).join("\n");
   planEl.textContent = `${t.name} · ${t.chip} · image v${t.ver}\nWrite:\n${lines}` +
-    (eraseCb.checked ? "\nErase: whole chip before writing" : "");
+    (eraseCb.checked ? "\nErase: whole chip before writing" : "") +
+    (t.verified === false ? "\nNote: this board's build is not bench-verified yet." : "");
 }
 document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => { if (!busy) selectTarget(c.dataset.target); }));
 // Arrow keys move between chips (radiogroup pattern).
 document.querySelector(".picker").addEventListener("keydown", e => {
-  const keys = Object.keys(TARGETS), i = keys.indexOf(current);
+  const keys = [...document.querySelectorAll(".chip:not([hidden])")].map(c => c.dataset.target), i = keys.indexOf(current);
   const step = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : (e.key === "ArrowLeft" || e.key === "ArrowUp") ? -1 : 0;
   if (!step || busy) return;
   e.preventDefault();
@@ -454,6 +499,24 @@ eraseCb.addEventListener("change", renderPlan);
 drawSmall($("tk-l"), "AUTHORIZED USE ONLY", "#3fd0ff");
 drawSmall($("tk-c"), "THE DOCK", "#3fd0ff");
 drawWord($("word"), "THE DOCK");
+
+if (LIVE && LIVE.targets){
+  const dl = $("dl"), esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const item = (name, url, sha, size, note) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<a href="${esc(url)}" download>${esc(name)}</a> · ${Number(size).toLocaleString()} bytes` +
+      (note ? ` · ${esc(note)}` : "") + `<br><code style="font-size:11px;word-break:break-all">sha256 ${esc(sha)}</code>`;
+    dl.appendChild(li);
+  };
+  for (const t of Object.values(LIVE.targets)){
+    const p = t.parts[0];
+    item(`${t.name} (${t.chip})`, p.url, p.sha256, p.size, t.verified ? "" : "not bench-verified");
+  }
+  for (const e of Object.values(LIVE.extras || {})) item(e.name, e.url, e.sha256, e.size, e.note);
+  const when = String(LIVE.built || "").slice(0, 10);
+  $("build").innerHTML = `· v${esc(LIVE.version)}, commit <a href="${esc(LIVE.source)}">${esc(String(LIVE.commit).slice(0, 7))}</a>, built ${esc(when)}`;
+  $("downloads").hidden = false;
+}
 
 /* ------------------------------------------------------------------ esptool-js */
 const ESPTOOL_VER = "0.6.0";   // exact pin: 0.6.0 carries the ESP32-C5 flash-detect fix
@@ -535,6 +598,12 @@ diveBtn.addEventListener("click", async () => {
     const fileArray = [];
     for (const p of t.parts){
       const bytes = await fetchBytes(p.url);
+      if (p.sha256){
+        const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        const got = [...d].map(b => b.toString(16).padStart(2, "0")).join("");
+        if (got !== p.sha256) throw new Error(`SHA-256 mismatch on ${p.url.split("/").pop()}: got ${got.slice(0, 16)}…, expected ${p.sha256.slice(0, 16)}… (nothing written; reload and retry)`);
+        log(`SHA-256 OK ${got.slice(0, 16)}…`);
+      }
       log(`Loaded ${p.url.split("/").pop()} (${bytes.length.toLocaleString()} bytes) -> ${hex(p.offset)}`);
       fileArray.push({ data: bytes, address: p.offset });
     }

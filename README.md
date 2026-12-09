@@ -168,6 +168,7 @@ Authorized use only — networks and hardware you own or have written permission
 
 ## Quick start & install
 
+- **Browser flasher:** [The Dock](https://wilcox101-maker.github.io/poseidon_adv/flash/) (desktop Chrome or Edge) flashes the newest green master build to the Cardputer ADV, TRIDENT C5 or any GODZILLA board, SHA-256 checked, no esptool needed.
 - **Standalone (recommended):** web-flash the Deepwater factory image — [docs/flash/](docs/flash/index.html) or [M5Stack WebBurner](https://burner.m5stack.com/). `poseidon-factory.bin` goes at `0x0`; don't factory-flash a Launcher layout.
 - **Launcher:** install `poseidon-launcher.bin` via Launcher's app installer. For raw flashing, read the **real** partition table and target the actual slot — don't assume a fixed offset.
 - **TRIDENT C5:** web-flash [docs/flash/](docs/flash/index.html), target **TRIDENT — C5** (bins at `0x2000` bootloader, `0x8000` table, `0x10000` app). Flash it **with** the Cardputer so both run v5.

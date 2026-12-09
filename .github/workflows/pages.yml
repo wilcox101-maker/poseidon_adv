@@ -1,0 +1,93 @@
+name: Pages
+
+# Publishes docs/ to GitHub Pages with The Dock's firmware filled in from CI.
+# Binaries are never committed: each deploy takes the single-* merged BINs from
+# a green master Build run, adds SHA-256 sums + per-board manifests
+# (tools/build_flash_site.py) and deploys the lot.
+#
+# Needs Settings -> Pages -> Source = "GitHub Actions" (one-time, owner).
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Build run to publish (blank = newest green master push)"
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}flash/
+    steps:
+      - name: Pick the Build run
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_RUN: ${{ github.event.workflow_run.id }}
+          EVENT_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_RUN: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          if [ -n "${EVENT_RUN:-}" ]; then
+            id="$EVENT_RUN"; sha="$EVENT_SHA"
+          else
+            if [ -n "${INPUT_RUN:-}" ]; then
+              q="repos/$GITHUB_REPOSITORY/actions/runs/$INPUT_RUN"
+              read -r id sha concl branch < <(gh api "$q" --jq '"\(.id) \(.head_sha) \(.conclusion) \(.head_branch)"')
+            else
+              q="repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=master&event=push&status=success&per_page=1"
+              read -r id sha concl branch < <(gh api "$q" --jq '.workflow_runs[0] | "\(.id) \(.head_sha) \(.conclusion) \(.head_branch)"')
+            fi
+            if [ "$concl" != "success" ] || [ "$branch" != "master" ]; then
+              echo "::error::run $id is $concl on $branch; only green master builds are published"
+              exit 1
+            fi
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Publishing Build run $id ($sha)"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.run.outputs.sha }}
+
+      - name: Download single-file BINs
+        uses: actions/download-artifact@v5
+        with:
+          pattern: single-*
+          path: bins
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+
+      - name: Assemble site
+        run: |
+          set -euo pipefail
+          cp -r docs _site
+          python3 tools/build_flash_site.py --bins bins --site _site --sha "${{ steps.run.outputs.sha }}"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
