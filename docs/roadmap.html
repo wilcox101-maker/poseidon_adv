@@ -142,7 +142,7 @@
             <li><b>SaltyJack = RaspyJack port.</b> Direct port of <a href="https://github.com/7h30th3r0n3/Raspyjack" target="_blank" rel="noopener">@7h30th3r0n3</a>'s RaspyJack + Evil-M5Project — DHCP Starve, Rogue DHCP (STA + AP), Responder (LLMNR/NBT-NS/SMB NTLMv2), WPAD PAC harvest, on-device NTLMv2 cracker. Custom pirate UX, 16×16 sprite pack, full-screen boot splash. Press <code>j</code>.</li>
             <li><b>NimBLE 2.x migration.</b> 1.4.1 crashed at BLE init on Core 3.3.8. Bumped to 2.3.9 and migrated 13 BLE feature files — callbacks take <code>NimBLEConnInfo&amp;</code>, scan signatures changed, HID accessors renamed, et al.</li>
             <li><b>Platform on pioarduino.</b> <code>platform-espressif32@55.03.38</code> (Arduino 3.3.8 / IDF 5.5.4) + <code>bruce_esp32-arduino-libs-20260123</code> for stack parity with Bruce.</li>
-            <li><b>W5500 SPI Ethernet hat (pinout only).</b> The v0.4 note described SaltyJack on a wired lwIP netif. That driver is <b>not wired in this tree</b> — SaltyJack uses Wi-Fi STA. See <a href="saltyjack-networking.html">SaltyJack networking</a>.</li>
+            <li><b>W5500 SPI Ethernet netif — in development.</b> We are building the driver so SaltyJack can run on a wired lwIP netif; today SaltyJack uses Wi-Fi STA. See <a href="saltyjack-networking.html">SaltyJack networking</a>.</li>
             <li>Build runs from WSL2 / native Linux (pioarduino's installer trips on Git Bash MSys markers).</li>
           </ul>
         </div>

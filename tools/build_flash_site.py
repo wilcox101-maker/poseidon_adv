@@ -43,23 +43,23 @@ TARGETS = {
     ),
     "c5": dict(
         pattern=r"poseidon-trident-c5-[0-9a-f]{7}-merged-0x0\.bin",
-        name="C5 Trident", board="TRIDENT pod (ESP32-C5-DevKitC-1)", chip="ESP32-C5",
+        name="C5 Trident", board="TRIDENT node (ESP32-C5-DevKitC-1)", chip="ESP32-C5",
         flashSize="4MB", flashMode="dio", flashFreq="80m", baud="115200", verified=True,
     ),
     "gz28": dict(
         pattern=r"poseidon-godzilla-es3c28p-[0-9a-f]{7}-merged-0x0\.bin",
-        name="Godzilla ES3C28P", board="GODZILLA pod, 2.8\" ES3C28P", chip="ESP32-S3",
+        name="Godzilla ES3C28P", board="GODZILLA node, 2.8\" ES3C28P", chip="ESP32-S3",
         flashSize="16MB", flashMode="keep", flashFreq="keep", baud=None, verified=True,
     ),
     "gz185": dict(
         pattern=r"poseidon-godzilla-[0-9a-f]{7}-merged-0x0\.bin",
-        name="Godzilla 1.85B", board="GODZILLA pod, Waveshare ESP32-S3-Touch-LCD-1.85B",
+        name="Godzilla 1.85B", board="GODZILLA node, Waveshare ESP32-S3-Touch-LCD-1.85B",
         chip="ESP32-S3",
         flashSize="16MB", flashMode="keep", flashFreq="keep", baud=None, verified=False,
     ),
     "gz206": dict(
         pattern=r"poseidon-godzilla-amoled206-[0-9a-f]{7}-merged-0x0\.bin",
-        name="Godzilla AMOLED 2.06", board="GODZILLA pod, AMOLED 2.06\"", chip="ESP32-S3",
+        name="Godzilla AMOLED 2.06", board="GODZILLA node, AMOLED 2.06\"", chip="ESP32-S3",
         flashSize="16MB", flashMode="keep", flashFreq="keep", baud=None, verified=False,
     ),
 }

@@ -39,7 +39,7 @@
 <header class="page-head">
   <div class="kicker">02 // HARDWARE</div>
   <h1>Four Hats. Every Frequency. Now with Wired.</h1>
-  <p class="lede">POSEIDON runs on the M5Stack Cardputer-Adv and supports swappable hats — one at a time. A W5500 can be wired Bruce-style on the SPI header, but the Ethernet driver is <strong>Not wired in this tree</strong>. SaltyJack runs on Wi-Fi STA today. See the <a href="saltyjack-networking.html" style="color:var(--ocean-bright);">SaltyJack networking how-to</a>.</p>
+  <p class="lede">POSEIDON runs on the M5Stack Cardputer-Adv and supports swappable hats — one at a time. A W5500 can be wired Bruce-style on the SPI header, and its Ethernet driver is <strong>in development</strong> (not in the current image). SaltyJack runs on Wi-Fi STA today. See the <a href="saltyjack-networking.html" style="color:var(--ocean-bright);">SaltyJack networking how-to</a>.</p>
 </header>
 
 <div class="console-strip">
@@ -100,10 +100,10 @@
       </table>
     </div>
     <div class="hw-card reveal" style="border-color:rgba(245,158,11,.45);">
-      <h3>W5500 SPI&thinsp;⇄&thinsp;Ethernet <span class="chip" style="background:rgba(245,158,11,.2);color:#f59e0b;border-color:rgba(245,158,11,.4);">PINOUT · NOT WIRED</span></h3>
+      <h3>W5500 SPI&thinsp;⇄&thinsp;Ethernet <span class="chip" style="background:rgba(245,158,11,.2);color:#f59e0b;border-color:rgba(245,158,11,.4);">IN DEVELOPMENT</span></h3>
       <table>
         <tr><td>PHY</td><td>WIZnet W5500 10/100 full-duplex (module only)</td></tr>
-        <tr><td>Bus</td><td><strong>Not wired in this tree.</strong> Shared HSPI with the microSD (SCK 40, MISO 39, MOSI 14, CS 12), not the display FSPI. Bruce assignment when a driver exists: SCS 1, INT 2, RST NC. Mini modules are 3.3&nbsp;V only.</td></tr>
+        <tr><td>Bus</td><td><strong>Driver in development.</strong> Shared HSPI with the microSD (SCK 40, MISO 39, MOSI 14, CS 12), not the display FSPI. Planned assignment (Bruce-style): SCS 1, INT 2, RST NC. Mini modules are 3.3&nbsp;V only.</td></tr>
         <tr><td>Firmware</td><td>No Ethernet driver and no lwIP netif. SaltyJack stays on Wi-Fi STA. <a href="saltyjack-networking.html" style="color:var(--ocean-bright);">Networking how-to</a>.</td></tr>
         <tr><td>Hats</td><td>One at a time. Do not seat Hydra or LoRa with this module; they share HSPI.</td></tr>
       </table>
