@@ -51,21 +51,37 @@
 <header class="page-head">
   <div class="kicker">03 // ROADMAP</div>
   <h1>Where we've been. Where we're going.</h1>
-  <p class="lede">Six tagged releases, one landed companion (TRIDENT — the ESP32-C5 satellite over ESP-NOW). Below is everything shipped and what's queued next.</p>
+  <p class="lede">POSEIDON is Evil0ctopus's firmware; this fork was taken on <b>2026-10-29</b> at upstream <b>v0.8.1</b>. Everything from v0.9.0 on is work done since the fork, highlighted below. Versions and dates come from <a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/CHANGELOG.md">CHANGELOG.md</a>.</p>
 </header>
 
 <div class="console-strip">
   <div class="console-bar">
     <span class="ck">[TIMELINE]</span>
-    <span>shipped=<span class="nm">v0.1 → v0.6.3</span></span>
-    <span>current=<span class="ck">v0.6.3</span></span>
-    <span>next=<span class="vk">v0.7 nRF52840 BLE 5.0 dongle</span></span>
-    <span>after=<span class="vk">v0.8 on-device WPA2 crack</span></span>
+    <span>forked=<span class="nm">2026-10-29 @ v0.8.1</span></span>
+    <span>since=<span class="nm">v0.9.0 → v0.9.3</span></span>
+    <span>current=<span class="ck">v0.9.3</span></span>
+    <span>next=<span class="vk">v0.9.4 Nodes + Yo-Ho-Ho</span></span>
     <span class="blink">▸</span>
   </div>
 </div>
 
+
+<section style="padding-top:1.5rem;">
+  <div class="section-label reveal" style="color:#3b8cff">SINCE THE FORK · 2026-10-29</div>
+  <h2 class="section-title reveal">Progress since the fork</h2>
+  <p class="section-desc reveal">Upstream is the base and is credited throughout. These are the releases cut on this fork, each from CHANGELOG.md.</p>
+  <div class="feature-grid">
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.8.1 · 2026-10-29 · fork point</h3></div><p>Fork revision on top of upstream: Hydra RF cap pin map, chip-select idle, GPS restore.</p></div>
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.0 · 2026-11-05</h3></div><p>TRIDENT ESP32-C5 node over ESP-NOW: 5 GHz scan and PMKID, Zigbee sniff, reproducible C5 <code>libnet80211</code> patch, C5 hardening (POS-AUDIT-119 to 126).</p></div>
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.1 · 2026-11-05</h3></div><p>C5 Tier 1 passive suite (probe sniff, deauth detect, client hunt, activity sweep) and a read-only diagnostics screen.</p></div>
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.2 · 2026-11-16</h3></div><p>C5 Tier 2 command surface; ESP-NOW v2 wire v5 (variable-length frames, 1024-byte payload); C5 in CI with native tests.</p></div>
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.3 · 2026-12-04</h3></div><p>GODZILLA detection node on three ESP32-S3 boards (ES3C28P bench-verified); ESP-NOW v5 proven on silicon with all three boards (POS-AUDIT-127).</p></div>
+    <div class="feature-card reveal"><div class="fc-head"><h3>v0.9.4 · next, not tagged</h3></div><p>Node naming and the Yo-Ho-Ho hello (wire-compatible), C5 wired-Ethernet web UI (in development, not bench-verified), The Dock web flasher fed by CI.</p></div>
+  </div>
+</section>
+
 <section style="padding-top:1rem;">
+  <div class="section-label reveal" style="color:#94a3b8">BEFORE THE FORK · UPSTREAM HISTORY</div>
   <div class="roadmap">
 
     <div class="rm-item shipped reveal-left">
@@ -219,12 +235,12 @@
       </div>
     </div>
 
-    <div class="rm-item shipped current reveal-left">
+    <div class="rm-item shipped reveal-left">
       <div class="rm-card">
         <div class="rm-head">
           <span class="rm-ver">v0.6.3</span>
           <span class="rm-date">Shipped 2026-06-13</span>
-          <span class="rm-tag shipped">Live</span>
+          <span class="rm-tag shipped">Shipped</span>
         </div>
         <div class="rm-title">Hotfix · deauth transmits reliably · spectrum flat-line fix · Argus overlay cleanup</div>
         <div class="rm-body">
@@ -233,10 +249,22 @@
       </div>
     </div>
 
-    <div class="rm-item planned reveal-left">
+    <div class="rm-item shipped reveal-left">
       <div class="rm-card">
         <div class="rm-head">
           <span class="rm-ver">v0.7.0</span>
+          <span class="rm-date">Shipped 2026-09-11</span>
+          <span class="rm-tag shipped">Shipped</span>
+        </div>
+        <div class="rm-title">Wardrive surveillance alarm · Triton leveling</div>
+        <div class="rm-body">Real-time Flock ALPR and Raven sensor fingerprinting in Wardrive with alarms, and persistent Triton RPG Gotchi leveling. Followed by v0.6.8-era fixes, v0.8.0 (raw AP/STA bring-up hardened) and v0.8.1, the fork point.</div>
+      </div>
+    </div>
+
+    <div class="rm-item planned reveal-left">
+      <div class="rm-card">
+        <div class="rm-head">
+          <span class="rm-ver">BLE 5.0</span>
           <span class="rm-date">TBD</span>
           <span class="rm-tag planned">Planned</span>
         </div>
