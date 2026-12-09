@@ -35,8 +35,10 @@ t('identify banners', () => {
   assert.equal(identify("  HELLO 'GODZILLA28' role=2 every 5000 ms").name, 'GODZILLA28');
   assert.equal(identify("I (512) c5_node: POSEIDON C5 Node 'C5-1A2B' online").name, 'C5-1A2B');
   assert.equal(identify("I (512) c5_node: POSEIDON C5 Node 'POD-1A2B' online").name, 'POD-1A2B');
-  const gz = identify("  Yo-Ho-Ho 'POD-5980' role=2 every 5000 ms");
-  assert.equal(gz.role, 'godzilla'); assert.equal(gz.name, 'POD-5980');
+  assert.equal(identify("I (512) c5_node: POSEIDON C5 Node 'NODE-1A2B' online").name, 'NODE-1A2B');
+  assert.equal(identify("I (512) c5_node: POSEIDON C5 Node 'BUOY-1A2B' online").name, 'BUOY-1A2B');
+  const gz = identify("  Yo-Ho-Ho 'NODE-5980' role=2 every 5000 ms");
+  assert.equal(gz.role, 'godzilla'); assert.equal(gz.name, 'NODE-5980');
   assert.equal(identify('I (9000) c5_node: hello #4 ch=1').role, 'trident');
   assert.equal(identify('I (9000) c5_node: yo-ho-ho #4 ch=1').role, 'trident');
   assert.equal(identify('[link] t=12s yo-ho-ho ok | sends ok=3 fail=0 | ch=1 | heap_int=40000 min=30000 blk=20000').role, 'godzilla');
@@ -190,6 +192,8 @@ t('masking', () => {
   assert.equal(m.mask('Trident C5-1A2B'), 'Trident NODE-1');
   assert.equal(m.mask("Yo-Ho-Ho 'POD-5980' role=2"), "Yo-Ho-Ho 'NODE-2' role=2");
   assert.equal(m.mask('again POD-5980'), 'again NODE-2');
+  assert.equal(m.mask("Yo-Ho-Ho 'NODE-77AB' role=2"), "Yo-Ho-Ho 'NODE-3' role=2");
+  assert.equal(m.mask("C5 Node 'BUOY-0C1D' online"), "C5 Node 'NODE-4' online");
   assert.equal(m.mask('SSIDs: 12'), 'SSIDs: 12');
 });
 

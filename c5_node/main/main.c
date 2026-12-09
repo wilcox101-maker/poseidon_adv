@@ -29,7 +29,7 @@
 #include "proto.h"
 #include "led_fx.h"
 #include "node_host_eth.h"
-#include "pod_name.h"
+#include "node_name.h"
 #include "c5_dispatch.h"
 #include "web_ui.h"
 
@@ -78,7 +78,7 @@ static void c5_stop_tx_softap_jobs(void)
     wifi_attacker_deauth_stop();
 }
 
-static char s_node_name[12] = POD_NAME_UNKNOWN;
+static char s_node_name[12] = NODE_NAME_UNKNOWN;
 
 const char *c5_node_name(void) { return s_node_name; }
 
@@ -417,10 +417,15 @@ void c5_dispatch(const uint8_t *src, const posei_msg_t *m)
 
 void app_main(void)
 {
-    /* On-air name from MAC: "POD-XXXX" (pod_name.h; was "C5-XXXX"). */
+    /* On-air name from MAC (node_name.h): "NODE-XXXX", or "BUOY-XXXX" on a
+     * wired W5500 build (Node:Buoy). Was "POD-XXXX", before that "C5-XXXX". */
     uint8_t mac[6];
     esp_read_mac(mac, ESP_MAC_WIFI_STA);
-    pod_name_from_mac(s_node_name, sizeof(s_node_name), mac);
+#if NODE_HOST_ETH_AUTOSTART
+    buoy_name_from_mac(s_node_name, sizeof(s_node_name), mac);
+#else
+    node_name_from_mac(s_node_name, sizeof(s_node_name), mac);
+#endif
 
     ESP_ERROR_CHECK(nvs_flash_init());
     ESP_ERROR_CHECK(esp_netif_init());

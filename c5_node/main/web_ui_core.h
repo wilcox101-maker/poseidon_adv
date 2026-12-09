@@ -35,7 +35,7 @@ typedef enum {
 /* A snapshot of node state the status endpoint serializes. Strings are
  * caller-owned, NUL-terminated; the core copies out, never retains. */
 typedef struct {
-    const char *name;         /* e.g. "POD-3F7A"                        */
+    const char *name;         /* e.g. "NODE-3F7A"                       */
     const char *fw_version;   /* esp_app_desc version string           */
     uint32_t    uptime_s;
     uint32_t    heap_free;    /* bytes                                 */
