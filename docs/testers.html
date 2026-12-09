@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Testers &mdash; POSEIDON</title>
-<meta name="description" content="POSEIDON v0.7.0 shipped with real-time surveillance detection (Flock ALPR / Raven), Triton RPG gotchi leveling, 11 themes, 13 screensavers, and rich device fingerprinting. This build needs eyes on real hardware.">
+<meta name="description" content="Test POSEIDON v0.9.3 on real hardware: the GODZILLA detection node, ESP-NOW v5 across Cardputer, TRIDENT and GODZILLA, and The Dock web flasher.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
@@ -17,7 +17,7 @@
   <div class="boot-lines"><div class="boot-line"><span class="dim">[LOAD]</span> testers.html <span class="ok">OK</span></div></div>
 </div>
 <div id="scrollProgress"></div>
-<div id="hud"><div class="hud-row"><span class="hud-dot"></span>TESTERS &middot; v0.7.0 shipped &middot; COMMUNITY EDITION</div></div>
+<div id="hud"><div class="hud-row"><span class="hud-dot"></span>TESTERS &middot; v0.9.3 &middot; fork of Evil0ctopus</div></div>
 
 <nav id="mainNav">
   <a href="index.html" class="nav-logo"><span class="icon">P</span><span>POSEIDON</span></a>
@@ -39,15 +39,15 @@
 <header class="page-head">
   <div class="kicker">04 // FIELD TEAM</div>
   <h1>For testers</h1>
-  <p class="lede">v0.6.8 is shipped, and the headline is <b style="color:#10b981;">KERBEROS</b>, a FIDO2 / U2F hardware security key hand written on the ESP32-S3 that needs eyes on real hardware (top of the list below). Still wanting a regression pass from the big v0.6.0 drop: the <b style="color:#d946ef;">Argus mood-sprite gotchi</b>, <b style="color:#d946ef;">six themes</b> + ambient motion + screensavers, the rewritten <b style="color:#d946ef;">raw-IDF AP path</b> (Portal, Beacon Spam, Evil Twin), the <b style="color:#d946ef;">BLE cooperative tick refactor</b> (Sour Apple, Spam, Karma actually firing now), and the <b style="color:#d946ef;">C5 protocol v3</b> with 5G scan terminator. The Hydra hat sub-GHz regression sweep is queued for the bench. Full doc: <a href="https://github.com/wilcox101-maker/poseidon_adv/blob/master/TESTERS.md" target="_blank"><code>TESTERS.md</code></a>.</p>
+  <p class="lede">v0.9.3 is the current build. The headline is the <b style="color:#3b8cff;">GODZILLA</b> passive detection node with ESP-NOW v5 across the Cardputer, TRIDENT and GODZILLA. The 2.8&Prime; ES3C28P is bench-verified; the Waveshare 1.85B and AMOLED 2.06 still need their first bench pass (top of the list below). Older features, KERBEROS included, still want regression passes.</p>
 </header>
 
 <div class="console-strip">
   <div class="console-bar">
     <span class="ck">[FIELD]</span>
-    <span>tagged=<span class="ck">v0.7.0</span></span>
-    <span>master=<span class="hot">community-edition</span></span>
-    <span>top-priorities=<span class="nm">Surveillance / Triton RPG / GATT Stream / SSDP Recon</span></span>
+    <span>current=<span class="ck">v0.9.3</span></span>
+    <span>next=<span class="hot">v0.9.4</span></span>
+    <span>top-priorities=<span class="nm">GODZILLA 1.85B + AMOLED 2.06 / ESP-NOW v5 links / The Dock</span></span>
     <span>flash=<span class="vk">flash/ &mdash; chrome/edge web flasher</span></span>
     <span class="blink">&blacktriangleright;</span>
   </div>
@@ -56,10 +56,23 @@
 <section id="testers" style="padding-top:1rem;">
   <div class="test-grid">
 
+    <div class="test-card reveal" style="border-color:rgba(59,140,255,.5);box-shadow:0 0 0 1px rgba(59,140,255,.1), 0 24px 60px -20px rgba(59,140,255,.28);">
+      <div class="test-prio" style="color:#3b8cff;">&starf; NEW in v0.9.3 &middot; GODZILLA DETECTION NODE</div>
+      <h3>First bench pass on the 1.85B and AMOLED 2.06</h3>
+      <p>The 2.8&Prime; ES3C28P is bench-verified. The Waveshare 1.85B and AMOLED 2.06 build in CI but have not run on hardware yet.</p>
+      <ul class="test-steps">
+        <li>Flash your board from <a href="flash/">The Dock</a> (pick the GODZILLA board, press DIVE)</li>
+        <li>Confirm the screen comes up and touch works; note any panel or orientation problems</li>
+        <li>Power the Cardputer on the current build and confirm GODZILLA appears in its Nodes list and stays there</li>
+        <li>Walk near BLE and Wi-Fi devices; confirm detections show on GODZILLA and reach the Cardputer</li>
+      </ul>
+      <div class="test-note" style="border-left-color:#3b8cff;"><b>Report:</b> board, build commit (shown in The Dock), what worked, and any serial log around a failure.</div>
+    </div>
+
     <div class="test-card reveal" style="border-color:rgba(16,185,129,.5);box-shadow:0 0 0 1px rgba(16,185,129,.1), 0 24px 60px -20px rgba(16,185,129,.28);">
-      <div class="test-prio" style="color:#10b981;">&starf; NEW in v0.6.8 &middot; KERBEROS FIDO2 SECURITY KEY</div>
+      <div class="test-prio" style="color:#10b981;">&starf; Since v0.6.8 &middot; KERBEROS FIDO2 SECURITY KEY</div>
       <h3>The Cardputer as a real hardware passkey</h3>
-      <p>Brand new and the headline of this release. The U2F and CTAP2 stacks are hand written on the ESP32-S3 and passed against Yubico&apos;s <code>python-fido2</code> here, but it needs eyes on more machines, browsers, and real sites.</p>
+      <p>Added in v0.6.8. The U2F and CTAP2 stacks are hand written on the ESP32-S3 and passed against Yubico&apos;s <code>python-fido2</code> here, but it needs eyes on more machines, browsers, and real sites.</p>
       <ul class="test-steps">
         <li>Press <code>k</code> from the root menu &middot; confirm the KEY MODE prompt &middot; ENTER to reboot into it</li>
         <li>Confirm the screen shows <b>FIDO security key active</b> and the PC sees a security key (Windows shows a <code>HID-compliant fido</code> device; the browser offers a security key option)</li>
@@ -150,7 +163,7 @@
     <div class="test-card p6 reveal">
       <div class="test-prio">Priority 6 &middot; Regression sweep (broad surface)</div>
       <h3>Every menu leaf still enters without crashing</h3>
-      <p>164 features. Hit each one once, even if just to enter and back out. Anything that crashes or reboots is a regression we want to know about now. Sub-GHz gets its full pass once the Hydra hat is on the bench.</p>
+      <p>170+ features. Hit each one once, even if just to enter and back out. Anything that crashes or reboots is a regression we want to know about now. Sub-GHz gets its full pass once the Hydra hat is on the bench.</p>
       <ul class="test-steps">
         <li><b>WiFi (17):</b> Scan / Clients / Deauth / Deauth All / Detector / AP Clone / Evil Portal / Karma / Beacon Spam / Probe Sniff / PMKID / Spectrum / Wardrive / CIW / Connect</li>
         <li><b>BLE (16):</b> Scan / Spam / Bad-KB / Tracker Detect / Tracker Finder / Sniffer / iBeacon / Clone / GATT / Flood / Karma / Sour Apple / Find My / Toys / Drone RID / WhisperPair</li>
@@ -168,7 +181,7 @@
   <div class="test-report reveal">
     <h4>Ideal bug report</h4>
     <ul>
-      <li><b>Build</b>: v0.7.0 (tagged) or master + commit SHA (boot splash shows version)</li>
+      <li><b>Build</b>: v0.9.3 or master + commit SHA (The Dock and the boot splash show it)</li>
       <li><b>Hardware</b>: Cardputer-Adv + which hat attached (CAP-LoRa1262 / Hydra RF / W5500 / none / C5 satellite paired)</li>
       <li><b>Feature path</b>: e.g. <code>LoRa &rarr; Mesh Chat &rarr; T &rarr; type &rarr; ENTER</code></li>
       <li><b>What happened</b> vs <b>what you expected</b></li>
@@ -189,7 +202,7 @@
     <a href="install.html">INSTALL</a>
     <a href="flash/">WEB FLASHER</a>
   </div>
-  <div class="copy">&copy; 2026 POSEIDON &mdash; commander of the deep &mdash; MIT</div>
+  <div class="copy">&copy; 2026 POSEIDON &mdash; commander of the deep &mdash; MIT &middot; a fork of <a href="https://github.com/Evil0ctopus/poseidon_adv">Evil0ctopus's POSEIDON</a>, credited as upstream &mdash; different, not better</div>
 </footer>
 
 <canvas id="particles" style="position:fixed;inset:0;z-index:-1;pointer-events:none"></canvas>
