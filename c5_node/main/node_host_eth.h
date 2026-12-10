@@ -1,7 +1,7 @@
 /*
  * node_host_eth.h — NODE-HOST wired Ethernet (W5500) bring-up for the C5 node.
  *
- * A NODE-HOST is a TRIDENT C5 fitted with a USR-ES1-style W5500 SPI Ethernet
+ * A NODE-HOST is a TRIDENT C5 fitted with a W5500 SPI Ethernet
  * module. This gives the node a wired LAN presence: DHCP, and SNTP so it holds
  * real UTC independent of the Cardputer. See
  * claude/node-host-w5500-role-2026-12-04.md.

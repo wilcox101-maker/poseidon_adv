@@ -83,19 +83,24 @@ void node_host_eth_status_str(char *out, size_t cap)
 }
 
 /* ---- Pin map (PROPOSED — confirm against the C5 board, then wire) ----------
- * W5500 USR-ES1: SCK, MO(SI), MI(SO), CS, INT (+ RST open). Dedicated SPI bus
+ * W5500 module, blue 2x5-header board (the test board from 2026-12-09;
+ * the earlier USR-ES1 wires the same way): SCK, MO(SI), MI(SO), CS, INT and
+ * RST. Power it from 5V (its onboard 3.3 V LDO), share GND, and leave its
+ * 3V3 pin unconnected. Dedicated SPI bus
  * on the headless C5. AVOID strapping GPIOs (ESP32-C5: 2, 7, 27, 28), the LED
  * (GPIO27, see led_fx.c) and the in-package flash pins. These five are
  * placeholders chosen to dodge the known strapping/LED pins; replace with the
- * node's real free GPIOs. INT is MANDATORY (the driver needs it); RST is left
- * open (the module has an onboard pull-up). */
+ * node's real free GPIOs. INT is MANDATORY (the driver needs it). */
 #define NH_ETH_SPI_HOST     SPI2_HOST
 #define NH_ETH_PIN_SCLK     6
 #define NH_ETH_PIN_MOSI     5
 #define NH_ETH_PIN_MISO     4
 #define NH_ETH_PIN_CS       10
 #define NH_ETH_PIN_INT      9
-#define NH_ETH_PIN_RST      (-1)     /* leave open; module pull-up */
+#define NH_ETH_PIN_RST      8        /* hardware reset at init, so a wedged
+                                       * chip recovers on reboot. Not a C5
+                                       * strapping pin. -1 if left unwired
+                                       * (the module has a pull-up). */
 #define NH_ETH_SPI_MHZ      8         /* bench value over dupont jumpers — the
                                        * W5500 is spec'd to 80, but loose leads
                                        * corrupt reads at 20 (invalid frame len /
