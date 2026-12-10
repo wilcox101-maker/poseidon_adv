@@ -173,6 +173,7 @@ Authorized use only — networks and hardware you own or have written permission
 - **Launcher:** install `poseidon-launcher.bin` via Launcher's app installer. For raw flashing, read the **real** partition table and target the actual slot — don't assume a fixed offset.
 - **TRIDENT C5:** web-flash [docs/flash/](docs/flash/index.html), target **TRIDENT — C5** (bins at `0x2000` bootloader, `0x8000` table, `0x10000` app). Flash it **with** the Cardputer so both run v5.
 - Full target → use-case → install reference: [docs/firmware-targets.md](docs/firmware-targets.md).
+- **Wiki:** setup, keys and screens, troubleshooting, bench status, building and the ESP-NOW protocol, in one place: [wilcox101-maker.github.io/poseidon_adv/wiki](https://wilcox101-maker.github.io/poseidon_adv/wiki/).
 
 ## Building & validation
 

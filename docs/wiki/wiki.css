@@ -1,0 +1,24 @@
+/* POSEIDON wiki: page switcher, prev/next, figures. Uses the Chart Room tokens from ../assets/style.css. */
+.wnav{display:flex;flex-wrap:wrap;gap:.9rem 1.8rem;margin:2rem 0 0;padding:1rem 0 0;border-top:1px dotted var(--rule-strong)}
+.wnav>div{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.wnav .k{font:400 .62rem var(--f-chip);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-right:.2rem}
+.wnav a{font:400 .66rem var(--f-chip);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;color:var(--ink-2);border:1px solid var(--rule-strong);padding:.4rem .6rem;background:var(--sheet)}
+.wnav a:hover{color:var(--signal-ink);border-color:var(--signal)}
+.wnav a[aria-current]{color:var(--on-signal);background:var(--signal);border-color:var(--signal)}
+.wnav .wnav-home{border-width:2px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:46rem}
+.pn a{display:block;text-decoration:none;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);padding:1rem 1.1rem;font:600 1.1rem/1.3 var(--f-pixel)}
+.pn a:hover{border-color:var(--signal)}
+.pn a span{display:block;font:400 .62rem var(--f-chip);letter-spacing:.1em;text-transform:uppercase;color:var(--brass);margin-bottom:.35rem}
+.pn .pn-next{text-align:right;grid-column:2}
+.wfoot{margin-top:1.6rem;font-size:.92rem}
+.wfig{margin:1.4rem 0 0;max-width:46rem}
+.wfig img{display:block;width:100%;height:auto;border:1px solid var(--rule)}
+.wfig figcaption{margin-top:.6rem;font-size:.9rem;color:var(--ink-3)}
+.sec td.st{font:400 .66rem var(--f-chip);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.sec td.yes,.sec td.later,.sec td.off{font-weight:600}
+.sec td.yes{color:var(--n-hub)} .sec td.later{color:var(--signal-ink)} .sec td.off{color:var(--ink-3)}
+.graded{font:400 .7rem var(--f-chip);letter-spacing:.06em;color:var(--ink-3)}
+.sec h2.section-title .n-hub,.sec h2.section-title .n-trident,.sec h2.section-title .n-godzilla{color:inherit;border-bottom:4px solid}
+.sec h2.section-title .n-hub{border-color:var(--n-hub)} .sec h2.section-title .n-trident{border-color:var(--n-trident)} .sec h2.section-title .n-godzilla{border-color:var(--n-godzilla)}
+@media (max-width:560px){.pn{grid-template-columns:1fr}.pn .pn-next{grid-column:1}}
