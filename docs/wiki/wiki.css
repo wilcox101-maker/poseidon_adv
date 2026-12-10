@@ -22,3 +22,11 @@
 .sec h2.section-title .n-hub,.sec h2.section-title .n-trident,.sec h2.section-title .n-godzilla{color:inherit;border-bottom:4px solid}
 .sec h2.section-title .n-hub{border-color:var(--n-hub)} .sec h2.section-title .n-trident{border-color:var(--n-trident)} .sec h2.section-title .n-godzilla{border-color:var(--n-godzilla)}
 @media (max-width:560px){.pn{grid-template-columns:1fr}.pn .pn-next{grid-column:1}}
+/* depth pass additions */
+kbd{font:600 .8em var(--f-data);background:var(--paper-2);border:1px solid var(--rule-strong);border-bottom-width:2px;border-radius:3px;padding:.05em .4em;color:var(--ink);white-space:nowrap}
+.sec td kbd{margin:0}
+.gzgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.9rem;margin:1.2rem 0 .4rem;max-width:46rem}
+.gzshot{margin:0;text-align:center}
+.gzshot img{width:100%;height:auto;border:1px solid var(--rule);background:#04141e}
+.gzshot figcaption{margin-top:.4rem;font:400 .62rem var(--f-chip);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.gz-na{aspect-ratio:3/4;display:grid;place-items:center;border:1px dashed var(--rule-strong);color:var(--ink-3);font:400 .66rem var(--f-chip);text-transform:uppercase}
