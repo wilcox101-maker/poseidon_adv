@@ -1,0 +1,61 @@
+name: Sync GitHub Wiki
+
+# Mirror the project-site wiki (docs/wiki/*.html) into the repo's Wiki tab as
+# Markdown, generated from the same source so the two stay in sync. Runs on a
+# push to master that touches the wiki or its generator, and can be run by hand
+# from the Actions tab (Run workflow) — including from the GitHub mobile app.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'docs/wiki/**'
+      - 'tools/gen_wiki_md.py'
+      - '.github/workflows/wiki-sync.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install converter deps
+        run: pip install --quiet beautifulsoup4 markdownify
+
+      - name: Clone the wiki
+        run: |
+          git clone "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.wiki.git" wiki
+
+      - name: Generate the wiki Markdown
+        run: |
+          # start from a clean set so removed pages don't linger
+          find wiki -maxdepth 1 -name '*.md' -delete
+          python3 tools/gen_wiki_md.py . wiki
+
+      - name: Commit and push if changed
+        working-directory: wiki
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Wiki already up to date."
+          else
+            git commit -m "Sync wiki from docs/wiki @ ${GITHUB_SHA::7}"
+            git push origin HEAD:master
+            echo "Wiki updated."
+          fi
