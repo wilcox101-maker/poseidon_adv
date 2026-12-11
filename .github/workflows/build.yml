@@ -305,6 +305,8 @@ jobs:
         run: python3 tools/build_flash_site.py --selftest
       - name: Roadmap timeline matches CHANGELOG.md
         run: python3 tools/gen_roadmap.py --check
+      - name: Pages sitemap finds the site
+        run: python3 tools/gen_sitemap.py --check
 
   banner:
     name: README banner up to date

@@ -84,6 +84,7 @@ jobs:
           set -euo pipefail
           cp -r docs _site
           python3 tools/build_flash_site.py --bins bins --site _site --sha "${{ steps.run.outputs.sha }}"
+          python3 tools/gen_sitemap.py --site _site
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
