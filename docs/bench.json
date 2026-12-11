@@ -1,0 +1,10 @@
+{
+  "schema": "benchtested/1",
+  "_note": "Bench status for project cards on benchtested.dev and benchtestlab.dev, which read this file from the default branch. Update it when a bench or release result changes, from recorded results only. status = what has been checked; next = what comes next (optional); chip = a short badge.",
+  "project": "Poseidon ADV",
+  "updated": "2026-12-11",
+  "status": "v0.9.3 released. GODZILLA on the 2.8″ ES3C28P is bench-verified; the TRIDENT C5 5 GHz scan passed on the bench.",
+  "next": "The next release is being built on the main branch. Nothing in it is bench-checked yet.",
+  "chip": "ES3C28P verified",
+  "source": "docs/hardware-validation.md; release v0.9.3"
+}
