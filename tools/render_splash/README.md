@@ -1,6 +1,6 @@
 # Boot-splash preview harness
 
-Host preview of the Poseidon ADV boot splash ("Sonar sweep", style 5B — Dale's
+Host preview of the Poseidon ADV boot splash ("Sonar sweep", style 5B — the owner's
 pick 2026-12-04, art by BRAND). Renders `src/splash_art.h`'s 48 frames to PNG +
 a ×3 GIF so the animation can be checked against BRAND's reference art
 (`Brand-Studio assets/poseidon/splash/`) without flashing a board.

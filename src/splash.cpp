@@ -1,6 +1,6 @@
 /*
  * splash.cpp — Poseidon ADV boot splash. The "Sonar sweep" reveal (style 5B,
- * Dale's pick 2026-12-04); art + motion spec by BRAND, drawing code in
+ * the owner's pick 2026-12-04); art + motion spec by BRAND, drawing code in
  * splash_art.h (shared with tools/render_splash for host previews).
  *
  * Rendered into an off-screen M5Canvas (PSRAM) and pushed per frame so it never

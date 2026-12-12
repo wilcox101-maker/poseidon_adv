@@ -206,7 +206,7 @@ jobs:
     runs-on: ubuntu-latest
     # The NODE-HOST bench variant: same sources as c5-node, but C5_BENCH=1 turns
     # on the wired-Ethernet autostart and the onboard web UI (see
-    # c5_node/CMakeLists.txt). Builds the merged flash image Dale flashes on the
+    # c5_node/CMakeLists.txt). Builds the merged flash image the owner flashes on the
     # bench. The stock c5-node job above still proves the default build is
     # unchanged; this proves the bench build links and produces a BIN.
     steps:

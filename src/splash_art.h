@@ -1,5 +1,5 @@
 /*
- * splash_art.h — Poseidon ADV boot splash "Sonar sweep" (style 5B, Dale's pick
+ * splash_art.h — Poseidon ADV boot splash "Sonar sweep" (style 5B, the owner's pick
  * 2026-12-04). Art and motion spec by BRAND (Brand-Studio
  * assets/poseidon/splash/, splash.py + the banner cell font); ported to the
  * device by PUIE.
