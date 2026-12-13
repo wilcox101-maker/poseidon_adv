@@ -4,6 +4,10 @@ Tick-through for the ESP-NOW v5 release gate. Bench: **1× Cardputer + 1× C5 + 
 all serial **115200 8N1**. Full step detail + key facts: `docs/de-test-procedures.md`. Log results
 in `docs/POS-AUDIT-LOG.md` (append rows, never edit history).
 
+**Source basis** (the owner, 2026-12-13): each new section states, before it runs, the primary source it rests on
+(ESP-IDF/Arduino source, datasheet section, upstream code) and how another project handles the same thing. No
+basis, no run. Sections A–E predate the field.
+
 Serial monitor (PlatformIO, per board, swap COMx):
 `& "$env:USERPROFILE\.platformio\penv\Scripts\python.exe" -m platformio device monitor -b 115200 -p COMx`
 

@@ -25,5 +25,8 @@ project detail lives in [`README.md`](README.md), [`CHANGELOG.md`](CHANGELOG.md)
   gates the transmitters. The arming interlock was removed 2026-12-01 (the owner). The **Authorized use
   only** rule above still binds every transmission.
 - **No secrets, ever.** No tokens, keys or credentials in the tree.
+- **Source first** (the owner, 2026-12-13): before any test, bench row, fix or design choice, read the primary
+  source (ESP-IDF/Arduino source, Espressif and module datasheets, upstream code) and check how other projects solved
+  it; cite both. Nothing that rests on a guess runs. Bench sheets fill **Source basis** per section.
 - **The owner decides** anything irreversible, and the rule files (`AGENTS.md`, `CLAUDE.md`).
 - **Brevity:** result first, at most 5 lines unless the work needs more.
