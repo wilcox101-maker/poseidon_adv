@@ -2,14 +2,13 @@
 
 The owner owns this project. This file sets the collaboration rules and the project's place in the org;
 project detail lives in [`README.md`](README.md), [`CHANGELOG.md`](CHANGELOG.md) and
-[`docs/fork-status.md`](docs/fork-status.md).
+[`docs/fork-status.md`](docs/fork-status.md). Rules shared by every project (order of work, evidence, letters, git,
+sessions, lessons learned): Claudius-Maximus `docs/agent-rules.md`; this file's hard rules win.
 
 ## Place in the org
-- **Owner** — owns the project and holds final say.
-- **Claudius Maximus** — general overseer of all of the owner's interconnected projects; works for the owner
-  only. It may act on behalf of any agent here (owner, manager, engineers, helpers): read, branch,
-  push, comment, and open or merge PRs within this file's rules. What is reserved for the owner stays the owner's.
-- A **standalone project** (not under the Redux Manager). Shared support from **Custom Hardware Design**.
+- **Owner** — final say. **Claudius Maximus** — overseer; may act for any agent here within this file's rules.
+- A **standalone project** (not under the Redux Manager); the W5500 driver (DRIVER) feeds its Node:Buoy. Shared
+  support from **Custom Hardware Design**.
 - Roles: **PSPE** — Poseidon Senior Programming Engineer (main code base) · **PUIE** — Poseidon User
   Interface Engineer (main UI code).
 
